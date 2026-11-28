@@ -1,6 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
-<animated-vector xmlns:android="http://schemas.android.com/apk/res/android"
- android:drawable="@drawable/ic_splash_purple_foreground">
- <target android:name="logo_main" android:animation="@animator/mpvrx_splash_main"/>
- <target android:name="logo_tip" android:animation="@animator/mpvrx_splash_tip"/>
-</animated-vector>
+<!-- System splash for the Ribbon gradient mark: the exact supplied logo (shading included) as a static layer.
+     Sized to match the Ribbon solid splash on device. Measured from device screenshots: a static layer-list item of 288dp
+     rendered the logo 1.73x bigger than the Ribbon solid animated vector (321px vs 186px tall), so the item is 288 / 1.73 = 166dp.
+     To resize, change only the item width/height below (bigger number = bigger logo).
+     Uses a 4.5x lossless source (drawable-nodpi) so it stays sharp on xxxhdpi screens. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item
+        android:width="166dp"
+        android:height="166dp"
+        android:gravity="center">
+        <bitmap
+            android:src="@drawable/ic_ribbon_gradient_splash"
+            android:filter="true"
+            android:antialias="true"
+            android:gravity="fill" />
+    </item>
+</layer-list>
