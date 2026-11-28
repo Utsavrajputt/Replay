@@ -92,6 +92,8 @@
   <string name="pref_quick_play_fab_summary">Показувати плаваючу кнопку швидкого відтворення на екранах перегляду</string>
   <string name="pref_quick_play_fab_direct_title">Пряме швидке відтворення</string>
   <string name="pref_quick_play_fab_direct_summary">Одразу відтворювати останнє переглянуте відео після натискання кнопки замість показу меню</string>
+  <string name="pref_celestial_effects_title">Небесні ефекти</string>
+  <string name="pref_celestial_effects_summary">Сяючі межі FAB, тонована верхня панель, підсвітка панелі навігації та анімований заголовок «Про застосунок»</string>
   <string name="pref_appearance_theme_picker_label">Тема додатка</string>
   <string name="pref_appearance_auto_scroll_title">Автопрокручування до останнього відео</string>
   <string name="pref_appearance_auto_scroll_summary">Автоматично прокручувати список до останнього відтвореного відео під час відкриття</string>

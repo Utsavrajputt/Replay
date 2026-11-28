@@ -10,6 +10,7 @@
 package app.gyrolet.mpvrx.ui.player.controls.components.sheets
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -37,6 +38,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.gyrolet.mpvrx.R
 import app.gyrolet.mpvrx.preferences.AudioPreferences
+import app.gyrolet.mpvrx.preferences.PlayerPreferences
 import app.gyrolet.mpvrx.preferences.preference.collectAsState
 import app.gyrolet.mpvrx.presentation.components.PlayerSheet
 import app.gyrolet.mpvrx.presentation.components.PlayerSheetAction
@@ -75,12 +77,35 @@ fun PlaybackSpeedSheet(
       speedHaptics.move(speed, target)
     }
   }
+  val playerPreferences = koinInject<PlayerPreferences>()
+  val savedDefaultSpeed by playerPreferences.defaultSpeed.collectAsState()
+  val isDefaultSpeed = kotlin.math.abs(savedDefaultSpeed - speed) < 0.001f
   PlayerSheet(
     onDismissRequest = onDismissRequest,
     title = stringResource(R.string.btn_label_speed),
     leadingIcon = Icons.RoundedFilled.Speed,
     customMaxWidth = 520.dp,
     showDragHandle = false,
+    actions = {
+      // Highlighted when the current speed is already the saved default.
+      PlayerSheetAction(
+        icon = Icons.RoundedFilled.Bookmark,
+        label = stringResource(R.string.player_sheets_speed_make_default),
+        onClick = { playerPreferences.defaultSpeed.set(speed) },
+        enabled = speedControlEnabled && !isDefaultSpeed,
+        active = isDefaultSpeed,
+      )
+      PlayerSheetAction(
+        icon = Icons.RoundedFilled.Restore,
+        label = stringResource(R.string.generic_reset),
+        onClick = {
+          playerPreferences.defaultSpeed.set(1f)
+          playerPreferences.speedPresets.set(DEFAULT_SPEED_PRESETS.map { it.toString() }.toSet())
+          onSpeedChange(1.0f)
+        },
+        enabled = speedControlEnabled && (speed != 1.0f || savedDefaultSpeed != 1.0f),
+      )
+    },
   ) {
     Column(
       modifier
@@ -151,7 +176,7 @@ fun PlaybackSpeedSheet(
       ) {
         val defaultPresets =
           remember {
-            listOf(0.25f, 0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 1.75f, 2.0f, 2.5f, 3.0f, 3.5f, 4.0f)
+            DEFAULT_SPEED_PRESETS
           }
 
         LazyRow(
@@ -197,20 +222,23 @@ fun PlaybackSpeedSheet(
         val isCurrentSpeedSaved = speedPresets.any { kotlin.math.abs(it - speed) < 0.001f }
         val isDefaultPreset = defaultPresets.any { kotlin.math.abs(it - speed) < 0.001f }
 
-        if (isCurrentSpeedSaved && !isDefaultPreset) {
-          PlayerSheetAction(
-            icon = Icons.RoundedFilled.Remove,
-            label = stringResource(R.string.ui_remove),
-            onClick = { onRemoveSpeedPreset(speed) },
-            enabled = speedControlEnabled,
-          )
-        } else if (!isCurrentSpeedSaved) {
-          PlayerSheetAction(
-            icon = Icons.RoundedFilled.Add,
-            label = stringResource(R.string.ui_add),
-            onClick = { onAddSpeedPreset(speed) },
-            enabled = speedControlEnabled,
-          )
+        // Fixed 40dp slot so the chip row never resizes when the button appears/disappears.
+        Box(Modifier.size(40.dp)) {
+          if (isCurrentSpeedSaved && !isDefaultPreset) {
+            PlayerSheetAction(
+              icon = Icons.RoundedFilled.Remove,
+              label = stringResource(R.string.ui_remove),
+              onClick = { onRemoveSpeedPreset(speed) },
+              enabled = speedControlEnabled,
+            )
+          } else if (!isCurrentSpeedSaved) {
+            PlayerSheetAction(
+              icon = Icons.RoundedFilled.Add,
+              label = stringResource(R.string.ui_add),
+              onClick = { onAddSpeedPreset(speed) },
+              enabled = speedControlEnabled,
+            )
+          }
         }
       }
 
@@ -232,6 +260,8 @@ fun PlaybackSpeedSheet(
     }
   }
 }
+
+private val DEFAULT_SPEED_PRESETS = listOf(0.5f, 1.0f, 1.25f, 1.5f, 2.0f)
 
 fun Float.toFixed(precision: Int = 1): Float {
   val factor = 10.0f.pow(precision)
