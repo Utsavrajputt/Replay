@@ -9,6 +9,7 @@
 
 package app.gyrolet.mpvrx.ui.player.controls.components.sheets
 
+import app.gyrolet.mpvrx.presentation.components.PlayerSheetAction
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -84,6 +85,27 @@ fun VideoZoomSheet(
   PlayerSheet(
     onDismissRequest = onDismissRequest,
     title = stringResource(R.string.btn_label_zoom),
+    actions = {
+      PlayerSheetAction(
+        icon = Icons.RoundedFilled.Bookmark,
+        label = stringResource(R.string.set_as_default),
+        onClick = { if (zoomControlEnabled) playerPreferences.defaultVideoZoom.set(zoom) },
+        enabled = zoomControlEnabled && zoom != defaultZoom,
+        active = zoom == defaultZoom,
+      )
+      PlayerSheetAction(
+        icon = Icons.RoundedFilled.Restore,
+        label = stringResource(R.string.generic_reset),
+        onClick = {
+          if (zoomControlEnabled) {
+            zoom = 0f
+            playerPreferences.defaultVideoZoom.set(0f)
+          }
+          if (panControlEnabled) onResetVideoPan()
+        },
+        enabled = (zoomControlEnabled && zoom != 0f) || panControlEnabled,
+      )
+    },
   ) {
     ZoomVideoSheet(
       zoom = zoom,
@@ -99,34 +121,7 @@ fun VideoZoomSheet(
       zoomControlEnabled = zoomControlEnabled,
       panControlEnabled = panControlEnabled,
       modifier = modifier,
-    ) {
-      Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
-      ) {
-        Button(
-          onClick = { playerPreferences.defaultVideoZoom.set(zoom) },
-          enabled = zoomControlEnabled && zoom != defaultZoom,
-          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-        ) {
-          Text(stringResource(R.string.set_as_default), style = MaterialTheme.typography.labelMedium)
-        }
-
-        FilledTonalButton(
-          onClick = {
-            if (zoomControlEnabled) {
-              zoom = 0f
-              playerPreferences.defaultVideoZoom.set(0f)
-            }
-            if (panControlEnabled) onResetVideoPan()
-          },
-          enabled = (zoomControlEnabled && zoom != 0f) || panControlEnabled,
-          modifier = Modifier.weight(1f).heightIn(min = 48.dp),
-        ) {
-          Text(stringResource(R.string.generic_reset), style = MaterialTheme.typography.labelMedium)
-        }
-      }
-    }
+    )
   }
 }
 
@@ -140,7 +135,6 @@ private fun ZoomVideoSheet(
   zoomControlEnabled: Boolean,
   panControlEnabled: Boolean,
   modifier: Modifier = Modifier,
-  actions: @Composable () -> Unit,
 ) {
   val preferences = koinInject<PlayerPreferences>()
   val overlaysFollowZoom by preferences.overlaysFollowVideoZoom.collectAsState()
@@ -257,7 +251,6 @@ private fun ZoomVideoSheet(
         groupIndex = 1,
       )
     }
-    actions()
   }
 }
 

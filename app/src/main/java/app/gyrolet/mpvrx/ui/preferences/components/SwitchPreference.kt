@@ -30,7 +30,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.layout.layoutId
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
@@ -39,7 +38,6 @@ import app.gyrolet.mpvrx.ui.components.IconSwitch
 import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusHighlight
 import app.gyrolet.mpvrx.ui.preferences.LocalInsidePreferenceCard
 import app.gyrolet.mpvrx.ui.preferences.LocalPlayerSettingsPanel
-import app.gyrolet.mpvrx.ui.preferences.PreferenceTileVisualState
 import app.gyrolet.mpvrx.ui.preferences.playerSettingAvailability
 import app.gyrolet.mpvrx.ui.preferences.playerSettingSummary
 import app.gyrolet.mpvrx.ui.theme.AppMotion
@@ -117,11 +115,12 @@ fun SwitchPreference(
           groupIndex != null -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.90f)
           else -> MaterialTheme.colorScheme.surfaceContainerLow
         },
+      // Replay: no ON highlight; selected looks the same as unselected.
       selectedContainerColor =
         when {
           insideConnectedCard -> Color.Transparent
-          groupIndex != null -> MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.90f)
-          else -> MaterialTheme.colorScheme.secondaryContainer
+          groupIndex != null -> MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.90f)
+          else -> MaterialTheme.colorScheme.surfaceContainerLow
         },
       reduceMotion = lowEnd || AppMotion.shouldReduceMotion(),
     )
@@ -129,13 +128,7 @@ fun SwitchPreference(
     modifier =
       modifier
         .fillMaxWidth()
-        .then(
-          if (insideConnectedCard) {
-            Modifier.layoutId(PreferenceTileVisualState(selected = value, pressed = pressed && canChange))
-          } else {
-            Modifier
-          },
-        ).tvFocusHighlight(shape, enabled = canChange, focusedScale = 1.01f),
+        .tvFocusHighlight(shape, enabled = canChange, focusedScale = 1.01f),
     shape = shape,
     color = containerColor,
   ) {

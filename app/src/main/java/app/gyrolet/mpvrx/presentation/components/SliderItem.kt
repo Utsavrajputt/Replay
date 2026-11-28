@@ -26,10 +26,14 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.style.TextAlign
 import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusHighlight
+import androidx.compose.ui.unit.dp
 import app.gyrolet.mpvrx.ui.theme.spacing
 import app.gyrolet.mpvrx.ui.utils.rememberAdjustmentHaptics
 import kotlin.math.roundToInt
 import app.gyrolet.mpvrx.ui.components.AppSlider as Slider
+
+/** True inside the redesigned player dialogs: sliders render tighter there. */
+val LocalCompactSheetContent = androidx.compose.runtime.compositionLocalOf { false }
 
 @Composable
 fun SliderItem(
@@ -57,16 +61,16 @@ fun SliderItem(
       modifier
         .fillMaxWidth()
         .padding(
-          horizontal = MaterialTheme.spacing.medium,
-          vertical = MaterialTheme.spacing.smaller,
+          horizontal = if (LocalCompactSheetContent.current) 12.dp else MaterialTheme.spacing.medium,
+          vertical = if (LocalCompactSheetContent.current) 0.dp else MaterialTheme.spacing.smaller,
         ),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
+    horizontalArrangement = Arrangement.spacedBy(if (LocalCompactSheetContent.current) 10.dp else MaterialTheme.spacing.large),
   ) {
     icon()
     Column(
       modifier = Modifier.weight(1f),
-      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+      verticalArrangement = Arrangement.spacedBy(if (LocalCompactSheetContent.current) 0.dp else MaterialTheme.spacing.extraSmall),
     ) {
       SliderItemHeader(label = label, valueText = valueText)
 
@@ -115,16 +119,16 @@ fun SliderItem(
       modifier
         .fillMaxWidth()
         .padding(
-          horizontal = MaterialTheme.spacing.medium,
-          vertical = MaterialTheme.spacing.smaller,
+          horizontal = if (LocalCompactSheetContent.current) 12.dp else MaterialTheme.spacing.medium,
+          vertical = if (LocalCompactSheetContent.current) 0.dp else MaterialTheme.spacing.smaller,
         ),
     verticalAlignment = Alignment.CenterVertically,
-    horizontalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.large),
+    horizontalArrangement = Arrangement.spacedBy(if (LocalCompactSheetContent.current) 10.dp else MaterialTheme.spacing.large),
   ) {
     icon()
     Column(
       modifier = Modifier.weight(1f),
-      verticalArrangement = Arrangement.spacedBy(MaterialTheme.spacing.extraSmall),
+      verticalArrangement = Arrangement.spacedBy(if (LocalCompactSheetContent.current) 0.dp else MaterialTheme.spacing.extraSmall),
     ) {
       SliderItemHeader(label = label, valueText = valueText)
 

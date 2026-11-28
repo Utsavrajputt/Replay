@@ -88,7 +88,7 @@ fun AudioPropertiesSheet(
         if (showHeader) {
           Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = rememberConnectedShape(0, rowCount, ConnectedLayout.Vertical),
+            shape = rememberPlainSheetShape(0, rowCount, ConnectedLayout.Vertical),
             color = cardColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = cardBorder,
@@ -150,7 +150,7 @@ fun AudioPropertiesSheet(
         if (isLoading || properties.isEmpty()) {
           Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = rememberConnectedShape(headerRows, rowCount, ConnectedLayout.Vertical),
+            shape = rememberPlainSheetShape(headerRows, rowCount, ConnectedLayout.Vertical),
             color = cardColor,
             contentColor = MaterialTheme.colorScheme.onSurface,
             border = cardBorder,
@@ -171,7 +171,7 @@ fun AudioPropertiesSheet(
           properties.forEachIndexed { index, prop ->
             Surface(
               modifier = Modifier.fillMaxWidth(),
-              shape = rememberConnectedShape(index + headerRows, rowCount, ConnectedLayout.Vertical),
+              shape = rememberPlainSheetShape(index + headerRows, rowCount, ConnectedLayout.Vertical),
               color = cardColor,
               contentColor = MaterialTheme.colorScheme.onSurface,
               border = cardBorder,

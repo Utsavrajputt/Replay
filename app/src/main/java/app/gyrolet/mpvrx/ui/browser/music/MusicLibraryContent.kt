@@ -60,6 +60,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
+import app.gyrolet.mpvrx.ui.celestial.celestialBorder
+import app.gyrolet.mpvrx.ui.celestial.celestialFabColors
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
@@ -677,19 +679,23 @@ fun MusicLibraryContent(
             modifier = FabPlacement.scaffoldMenu(),
             expanded = false,
             button = {
+              val celestialFab = celestialFabColors()
               ToggleFloatingActionButton(
+                containerColor = celestialFab.containerColor,
+                containerCornerRadius = celestialFab.containerCornerRadius,
                 modifier =
                   Modifier
                     .animateFloatingActionButton(
                       visible = isFabShouldBeVisible,
                       alignment = Alignment.BottomEnd,
-                    ).focusableWhen(isFabShouldBeVisible),
+                    ).celestialBorder().focusableWhen(isFabShouldBeVisible),
                 checked = false,
                 onCheckedChange = { showCreatePlaylistDialog = true },
               ) {
                 Icon(
                   imageVector = Icons.RoundedFilled.Add,
                   contentDescription = "New Playlist",
+                  tint = MaterialTheme.colorScheme.primary,
                 )
               }
             },
@@ -713,13 +719,16 @@ fun MusicLibraryContent(
                 tooltip = { PlainTooltip { Text(stringResource(R.string.ui_toggle_menu)) } },
                 state = rememberTooltipState(),
               ) {
+                val celestialFab = celestialFabColors()
                 ToggleFloatingActionButton(
+                  containerColor = celestialFab.containerColor,
+                  containerCornerRadius = celestialFab.containerCornerRadius,
                   modifier =
                     Modifier
                       .animateFloatingActionButton(
                         visible = isFabShouldBeVisible,
                         alignment = Alignment.BottomEnd,
-                      ).focusableWhen(isFabShouldBeVisible),
+                      ).celestialBorder().focusableWhen(isFabShouldBeVisible),
                   checked = isFabExpanded.value && !quickPlayFabDirect,
                   onCheckedChange = {
                     if (quickPlayFabDirect) {

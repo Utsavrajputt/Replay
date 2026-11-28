@@ -136,6 +136,8 @@ fun PlayerSheet(
   dragToDismiss: Boolean = true,
   confirmDismiss: () -> Boolean = { true },
   leadingIcon: AppIcon? = null,
+  /** Replay: alias of [leadingIcon] used by the redesigned player dialogs. */
+  titleIcon: AppIcon? = null,
   subtitle: String? = null,
   showDragHandle: Boolean = true,
   scrollHeaderActions: Boolean = false,
@@ -330,6 +332,7 @@ fun PlayerSheet(
           LocalPlayerGlassSurfaceActive provides isFrosted,
           LocalMotionPolicy provides MotionPolicy(reduceMotion = reducedMotion),
           androidx.compose.material3.LocalContentColor provides MaterialTheme.colorScheme.onSurface,
+          LocalCompactSheetContent provides true,
         ) {
           ResponsiveSheetContent(
             window = window,
@@ -349,7 +352,7 @@ fun PlayerSheet(
                 title = title,
                 subtitle = subtitle,
                 actions = actions,
-                leadingContent = { SheetHeaderIcon(leadingIcon) },
+                leadingContent = { SheetHeaderIcon(leadingIcon ?: titleIcon) },
                 scrollActions = scrollHeaderActions,
               )
             }
@@ -565,30 +568,35 @@ fun PlayerSheetAction(
   onClick: () -> Unit,
   enabled: Boolean = true,
   highlighted: Boolean = false,
+  /** Replay: tonal container + primary tint for an on/saved state (same as [highlighted]). */
+  active: Boolean = false,
 ) {
+  val isActive = highlighted || active
+  val haptics = app.gyrolet.mpvrx.ui.utils.rememberAppHaptics()
   TooltipBox(
     positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
     tooltip = { PlainTooltip { Text(label) } },
     state = rememberTooltipState(),
   ) {
     IconButton(
-      onClick = onClick,
+      onClick = {
+        haptics.selection(true)
+        onClick()
+      },
       enabled = enabled,
       shapes = IconButtonDefaults.shapes(),
-      modifier = Modifier.size(48.dp).tvFocusHighlight(MaterialTheme.shapes.medium),
+      colors =
+        IconButtonDefaults.iconButtonColors(
+          containerColor = if (isActive) MaterialTheme.colorScheme.primaryContainer else Color.Transparent,
+          contentColor =
+            if (isActive) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        ),
+      modifier = Modifier.size(40.dp).tvFocusHighlight(MaterialTheme.shapes.medium),
     ) {
       Icon(
         icon,
         contentDescription = label,
-        modifier = Modifier.size(22.dp),
-        tint =
-          if (enabled &&
-            highlighted
-          ) {
-            MaterialTheme.colorScheme.primary
-          } else {
-            androidx.compose.material3.LocalContentColor.current
-          },
+        modifier = Modifier.size(20.dp),
       )
     }
   }

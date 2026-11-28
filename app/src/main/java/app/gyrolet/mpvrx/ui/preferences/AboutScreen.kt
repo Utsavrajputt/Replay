@@ -66,6 +66,9 @@ import androidx.core.net.toUri
 import androidx.lifecycle.viewmodel.compose.viewModel
 import app.gyrolet.mpvrx.BuildConfig
 import app.gyrolet.mpvrx.R
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.luminance
+import app.gyrolet.mpvrx.ui.celestial.CelestialHeaderBackground
 import app.gyrolet.mpvrx.presentation.crash.CrashActivity.Companion.collectDeviceInfo
 import app.gyrolet.mpvrx.ui.components.IconSwitch
 import app.gyrolet.mpvrx.ui.icons.Icon
@@ -134,33 +137,11 @@ object AboutScreen : ScrollableSettingsScreen {
             .padding(settingsContentPadding()),
       ) {
         PreferenceCard {
-          Box(
-            modifier =
-              Modifier
-                .drawWithCache {
-                  val cx = size.width - size.width * fraction
-                  val cy = size.height * fraction
-
-                  val gradient =
-                    Brush.radialGradient(
-                      colors = listOf(colorPrimary, colorTertiary),
-                      center = Offset(cx, cy),
-                      radius = 800f,
-                    )
-
-                  onDrawBehind {
-                    drawRoundRect(
-                      brush = gradient,
-                      cornerRadius =
-                        CornerRadius(
-                          cornerRadius.toPx(),
-                          cornerRadius.toPx(),
-                        ),
-                    )
-                  }
-                }.padding(16.dp),
-          ) {
-            Column {
+          Box(modifier = Modifier.clip(RoundedCornerShape(cornerRadius))) {
+            CelestialHeaderBackground(Modifier.matchParentSize())
+            // Hero follows the theme: dark scene + light text in dark mode, light scene + dark text in light mode.
+            val lightHero = cs.surface.luminance() > 0.5f
+            Column(modifier = Modifier.padding(16.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Box(modifier = Modifier.size(64.dp)) {
                   AndroidView(
@@ -187,13 +168,13 @@ object AboutScreen : ScrollableSettingsScreen {
                         .stringResource(app.gyrolet.mpvrx.R.string.app_name),
                     style = MaterialTheme.typography.headlineMedium,
                     fontWeight = FontWeight.Bold,
-                    color = cs.onPrimaryContainer,
+                    color = if (lightHero) cs.onSurface else Color.White,
                   )
                   Spacer(Modifier.height(4.dp))
                   Text(
                     text = "v$versionName $buildType",
                     style = MaterialTheme.typography.bodyMedium,
-                    color = cs.onPrimaryContainer.copy(alpha = 0.85f),
+                    color = if (lightHero) cs.onSurfaceVariant else Color.White.copy(alpha = 0.7f),
                   )
                   Spacer(Modifier.height(8.dp))
                   Surface(
@@ -294,21 +275,24 @@ object AboutScreen : ScrollableSettingsScreen {
 
               Spacer(modifier = Modifier.height(app.gyrolet.mpvrx.ui.theme.AppConnectedShapeTokens.spacing))
 
-              Button(
-                onClick = {
-                  context.startActivity(Intent(Intent.ACTION_VIEW, privacyPolicyUrl.toUri()))
-                },
-                modifier = Modifier.fillMaxWidth().height(50.dp),
-                shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomEnd = 24.dp, bottomStart = 24.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = cs.primary, contentColor = cs.onPrimary),
-              ) {
-                Icon(Icons.RoundedFilled.Security, contentDescription = null, modifier = Modifier.size(18.dp))
-                Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                  text = stringResource(R.string.ui_privacy_policy),
-                  style = MaterialTheme.typography.titleMedium,
-                  fontWeight = FontWeight.SemiBold,
-                )
+              // Hidden (not removed): flip SHOW_ABOUT_PRIVACY_POLICY to true to bring it back.
+              if (SHOW_ABOUT_PRIVACY_POLICY) {
+                Button(
+                  onClick = {
+                    context.startActivity(Intent(Intent.ACTION_VIEW, privacyPolicyUrl.toUri()))
+                  },
+                  modifier = Modifier.fillMaxWidth().height(50.dp),
+                  shape = RoundedCornerShape(topStart = 6.dp, topEnd = 6.dp, bottomEnd = 24.dp, bottomStart = 24.dp),
+                  colors = ButtonDefaults.buttonColors(containerColor = cs.primary, contentColor = cs.onPrimary),
+                ) {
+                  Icon(Icons.RoundedFilled.Security, contentDescription = null, modifier = Modifier.size(18.dp))
+                  Spacer(modifier = Modifier.width(8.dp))
+                  Text(
+                    text = stringResource(R.string.ui_privacy_policy),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                  )
+                }
               }
 
               Spacer(modifier = Modifier.height(20.dp))
@@ -333,7 +317,7 @@ object AboutScreen : ScrollableSettingsScreen {
                         app.gyrolet.mpvrx.R.string.ui_device_info,
                       ),
                     modifier = Modifier.size(20.dp),
-                    tint = cs.onPrimaryContainer,
+                    tint = if (lightHero) cs.onSurface else Color.White,
                   )
                   Spacer(modifier = Modifier.width(8.dp))
                   Text(
@@ -342,14 +326,14 @@ object AboutScreen : ScrollableSettingsScreen {
                         .stringResource(app.gyrolet.mpvrx.R.string.ui_device_info),
                     style = MaterialTheme.typography.titleMedium,
                     fontWeight = FontWeight.SemiBold,
-                    color = cs.onPrimaryContainer,
+                    color = if (lightHero) cs.onSurface else Color.White,
                   )
                 }
                 Text(
                   text = collectDeviceInfo(),
                   modifier = Modifier.padding(bottom = 8.dp),
                   style = MaterialTheme.typography.bodySmall,
-                  color = cs.onPrimaryContainer.copy(alpha = 0.85f),
+                  color = if (lightHero) cs.onSurfaceVariant else Color.White.copy(alpha = 0.7f),
                 )
               }
             }
@@ -370,7 +354,7 @@ object AboutScreen : ScrollableSettingsScreen {
             Column(modifier = Modifier.padding(16.dp)) {
               Row(verticalAlignment = Alignment.CenterVertically) {
                 Icon(
-                  imageVector = Icons.RoundedFilled.MonetizationOn,
+                  imageVector = Icons.RoundedFilled.Coffee,
                   contentDescription = null,
                   modifier = Modifier.size(24.dp),
                   tint = cs.error,
@@ -408,7 +392,7 @@ object AboutScreen : ScrollableSettingsScreen {
                       SafeClipboard.copyPlainText(
                         context = context,
                         label = "mpvrx_upi_id",
-                        text = "panditritesh2001@okhdfcbank",
+                        text = "utsavrajput@yesfam",
                       )
                     }.padding(horizontal = 16.dp, vertical = 14.dp),
                 verticalAlignment = Alignment.CenterVertically,
@@ -451,7 +435,7 @@ object AboutScreen : ScrollableSettingsScreen {
                     val upiIntent =
                       Intent(
                         Intent.ACTION_VIEW,
-                        "upi://pay?pa=panditritesh2001@okhdfcbank&pn=Ritesh%20Pandit&cu=INR".toUri(),
+                        "upi://pay?pa=utsavrajput@yesfam&pn=Utsav%20Rajput&cu=INR".toUri(),
                       )
                     context.startActivity(upiIntent)
                   } catch (_: Exception) {
@@ -1079,3 +1063,5 @@ internal val OPEN_SOURCE_LIBRARIES =
       else -> true
     }
   }.sortedBy { library -> library.name.lowercase(Locale.ROOT) }
+
+private const val SHOW_ABOUT_PRIVACY_POLICY = false

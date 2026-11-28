@@ -13,7 +13,7 @@
   <string name="generic_increase">Increase</string>
   <string name="generic_decrease">Decrease</string>
   <string name="generic_remove_from_favorites">Remove from favorites</string>
-  <string name="app_name" translatable="false">mpvRx</string>
+  <string name="app_name" translatable="false">Replay</string>
   <string name="generic_reset">Reset</string>
   <string name="generic_back">Back</string>
   <string name="generic_home">Home</string>
@@ -67,13 +67,13 @@
   <string name="pref_liquid_glass_highlight_width">Highlight width</string>
   <string name="pref_liquid_glass_highlight_blur">Highlight softness</string>
   <string name="pref_appearance_system_font_title">Use system font</string>
-  <string name="pref_appearance_system_font_summary">Use the Android system typeface across mpvRx instead of Google Sans</string>
+  <string name="pref_appearance_system_font_summary">Use the Android system typeface across Replay instead of Google Sans Flex</string>
   <string name="pref_appearance_app_font_title">App font</string>
   <string name="pref_appearance_app_font_summary">Current: %1$s</string>
   <string name="pref_appearance_app_font_summary_search">Choose the built-in font, Android system font, or a downloadable Google Font</string>
   <string name="app_font_google_fonts_title">Google Fonts</string>
   <string name="app_font_attribution">Browse and download fonts from Google Fonts</string>
-  <string name="app_font_google_sans_flex">Google Sans</string>
+  <string name="app_font_google_sans_flex">Google Sans Flex</string>
   <string name="app_font_built_in">Built in</string>
   <string name="app_font_section_app_fonts">App fonts</string>
   <string name="app_font_section_downloaded">Downloaded fonts</string>
@@ -146,7 +146,7 @@
   <string name="theme_dynamic">Dynamic</string>
   <string name="theme_aurora">Aurora</string>
   <string name="theme_cloudflare">Cloudflare</string>
-  <string name="theme_cotton_candy">Cotton Candy</string>
+  <string name="theme_cotton_candy">Candy</string>
   <string name="theme_doom">Doom</string>
   <string name="theme_green_apple">Green Apple</string>
   <string name="theme_midnight">Midnight</string>
@@ -666,7 +666,7 @@
   <string name="timer_turn_off">Turn off timer</string>
   <string name="toast_sleep_timer_ended">Sleep timer ended</string>
   <string name="volume_slider_absolute_value" translatable="false">%d</string>
-  <string name="github_repo_url" translatable="false">https://github.com/Riteshp2001/mpvRx</string>
+  <string name="github_repo_url" translatable="false">https://github.com/Utsavrajputt/Replay</string>
   <string name="swap_the_volume_and_brightness_slider">Swap volume and brightness slider</string>
   <string name="pref_player_display_reduce_player_animation">Reduce player animation</string>
   <!-- Animation settings -->
@@ -1767,10 +1767,10 @@
   <string name="ui_playlist_created_successfully">Playlist created successfully</string>
   <string name="ui_why_do_i_see_this">Why do I see this?</string>
   <string name="ui_why_this_permission_is_needed">Why this permission is needed</string>
-  <string name="ui_mpvrx_needs_access_to_your_video_files_to_provide_its_core_funct">mpvRx needs access to your video files to provide its core functionality as a media player.</string>
+  <string name="ui_mpvrx_needs_access_to_your_video_files_to_provide_its_core_funct">Replay needs access to your video files to provide its core functionality as a media player.</string>
   <string name="ui_the_permission_is_used_exclusively_for">The permission is used exclusively for:</string>
   <string name="ui_discovering_and_displaying_your_video_files_n_playing_media_cont">• Discovering and displaying your video files\n• Playing media content\n• Loading subtitle files</string>
-  <string name="ui_mpvrx_has_always_required_storage_access_permission_as_it_s_esse">Storage access lets mpvRx find media and subtitle files, including unindexed formats.</string>
+  <string name="ui_mpvrx_has_always_required_storage_access_permission_as_it_s_esse">Storage access lets Replay find media and subtitle files, including unindexed formats.</string>
   <string name="ui_however_due_to_a_change_in_security_policy_apps_built_for_androi">Android 11 and later require extra permission for full storage access.</string>
   <string name="ui_please_know_that_this_permission_is_only_used_for_the_auto_disco">Used only to find media and subtitles, not private app data.</string>
   <string name="ui_mpvrx_is_an_open_source_project_you_can_review_the_source_code_a">Review how permissions are used in our open-source code:</string>
@@ -1790,7 +1790,7 @@
   <string name="ui_grant_permission_hint">Tap to grant permission</string>
   <string name="ui_moved_to_private_space">Moved to Private Space</string>
   <string name="ui_cast">Cast</string>
-  <string name="ui_mpv_documentation">mpv Documentation</string>
+  <string name="ui_mpv_documentation">Replay Documentation</string>
   <string name="ui_search_commands_options_properties">Search commands, options, properties...</string>
   <string name="ui_no_results_found">No results found</string>
   <string name="ui_no_android">No Android</string>
@@ -1859,13 +1859,13 @@
   <string name="ui_pan_zoom">Pan &amp; Zoom</string>
   <string name="ui_decrease_zoom">Decrease zoom</string>
   <string name="ui_increase_zoom">Increase zoom</string>
-  <string name="ui_by_ritesh_pandit">By Ritesh Pandit</string>
+  <string name="ui_by_ritesh_pandit">By Utsav Rajput</string>
   <string name="ui_github">GitHub</string>
   <string name="ui_privacy_policy">Privacy policy</string>
   <string name="privacy_policy_url" translatable="false">https://mpvrx.vercel.app/docs/reference/privacy-and-permissions</string>
   <string name="ui_device_info">Device Info</string>
   <string name="ui_buy_me_a_coffee">Buy Me a Coffee</string>
-  <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">If you enjoy mpvRx, consider supporting its development. Every bit helps!</string>
+  <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">Enjoying Replay? Your support helps cover the cost of publishing Replay on the Play Store. Every contribution makes a difference!</string>
   <string name="ui_upi_id">UPI ID</string>
   <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
   <string name="ui_send_love">Send Love</string>
@@ -1881,7 +1881,7 @@
   <string name="update_size">Size</string>
   <string name="update_package">Package</string>
   <string name="update_unknown_size">Unknown size</string>
-  <string name="ui_core_open_source_dependencies_used_by_mpvrx">Core open source dependencies used by mpvRx.</string>
+  <string name="ui_core_open_source_dependencies_used_by_mpvrx">Core open source dependencies used by Replay.</string>
   <string name="ui_copy_upi_id">Copy UPI ID</string>
   <string name="ui_already_using_latest_version">Already using latest version</string>
   <string name="ui_no_upi_app_found">No UPI app found</string>
@@ -2214,16 +2214,16 @@
   <string name="pref_codecs_core_title">Core Video Codecs Status</string>
   <string name="pref_codecs_search_placeholder">Search codec name, format, or MIME...</string>
   <string name="pref_codecs_filter_all">All (%d)</string>
-  <string name="pref_codecs_filter_hardware">Hardware (%d)</string>
-  <string name="pref_codecs_filter_software">Software (%d)</string>
+  <string name="pref_codecs_filter_hardware">Hardware ⚡ (%d)</string>
+  <string name="pref_codecs_filter_software">Software 💻 (%d)</string>
   <string name="pref_codecs_filter_video">Video (%d)</string>
   <string name="pref_codecs_filter_audio">Audio (%d)</string>
   <string name="pref_codecs_list_header">Detailed Decoder List (%d)</string>
   <string name="pref_codecs_empty">No matching codecs found for current search/filter.</string>
-  <string name="pref_codecs_badge_hardware">Hardware</string>
-  <string name="pref_codecs_badge_software">Software</string>
-  <string name="pref_codecs_badge_hw_short">HW</string>
-  <string name="pref_codecs_badge_sw_short">SW</string>
+  <string name="pref_codecs_badge_hardware">⚡ Hardware</string>
+  <string name="pref_codecs_badge_software">💻 Software</string>
+  <string name="pref_codecs_badge_hw_short">⚡ HW</string>
+  <string name="pref_codecs_badge_sw_short">💻 SW</string>
   <string name="pref_codecs_no_decoder">No decoder reported</string>
   <string name="pref_codecs_max_limit">Max Limit: %s</string>
   <string name="pref_codecs_max_resolution">Max Resolution: %s</string>
@@ -3262,4 +3262,7 @@
   <string name="floating_lyrics_turn_off">Turn off floating lyrics</string>
   <string name="floating_lyrics_never">Never</string>
   <string name="toast_media_file_missing">This file no longer exists; the list will refresh.</string>
+  <string name="pref_celestial_effects_title">Celestial effects</string>
+  <string name="pref_celestial_effects_summary">Glowing FAB borders, tinted top bar, nav bar glow and animated About header</string>
+  <string name="hall_of_fame_replay_developer">Replay developer</string>
 </resources>

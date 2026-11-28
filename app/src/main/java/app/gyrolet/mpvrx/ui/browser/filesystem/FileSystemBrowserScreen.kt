@@ -46,6 +46,8 @@ import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.ToggleFloatingActionButton
+import app.gyrolet.mpvrx.ui.celestial.celestialBorder
+import app.gyrolet.mpvrx.ui.celestial.celestialFabColors
 import androidx.compose.material3.ToggleFloatingActionButtonDefaults.animateIcon
 import androidx.compose.material3.TooltipAnchorPosition
 import androidx.compose.material3.TooltipBox
@@ -112,6 +114,7 @@ import app.gyrolet.mpvrx.ui.browser.dialogs.rememberBrowserSortDialogOpen
 import app.gyrolet.mpvrx.ui.browser.dialogs.rememberSelectionInfoAction
 import app.gyrolet.mpvrx.ui.browser.dialogs.toPlaylistCandidates
 import app.gyrolet.mpvrx.ui.browser.fab.FabPlacement
+import app.gyrolet.mpvrx.ui.browser.fab.fabLongPress
 import app.gyrolet.mpvrx.ui.browser.fab.FabScrollHelper
 import app.gyrolet.mpvrx.ui.browser.selection.rememberSelectionManager
 import app.gyrolet.mpvrx.ui.browser.sheets.PlayLinkSheet
@@ -193,7 +196,8 @@ fun FileSystemBrowserScreen(path: String? = null) {
   val browserPreferences = koinInject<BrowserPreferences>()
   val appearancePreferences = koinInject<app.gyrolet.mpvrx.preferences.AppearancePreferences>()
   val showQuickPlayFab by appearancePreferences.showQuickPlayFab.collectAsState()
-  val quickPlayFabDirect by appearancePreferences.quickPlayFabDirect.collectAsState()
+  // Replaced by tap = play last / long-press = menu; the old direct-play setting is no longer read here.
+  val quickPlayFabDirect = false
   val playerPreferences = koinInject<app.gyrolet.mpvrx.preferences.PlayerPreferences>()
 
   // ViewModel - use path parameter if provided, otherwise show roots
@@ -727,16 +731,19 @@ fun FileSystemBrowserScreen(path: String? = null) {
                 },
                 state = rememberTooltipState(),
               ) {
+                val celestialFab = celestialFabColors()
                 ToggleFloatingActionButton(
+                  containerColor = celestialFab.containerColor,
+                  containerCornerRadius = celestialFab.containerCornerRadius,
                   modifier =
                     Modifier
                       .animateFloatingActionButton(
                         visible = isFabShouldBeVisible,
                         alignment = Alignment.BottomEnd,
-                      ).focusableWhen(isFabShouldBeVisible),
-                  checked = isFabExpanded.value && !quickPlayFabDirect,
+                      ).celestialBorder().focusableWhen(isFabShouldBeVisible).fabLongPress { isFabExpanded.value = true },
+                  checked = isFabExpanded.value,
                   onCheckedChange = {
-                    if (quickPlayFabDirect) {
+                    if (!isFabExpanded.value) {
                       coroutineScope.launch {
                         val lastPlayed =
                           app.gyrolet.mpvrx.utils.history.RecentlyPlayedOps
@@ -750,6 +757,9 @@ fun FileSystemBrowserScreen(path: String? = null) {
                               lastPlayed.videoTitle?.takeIf { it.isNotBlank() }
                                 ?: lastPlayed.fileName.takeIf { it.isNotBlank() },
                           )
+                        } else {
+                          // Nothing played yet: a single tap opens the menu instead.
+                          isFabExpanded.value = true
                         }
                       }
                     } else {
@@ -759,25 +769,19 @@ fun FileSystemBrowserScreen(path: String? = null) {
                 ) {
                   val imageVector by remember {
                     derivedStateOf {
-                      if (checkedProgress > 0.5f &&
-                        !quickPlayFabDirect
-                      ) {
-                        Icons.RoundedFilled.Close
-                      } else {
-                        Icons.RoundedFilled.PlayArrow
-                      }
+                      if (checkedProgress > 0.5f) Icons.RoundedFilled.Close else Icons.RoundedFilled.PlayArrow
                     }
                   }
                   Icon(
                     imageVector = imageVector,
                     contentDescription = null,
-                    modifier = Modifier.animateIcon({ if (quickPlayFabDirect) 0f else checkedProgress }),
+                    modifier = Modifier.animateIcon({ checkedProgress }),
                   )
                 }
               }
             },
           ) {
-            if (!quickPlayFabDirect) {
+            run {
               FloatingActionButtonMenuItem(
                 onClick = {
                   isFabExpanded.value = false

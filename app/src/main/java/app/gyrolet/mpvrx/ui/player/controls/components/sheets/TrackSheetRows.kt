@@ -59,15 +59,18 @@ internal fun playerSheetSelectionColor(
   selected: Boolean,
   frosted: Boolean = LocalPlayerGlassSurfaceActive.current,
 ): Color {
+  // Replay: plain (non-expressive) selection - transparent rows, a soft primary tint when selected.
   val colors = MaterialTheme.colorScheme
-  val color =
-    when {
-      selected -> colors.secondaryContainer
-      frosted -> colors.surfaceContainerLow
-      else -> colors.surfaceContainerHigh
-    }
-  return playerGlassContainerColor(color, selected = selected, frosted = frosted)
+  return if (selected) colors.primary.copy(alpha = 0.16f) else Color.Transparent
 }
+
+/** Plain rounded row shape (replaces the expressive connected-card corners inside player sheets). */
+@Composable
+internal fun rememberPlainSheetShape(
+  index: Int = 0,
+  itemCount: Int = 1,
+  layout: app.gyrolet.mpvrx.ui.theme.ConnectedLayout = app.gyrolet.mpvrx.ui.theme.ConnectedLayout.Vertical,
+): Shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
 
 /** Every player option gets its own animated Material 3 state surface. */
 @Composable
@@ -124,6 +127,8 @@ internal fun Modifier.animatedPlayerSheetBackground(
 data class TrackBadge(
   val text: String,
   val emphasized: Boolean = false,
+  /** Status flags (Default, Forced, External...) stay small chips; everything else is joined in one line. */
+  val flag: Boolean = false,
 )
 
 @OptIn(ExperimentalLayoutApi::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -134,12 +139,23 @@ fun TrackBadgeFlow(
   modifier: Modifier = Modifier,
 ) {
   if (badges.isEmpty()) return
-  FlowRow(
+  val (chips, info) = badges.partition { it.emphasized || it.flag }
+  Row(
     modifier = modifier,
-    horizontalArrangement = Arrangement.spacedBy(4.dp),
-    verticalArrangement = Arrangement.spacedBy(4.dp),
+    horizontalArrangement = Arrangement.spacedBy(6.dp),
+    verticalAlignment = Alignment.CenterVertically,
   ) {
-    badges.forEach { badge ->
+    if (info.isNotEmpty()) {
+      Text(
+        text = info.joinToString(" · ") { it.text },
+        style = MaterialTheme.typography.labelSmall,
+        color = if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+        modifier = Modifier.weight(1f, fill = false),
+      )
+    }
+    chips.forEach { badge ->
       val containerColor =
         when {
           badge.emphasized -> MaterialTheme.colorScheme.primary
@@ -153,14 +169,15 @@ fun TrackBadgeFlow(
           else -> MaterialTheme.colorScheme.onSurfaceVariant
         }
       Surface(
-        shape = MaterialTheme.shapes.small,
+        shape = MaterialTheme.shapes.extraSmall,
         color = containerColor,
         contentColor = contentColor,
       ) {
         Text(
           text = badge.text,
-          style = MaterialTheme.typography.labelSmallEmphasized,
-          modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+          style = MaterialTheme.typography.labelSmall,
+          maxLines = 1,
+          modifier = Modifier.padding(horizontal = 5.dp, vertical = 1.dp),
         )
       }
     }

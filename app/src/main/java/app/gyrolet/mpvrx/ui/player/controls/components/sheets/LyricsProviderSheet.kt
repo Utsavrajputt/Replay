@@ -81,11 +81,12 @@ fun LyricsProviderSheet(
   PlayerSheet(
     onDismissRequest,
     title = stringResource(R.string.lyrics_provider_sheet_title),
+    titleIcon = Icons.RoundedFilled.Lyrics,
     actions = { LyricsEditAction(viewModel, origin = Sheets.LyricsProvider) },
   ) {
     LazyColumn(
       modifier = modifier.fillMaxWidth(),
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
       verticalArrangement = Arrangement.spacedBy(AppConnectedShapeTokens.spacing),
     ) {
       item(key = "auto") {
@@ -238,13 +239,7 @@ private fun ProviderRow(
       enabled = tappable,
     )
   val shape =
-    rememberConnectedShape(
-      groupIndex,
-      groupSize,
-      ConnectedLayout.Vertical,
-      pressed = pressed && tappable,
-      selected = current,
-    )
+    rememberPlainSheetShape(index = groupIndex, itemCount = groupSize, layout = ConnectedLayout.Vertical)
   val dim = status == ProviderStatus.MISSING
 
   Surface(

@@ -89,12 +89,12 @@ fun AspectRatioSheet(
         modifier
           .fillMaxWidth()
           .verticalScroll(rememberScrollState())
-          .padding(bottom = 8.dp),
+          .padding(bottom = 4.dp),
     ) {
       PlayerSheetSectionHeader(stringResource(R.string.player_aspect_display_mode))
       androidx.compose.foundation.layout.FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         VideoAspect.entries.forEach { mode ->
           InputChip(
@@ -119,8 +119,8 @@ fun AspectRatioSheet(
       )
 
       androidx.compose.foundation.layout.FlowRow(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
       ) {
         presetRatios.forEach { ratio ->
           InputChip(
@@ -146,8 +146,8 @@ fun AspectRatioSheet(
         )
 
         androidx.compose.foundation.layout.FlowRow(
-          modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp),
-          horizontalArrangement = Arrangement.spacedBy(8.dp),
+          modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+          horizontalArrangement = Arrangement.spacedBy(6.dp),
         ) {
           customRatios.forEach { ratio ->
             InputChip(

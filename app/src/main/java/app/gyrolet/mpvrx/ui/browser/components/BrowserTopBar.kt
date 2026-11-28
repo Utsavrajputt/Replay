@@ -82,6 +82,8 @@ import app.gyrolet.mpvrx.ui.theme.DarkMode
 import app.gyrolet.mpvrx.ui.theme.LocalAppWallpaperActive
 import app.gyrolet.mpvrx.ui.theme.LocalThemeTransitionState
 import app.gyrolet.mpvrx.ui.theme.onWallpaper
+import app.gyrolet.mpvrx.ui.celestial.celestialIconColor
+import app.gyrolet.mpvrx.ui.celestial.celestialTitleColor
 import app.gyrolet.mpvrx.ui.utils.rememberAppHaptics
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -287,6 +289,8 @@ private fun NormalTopBar(
   forceHeadlineSmall: Boolean = false,
   customTitle: (@Composable () -> Unit)? = null,
 ) {
+  val celestialTitleColor = celestialTitleColor()
+  val celestialIconColor = celestialIconColor()
   val preferences = koinInject<AppearancePreferences>()
   val wallpaperActive = LocalAppWallpaperActive.current
   val darkMode by preferences.darkMode.collectAsState()
@@ -411,7 +415,7 @@ private fun NormalTopBar(
                 } else {
                   MaterialTheme.typography.headlineMediumEmphasized.copy(fontWeight = FontWeight.ExtraBold)
                 },
-              color = MaterialTheme.colorScheme.primary.onWallpaper(),
+              color = celestialTitleColor.onWallpaper(),
               maxLines = 1,
               overflow = TextOverflow.Ellipsis,
             )
@@ -440,7 +444,7 @@ private fun NormalTopBar(
             Icons.RoundedFilled.ArrowBack,
             contentDescription = stringResource(R.string.back),
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary.onWallpaper(),
+            tint = celestialIconColor.onWallpaper(),
           )
         }
       }
@@ -459,7 +463,7 @@ private fun NormalTopBar(
                 app.gyrolet.mpvrx.R.string.seerr_discover,
               ),
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary.onWallpaper(),
+            tint = celestialIconColor.onWallpaper(),
           )
         }
       }
@@ -475,7 +479,7 @@ private fun NormalTopBar(
                 app.gyrolet.mpvrx.R.string.settings_search_title,
               ),
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary.onWallpaper(),
+            tint = celestialIconColor.onWallpaper(),
           )
         }
       }
@@ -489,7 +493,7 @@ private fun NormalTopBar(
             Icons.RoundedFilled.SortByAlpha,
             contentDescription = stringResource(R.string.sort),
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary.onWallpaper(),
+            tint = celestialIconColor.onWallpaper(),
           )
         }
       }
@@ -505,7 +509,7 @@ private fun NormalTopBar(
               androidx.compose.ui.res
                 .stringResource(app.gyrolet.mpvrx.R.string.ui_settings),
             modifier = Modifier.size(24.dp),
-            tint = MaterialTheme.colorScheme.secondary.onWallpaper(),
+            tint = celestialIconColor.onWallpaper(),
           )
         }
       }

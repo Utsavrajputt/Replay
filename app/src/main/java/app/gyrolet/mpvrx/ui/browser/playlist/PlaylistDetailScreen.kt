@@ -35,6 +35,7 @@ import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import app.gyrolet.mpvrx.ui.celestial.celestialBorder
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
@@ -629,7 +630,7 @@ data class PlaylistDetailScreen(
           ) {
             val isAudioPlaylist = playlist?.isAudio == true || videoItems.any { it.video.isAudio }
             ExtendedFloatingActionButton(
-              modifier = FabPlacement.scaffoldButton(),
+              modifier = FabPlacement.scaffoldButton().celestialBorder(RoundedCornerShape(16.dp)),
               onClick = { backStack.navigateTo(PlaylistAddVideosScreen(playlistId, isAudio = isAudioPlaylist)) },
               icon = { Icon(Icons.RoundedFilled.Add, contentDescription = null) },
               text = {

@@ -319,14 +319,15 @@ fun AmbientSheet(
     title =
       androidx.compose.ui.res
         .stringResource(app.gyrolet.mpvrx.R.string.ui_ambience_mode),
+    titleIcon = Icons.RoundedFilled.AutoAwesome,
   ) {
     Column(
       modifier =
         Modifier
           .fillMaxWidth()
           .verticalScroll(rememberScrollState())
-          .padding(vertical = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(16.dp),
+          .padding(vertical = 4.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       Row(
         modifier =

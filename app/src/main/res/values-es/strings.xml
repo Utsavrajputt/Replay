@@ -32,13 +32,13 @@
   <string name="pref_liquid_glass_in_hdr_warning_message">Liquid Glass convierte HDR a SDR mediante TextureView y puede gastar más batería. Desactívalo para HDR real.</string>
   <string name="pref_liquid_glass_in_hdr_warning_confirm">Activar de todos modos</string>
   <string name="pref_appearance_system_font_title">Usar la fuente del sistema</string>
-  <string name="pref_appearance_system_font_summary">Usar la tipografía del sistema Android en todo mpvRx en lugar de Google Sans</string>
+  <string name="pref_appearance_system_font_summary">Usar la tipografía del sistema Android en todo Replay en lugar de Google Sans Flex</string>
   <string name="pref_appearance_app_font_title">Fuente de la aplicación</string>
   <string name="pref_appearance_app_font_summary">Actual: %1$s</string>
   <string name="pref_appearance_app_font_summary_search">Elige la fuente integrada, la fuente del sistema Android o una fuente descargable de Google Fonts</string>
   <string name="app_font_google_fonts_title">Google Fonts</string>
   <string name="app_font_attribution">Explora y descarga fuentes de Google Fonts</string>
-  <string name="app_font_google_sans_flex">Google Sans</string>
+  <string name="app_font_google_sans_flex">Google Sans Flex</string>
   <string name="app_font_built_in">Integrada</string>
   <string name="app_font_section_app_fonts">Fuentes de la aplicación</string>
   <string name="app_font_section_downloaded">Fuentes descargadas</string>
@@ -93,7 +93,7 @@
   <string name="theme_dynamic">Dinámico</string>
   <string name="theme_aurora">Aurora</string>
   <string name="theme_cloudflare">Cloudflare</string>
-  <string name="theme_cotton_candy">Algodón de azúcar</string>
+  <string name="theme_cotton_candy">Caramelo</string>
   <string name="theme_doom">Doom</string>
   <string name="theme_green_apple">Manzana verde</string>
   <string name="theme_midnight">Medianoche</string>
@@ -1255,7 +1255,7 @@ Reinicia la aplicación para que se apliquen todos los cambios.</string>
   <string name="ui_playlist_created_successfully">Lista de reproducción creada correctamente</string>
   <string name="ui_why_do_i_see_this">¿Por qué veo esto?</string>
   <string name="ui_why_this_permission_is_needed">Por qué se necesita este permiso</string>
-  <string name="ui_mpvrx_needs_access_to_your_video_files_to_provide_its_core_funct">mpvRx necesita acceder a tus archivos de video para ofrecer sus funciones principales como reproductor multimedia.</string>
+  <string name="ui_mpvrx_needs_access_to_your_video_files_to_provide_its_core_funct">Replay necesita acceder a tus archivos de video para ofrecer sus funciones principales como reproductor multimedia.</string>
   <string name="ui_the_permission_is_used_exclusively_for">El permiso se utiliza exclusivamente para:</string>
   <string name="ui_discovering_and_displaying_your_video_files_n_playing_media_cont">• Descubrir y mostrar tus archivos de video
 • Reproducir contenido multimedia
@@ -1280,7 +1280,7 @@ Reinicia la aplicación para que se apliquen todos los cambios.</string>
   <string name="ui_grant_permission_hint">Toca para conceder permiso</string>
   <string name="ui_moved_to_private_space">Movido al espacio privado</string>
   <string name="ui_cast">Transmitir</string>
-  <string name="ui_mpv_documentation">Documentación de mpv</string>
+  <string name="ui_mpv_documentation">Documentación de Replay</string>
   <string name="ui_search_commands_options_properties">Buscar comandos, opciones y propiedades...</string>
   <string name="ui_no_results_found">No se encontraron resultados</string>
   <string name="ui_no_android">Sin Android</string>
@@ -1347,19 +1347,19 @@ Reinicia la aplicación para que se apliquen todos los cambios.</string>
   <string name="ui_pan_zoom">Desplazar y ampliar</string>
   <string name="ui_decrease_zoom">Reducir zoom</string>
   <string name="ui_increase_zoom">Aumentar zoom</string>
-  <string name="ui_by_ritesh_pandit">Por Ritesh Pandit</string>
+  <string name="ui_by_ritesh_pandit">Por Utsav Rajput</string>
   <string name="ui_github">GitHub</string>
   <string name="ui_privacy_policy">Política de privacidad</string>
   <string name="ui_device_info">Información del dispositivo</string>
   <string name="ui_buy_me_a_coffee">Invítame a un café</string>
-  <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">Si disfrutas mpvRx, considera apoyar su desarrollo. ¡Cada aporte ayuda!</string>
+  <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">¿Disfrutas Replay? Tu apoyo ayuda a cubrir el costo de publicar Replay en Play Store. ¡Cada contribución marca la diferencia!</string>
   <string name="ui_upi_id">ID de UPI</string>
   <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
   <string name="ui_send_love">Enviar cariño</string>
   <string name="ui_auto_check_for_updates">Buscar actualizaciones automáticamente</string>
   <string name="ui_check_on_startup">Comprobar al iniciar</string>
   <string name="ui_check_for_updates_now">Buscar actualizaciones ahora</string>
-  <string name="ui_core_open_source_dependencies_used_by_mpvrx">Dependencias principales de código abierto utilizadas por mpvRx.</string>
+  <string name="ui_core_open_source_dependencies_used_by_mpvrx">Dependencias principales de código abierto utilizadas por Replay.</string>
   <string name="ui_copy_upi_id">Copiar ID de UPI</string>
   <string name="ui_already_using_latest_version">Ya estás usando la última versión</string>
   <string name="ui_no_upi_app_found">No se encontró ninguna aplicación UPI</string>
@@ -1644,16 +1644,16 @@ Reinicia la aplicación para que se apliquen todos los cambios.</string>
   <string name="pref_codecs_core_title">Estado de códecs de video principales</string>
   <string name="pref_codecs_search_placeholder">Buscar nombre de códec, formato o MIME...</string>
   <string name="pref_codecs_filter_all">Todos (%d)</string>
-  <string name="pref_codecs_filter_hardware">Hardware (%d)</string>
-  <string name="pref_codecs_filter_software">Software (%d)</string>
+  <string name="pref_codecs_filter_hardware">Hardware ⚡ (%d)</string>
+  <string name="pref_codecs_filter_software">Software 💻 (%d)</string>
   <string name="pref_codecs_filter_video">Video (%d)</string>
   <string name="pref_codecs_filter_audio">Audio (%d)</string>
   <string name="pref_codecs_list_header">Lista detallada de decodificadores (%d)</string>
   <string name="pref_codecs_empty">No se encontraron códecs coincidentes.</string>
-  <string name="pref_codecs_badge_hardware">Hardware</string>
-  <string name="pref_codecs_badge_software">Software</string>
-  <string name="pref_codecs_badge_hw_short">HW</string>
-  <string name="pref_codecs_badge_sw_short">SW</string>
+  <string name="pref_codecs_badge_hardware">⚡ Hardware</string>
+  <string name="pref_codecs_badge_software">💻 Software</string>
+  <string name="pref_codecs_badge_hw_short">⚡ HW</string>
+  <string name="pref_codecs_badge_sw_short">💻 SW</string>
   <string name="pref_codecs_no_decoder">No se informó decodificador</string>
   <string name="pref_codecs_max_limit">Límite máx.: %s</string>
   <string name="pref_codecs_max_resolution">Resolución máx.: %s</string>
@@ -3080,4 +3080,7 @@ Reinicia la aplicación para que se apliquen todos los cambios.</string>
   <string name="floating_lyrics_turn_off">Desactivar letras flotantes</string>
   <string name="floating_lyrics_never">Nunca</string>
   <string name="toast_media_file_missing">Este archivo ya no existe; la lista se actualizará.</string>
+  <string name="pref_celestial_effects_title">Efectos celestiales</string>
+  <string name="pref_celestial_effects_summary">Bordes brillantes del FAB, barra superior con tinte, brillo en la barra de navegación y encabezado animado en Acerca de</string>
+  <string name="hall_of_fame_replay_developer">Desarrollador de Replay</string>
 </resources>

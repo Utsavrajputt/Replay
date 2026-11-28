@@ -9,6 +9,7 @@
 
 package app.gyrolet.mpvrx.ui.player.controls.components.sheets
 
+import app.gyrolet.mpvrx.ui.icons.Icons
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
@@ -43,10 +44,10 @@ fun DecodersSheet(
   // MediaCodec embed shows only MediaCodec's own buffers.
   val mediaCodecEmbed = MediaCodecEmbed.isActive()
 
-  PlayerSheet(onDismissRequest, title = stringResource(R.string.btn_label_decoder)) {
+  PlayerSheet(onDismissRequest, title = stringResource(R.string.btn_label_decoder), titleIcon = Icons.RoundedFilled.Memory) {
     val decoders = Decoder.entries.minusElement(Decoder.Auto)
     LazyColumn(
-      contentPadding = PaddingValues(horizontal = 16.dp, vertical = 8.dp),
+      contentPadding = PaddingValues(horizontal = 10.dp, vertical = 4.dp),
       verticalArrangement = Arrangement.spacedBy(AppConnectedShapeTokens.spacing),
     ) {
       itemsIndexed(decoders, key = { _, decoder -> decoder.name }) { index, decoder ->

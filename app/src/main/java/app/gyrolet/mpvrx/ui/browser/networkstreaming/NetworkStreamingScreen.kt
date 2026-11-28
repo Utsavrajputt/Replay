@@ -27,6 +27,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import app.gyrolet.mpvrx.ui.celestial.celestialBorder
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
@@ -449,7 +450,7 @@ object NetworkStreamingScreen : Screen {
                   stringResource(R.string.ui_add_connection),
                 )
               },
-              modifier = FabPlacement.scaffoldButton(),
+              modifier = FabPlacement.scaffoldButton().celestialBorder(RoundedCornerShape(16.dp)),
             )
           }
           NetworkTab.MEDIA.ordinal -> {
@@ -457,7 +458,7 @@ object NetworkStreamingScreen : Screen {
               onClick = { showAddMediaDialog = true },
               icon = { Icon(Icons.RoundedFilled.Add, contentDescription = null) },
               text = { Text("Add Media") },
-              modifier = FabPlacement.scaffoldButton(),
+              modifier = FabPlacement.scaffoldButton().celestialBorder(RoundedCornerShape(16.dp)),
             )
           }
         }

@@ -84,6 +84,7 @@ fun MoreSheet(
     modifier,
     title = stringResource(R.string.player_sheets_more_title),
     scrollHeaderActions = true,
+    titleIcon = Icons.RoundedFilled.MoreVert,
     actions = {
       val timerLabel =
         if (remainingTime == 0) {
@@ -91,7 +92,13 @@ fun MoreSheet(
         } else {
           stringResource(R.string.timer_remaining, DateUtils.formatElapsedTime(remainingTime.toLong()))
         }
-      MoreHeaderAction(Icons.RoundedFilled.Timer, timerLabel, showActionLabels, onOpenSleepTimerSheet)
+      MoreHeaderAction(
+        Icons.RoundedFilled.Timer,
+        timerLabel,
+        showActionLabels,
+        onOpenSleepTimerSheet,
+        highlighted = remainingTime != 0,
+      )
       if (onEnterEqualizerSheet != null) {
         MoreHeaderAction(
           Icons.RoundedFilled.Equalizer,
@@ -131,8 +138,8 @@ fun MoreSheet(
         Modifier
           .fillMaxWidth()
           .verticalScroll(rememberScrollState())
-          .padding(horizontal = 16.dp, vertical = 8.dp),
-      verticalArrangement = Arrangement.spacedBy(12.dp),
+          .padding(horizontal = 14.dp, vertical = 8.dp),
+      verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       if (showStatistics) {
         Text(

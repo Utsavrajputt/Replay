@@ -3056,4 +3056,5 @@
   <string name="floating_lyrics_turn_off">Вимкнути плаваючі тексти</string>
   <string name="floating_lyrics_never">Ніколи</string>
   <string name="toast_media_file_missing">Цей файл більше не існує; список буде оновлено.</string>
+  <string name="hall_of_fame_replay_developer">Розробник Replay</string>
 </resources>

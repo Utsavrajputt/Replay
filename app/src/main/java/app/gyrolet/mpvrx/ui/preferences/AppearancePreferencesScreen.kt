@@ -42,6 +42,7 @@ import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import app.gyrolet.mpvrx.R
+import app.gyrolet.mpvrx.ui.celestial.CelestialEffectsToggle
 import app.gyrolet.mpvrx.domain.thumbnail.ThumbnailRepository
 import app.gyrolet.mpvrx.preferences.AppearancePreferences
 import app.gyrolet.mpvrx.preferences.BrowserPreferences
@@ -970,7 +971,7 @@ object AppearancePreferencesScreen : ScrollableSettingsScreen {
                     )
                   },
                   groupIndex = 0,
-                  groupSize = 6,
+                  groupSize = 7,
                 )
                 val quickPlayFabDirect by preferences.quickPlayFabDirect.collectAsState()
                 SwitchPreference(
@@ -986,7 +987,7 @@ object AppearancePreferencesScreen : ScrollableSettingsScreen {
                     )
                   },
                   groupIndex = 1,
-                  groupSize = 6,
+                  groupSize = 7,
                 )
                 val navigationBarGlow by preferences.navigationBarGlow.collectAsState()
                 SwitchPreference(
@@ -1001,7 +1002,7 @@ object AppearancePreferencesScreen : ScrollableSettingsScreen {
                     )
                   },
                   groupIndex = 2,
-                  groupSize = 6,
+                  groupSize = 7,
                 )
                 val legacyNavigationBar by preferences.legacyNavigationBar.collectAsState()
                 val progressiveNavigationBlur by preferences.progressiveNavigationBlur.collectAsState()
@@ -1025,7 +1026,7 @@ object AppearancePreferencesScreen : ScrollableSettingsScreen {
                     )
                   },
                   groupIndex = 3,
-                  groupSize = 6,
+                  groupSize = 7,
                 )
                 SwitchPreference(
                   modifier = Modifier.settingsSearchTarget(R.string.progressive_navigation_blur_title),
@@ -1040,7 +1041,7 @@ object AppearancePreferencesScreen : ScrollableSettingsScreen {
                     )
                   },
                   groupIndex = 4,
-                  groupSize = 6,
+                  groupSize = 7,
                 )
                 val connectedMiniPlayerNavigation by preferences.connectedMiniPlayerNavigation.collectAsState()
                 SwitchPreference(
@@ -1056,8 +1057,9 @@ object AppearancePreferencesScreen : ScrollableSettingsScreen {
                     )
                   },
                   groupIndex = 5,
-                  groupSize = 6,
+                  groupSize = 7,
                 )
+                CelestialEffectsToggle(groupIndex = 6, groupSize = 7)
               }
             }
           } else {
