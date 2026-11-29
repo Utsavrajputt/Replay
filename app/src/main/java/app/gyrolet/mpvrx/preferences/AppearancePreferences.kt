@@ -110,7 +110,7 @@ class AppearancePreferences(
   val googleFontFamily = preferenceStore.getString("google_font_family", "")
   val googleFontRevision = preferenceStore.getInt("google_font_revision", 0)
   val appUiScale = preferenceStore.getFloat("app_ui_scale", 0.95f)
-  val unlimitedNameLines = preferenceStore.getBoolean("unlimited_name_lines", true)
+  val unlimitedNameLines = preferenceStore.getBoolean("unlimited_name_lines", false)
   val forceDarkPlayerButtonsBackground = preferenceStore.getBoolean("force_dark_player_buttons_background", false)
   val showMediaFormatBadges = preferenceStore.getBoolean("show_media_format_badges", false)
   val colorizeMediaFormatBadges = preferenceStore.getBoolean("colorize_media_format_badges", true)
@@ -121,7 +121,7 @@ class AppearancePreferences(
   val portraitSeekbarPlacement =
     preferenceStore.getEnum("portrait_seekbar_placement", SeekbarPlacement.AboveButtons)
   val landscapeSeekbarPlacement =
-    preferenceStore.getEnum("landscape_seekbar_placement", SeekbarPlacement.AboveButtons)
+    preferenceStore.getEnum("landscape_seekbar_placement", SeekbarPlacement.BelowButtons)
   val portraitPlaybackControlsPlacement =
     preferenceStore.getEnum("portrait_playback_controls_placement", PlaybackControlsPlacement.Center)
 
@@ -215,13 +215,13 @@ class AppearancePreferences(
   val bottomRightControls =
     preferenceStore.getString(
       "bottom_right_controls",
-      "PICTURE_IN_PICTURE,PLAYLIST,ASPECT_RATIO",
+      "SWITCH_PLAYER_LAYOUT,PICTURE_IN_PICTURE,ASPECT_RATIO,PLAYLIST",
     )
 
   val bottomLeftControls =
     preferenceStore.getString(
       "bottom_left_controls",
-      "LOCK_CONTROLS,REPEAT_MODE,PLAYBACK_SPEED",
+      "LOCK_CONTROLS,SCREEN_ROTATION,REPEAT_MODE,PLAYBACK_SPEED",
     )
 
   val portraitBottomControls =
