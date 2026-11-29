@@ -103,9 +103,8 @@ class AppearancePreferences(
   val navigationBarGlow = preferenceStore.getBoolean("navigation_bar_glow", true)
   val connectedMiniPlayerNavigation = preferenceStore.getBoolean("connected_mini_player_navigation", true)
 
-  // Android 11 and older have no RenderEffect blur for the floating bar.
-  val legacyNavigationBar =
-    preferenceStore.getBoolean("legacy_navigation_bar", Build.VERSION.SDK_INT < Build.VERSION_CODES.S)
+  // Replay: the floating bar is the default on every Android version (legacy bar is opt-in).
+  val legacyNavigationBar = preferenceStore.getBoolean("legacy_navigation_bar", false)
   val progressiveNavigationBlur = preferenceStore.getBoolean("progressive_navigation_blur", !DevicePerformance.isLowEnd)
   val useSystemFont = preferenceStore.getBoolean("use_system_font", false)
   val googleFontFamily = preferenceStore.getString("google_font_family", "")
@@ -113,7 +112,7 @@ class AppearancePreferences(
   val appUiScale = preferenceStore.getFloat("app_ui_scale", 0.95f)
   val unlimitedNameLines = preferenceStore.getBoolean("unlimited_name_lines", false)
   val forceDarkPlayerButtonsBackground = preferenceStore.getBoolean("force_dark_player_buttons_background", false)
-  val showMediaFormatBadges = preferenceStore.getBoolean("show_media_format_badges", true)
+  val showMediaFormatBadges = preferenceStore.getBoolean("show_media_format_badges", false)
   val colorizeMediaFormatBadges = preferenceStore.getBoolean("colorize_media_format_badges", true)
   val showUnplayedOldVideoLabel = preferenceStore.getBoolean("show_unplayed_old_video_label", true)
   val unplayedOldVideoDays = preferenceStore.getInt("unplayed_old_video_days", 7)
@@ -209,25 +208,25 @@ class AppearancePreferences(
   val topRightControls =
     preferenceStore.getString(
       "top_right_controls",
-      "AUDIO_TRACK,SUBTITLES,MORE_OPTIONS",
+      "DECODER,AUDIO_TRACK,SUBTITLES,MORE_OPTIONS",
     )
 
   val bottomRightControls =
     preferenceStore.getString(
       "bottom_right_controls",
-      "PLAYLIST,ASPECT_RATIO,SWITCH_PLAYER_LAYOUT",
+      "PICTURE_IN_PICTURE,PLAYLIST,ASPECT_RATIO",
     )
 
   val bottomLeftControls =
     preferenceStore.getString(
       "bottom_left_controls",
-      "LOCK_CONTROLS,PLAYBACK_SPEED",
+      "LOCK_CONTROLS,REPEAT_MODE,PLAYBACK_SPEED",
     )
 
   val portraitBottomControls =
     preferenceStore.getString(
       "portrait_bottom_controls",
-      "SCREEN_ROTATION,SWITCH_PLAYER_LAYOUT,AUDIO_TRACK,SUBTITLES,PLAYBACK_SPEED,BACKGROUND_PLAYBACK,LOCK_CONTROLS,MORE_OPTIONS",
+      "SCREEN_ROTATION,AUDIO_TRACK,SUBTITLES,PLAYBACK_SPEED,BACKGROUND_PLAYBACK,LOCK_CONTROLS,MORE_OPTIONS",
     )
 
   private val castButtonMigrationComplete =

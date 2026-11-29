@@ -77,13 +77,13 @@ fun MoreSheet(
   val enableLuaScripts by advancedPreferences.enableLuaScripts.collectAsState()
   val selectedLuaScripts by advancedPreferences.selectedLuaScripts.collectAsState()
   val mpvConfStorageLocation by advancedPreferences.mpvConfStorageUri.collectAsState()
-  val showActionLabels = LocalConfiguration.current.orientation != Configuration.ORIENTATION_PORTRAIT
+  // Icon-only header in every orientation: labels overlapped the title and clipped on small widths.
+  val showActionLabels = false
 
   PlayerSheet(
     onDismissRequest,
     modifier,
     title = stringResource(R.string.player_sheets_more_title),
-    scrollHeaderActions = true,
     titleIcon = Icons.RoundedFilled.MoreVert,
     actions = {
       val timerLabel =
