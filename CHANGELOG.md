@@ -4,11 +4,11 @@ These notes are written in plain English and focus on what changed for real use.
 
 ## 3.2.0 — Playback
 
-**Release date:** November 28, 2026 · [Compare every change since 3.1.1 →](https://github.com/Riteshp2001/mpvRx/compare/v3.1.1...v3.2.0)
+**Release date:** November 29, 2026 · [Compare every change since 3.1.1 →](https://github.com/Riteshp2001/mpvRx/compare/v3.1.1...v3.2.0)
 
-<p align="center"><strong>Your player, your layout. Better listening, wherever you go.</strong><br />Player layout switching · Sharper album art · Background playback · Music sleep timer · LAN discovery · Watched threshold</p>
+<p align="center"><strong>Your player, your layout. Better listening, wherever you go.</strong><br />New app icon · Redesigned player sheets · Player layout switching · Sharper album art · Background playback · Music sleep timer · LAN discovery · Watched threshold</p>
 
-Switch between the **video and music player layouts**, enjoy sharper covers and more animated artwork, and choose how video behaves when you leave the player. This update also makes seeking smoother, finds more servers on your network, improves sheets across the app, and gives you control over when videos are marked watched.
+Switch between the **video and music player layouts**, enjoy the new Replay blue app icon and redesigned player sheets with celestial UI effects, sharper covers and more animated artwork, and choose how video behaves when you leave the player. This update also makes seeking smoother, finds more servers on your network, improves sheets across the app, and gives you control over when videos are marked watched.
 
 > **ℹ️ Build tags used below:** `FongMi` = FongMi APK only · `Sideload` = every build except Google Play · no tag = every build.
 
@@ -19,6 +19,8 @@ Switch between the **video and music player layouts**, enjoy sharper covers and 
 | | Feature | Where to find it | Build |
 | :-: | --- | --- | :-: |
 | 🔀 | **Switch player layouts** without changing the playing file | Player → Switch to audio / video player | All |
+| 🎨 | **New Replay app icon** and brand identity | App launcher / Settings | All |
+| 📱 | **Redesigned player sheets** with celestial UI effects | Player panels & sheets | All |
 | 🖼️ | **High-quality covers** and more motion artwork | Settings → Audio → Artwork | All |
 | 🌙 | **Music sleep timer**, including end of song | Music player → Playlist → Sleep timer | All |
 | 🎧 | **Simpler background playback** and Back controls | Settings → Player → Background playback / Auto Picture-in-Picture | All |
@@ -30,6 +32,14 @@ Switch between the **video and music player layouts**, enjoy sharper covers and 
 ---
 
 ### ✨ Release highlights
+
+#### 🎨 New Replay app icon and visual identity
+
+Refresh your home screen with the new **Replay blue app icon** and updated branding assets across the app. The fresh iconography provides a clean, modern look that matches the player's updated visual identity.
+
+#### 📱 Redesigned player sheets and celestial UI
+
+Player panels and bottom sheets have been completely redesigned with cleaner headers, improved sizing and dragging behavior across phones, tablets, and landscape screens, alongside new **celestial UI effects**.
 
 #### 🔀 Switch between music and video layouts
 

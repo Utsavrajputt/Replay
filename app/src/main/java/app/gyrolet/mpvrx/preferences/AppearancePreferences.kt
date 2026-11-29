@@ -110,7 +110,7 @@ class AppearancePreferences(
   val googleFontFamily = preferenceStore.getString("google_font_family", "")
   val googleFontRevision = preferenceStore.getInt("google_font_revision", 0)
   val appUiScale = preferenceStore.getFloat("app_ui_scale", 0.95f)
-  val unlimitedNameLines = preferenceStore.getBoolean("unlimited_name_lines", false)
+  val unlimitedNameLines = preferenceStore.getBoolean("unlimited_name_lines", true)
   val forceDarkPlayerButtonsBackground = preferenceStore.getBoolean("force_dark_player_buttons_background", false)
   val showMediaFormatBadges = preferenceStore.getBoolean("show_media_format_badges", false)
   val colorizeMediaFormatBadges = preferenceStore.getBoolean("colorize_media_format_badges", true)
@@ -144,7 +144,8 @@ class AppearancePreferences(
         it.name
       },
     )
-  val profileHiddenSections = preferenceStore.getStringSet("profile_hidden_sections")
+  val profileHiddenSections =
+    preferenceStore.getStringSet("profile_hidden_sections", setOf(ProfileSection.RECENTLY_ADDED.name))
   val showNetworkTab = preferenceStore.getBoolean("show_network_tab", false)
   val showJellyfinTab = preferenceStore.getBoolean("show_jellyfin_tab", false)
 
@@ -208,7 +209,7 @@ class AppearancePreferences(
   val topRightControls =
     preferenceStore.getString(
       "top_right_controls",
-      "DECODER,AUDIO_TRACK,SUBTITLES,MORE_OPTIONS",
+      "AUDIO_TRACK,SUBTITLES,DECODER,MORE_OPTIONS",
     )
 
   val bottomRightControls =

@@ -18,8 +18,8 @@ import androidx.compose.ui.unit.dp
 import app.gyrolet.mpvrx.preferences.PlayerButton
 import app.gyrolet.mpvrx.ui.player.controls.components.fadingHorizontalScroll
 
-internal val LandscapeActionSize = 48.dp
-internal val LandscapeActionGap = 8.dp
+internal val LandscapeActionSize = 46.dp
+internal val LandscapeActionGap = 4.dp
 
 @Composable
 internal fun LandscapePlayerHeader(

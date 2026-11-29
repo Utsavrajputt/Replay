@@ -1,15 +1,15 @@
-# mpvRx Lua and JavaScript Command Guide
+# Replay Lua and JavaScript Command Guide
 
-This file documents the public scripting surface that mpvRx exposes to mpv Lua
+This file documents the public scripting surface that Replay exposes to mpv Lua
 and JavaScript scripts.
 
-Scripts talk to mpvRx by writing string values to properties under:
+Scripts talk to Replay by writing string values to properties under:
 
 ```text
 user-data/mpvrx/*
 ```
 
-mpvRx observes those properties and performs the corresponding player action.
+Replay observes those properties and performs the corresponding player action.
 Writable command properties are cleared after dispatch, except `curl_request`,
 which remains available while its asynchronous request is handled.
 `curl_response` is a read-only output property and is not cleared automatically.
@@ -34,14 +34,14 @@ The examples below use public no-auth API endpoints from:
 
 ## Quick Start
 
-1. Enable Lua/JS scripting in mpvRx advanced settings.
+1. Enable Lua/JS scripting in Replay advanced settings.
 2. Put script files in the selected mpv config folder.
-3. Prefer the `scripts/` subfolder. mpvRx also falls back to the config root.
+3. Prefer the `scripts/` subfolder. Replay also falls back to the config root.
 4. Use `.lua` for Lua scripts and `.js` for JavaScript scripts.
-5. Select the scripts in the mpvRx scripts panel.
+5. Select the scripts in the Replay scripts panel.
 6. Reopen the video if a script was added before playback started.
 
-mpvRx also syncs `script-opts/` from the selected mpv config folder.
+Replay also syncs `script-opts/` from the selected mpv config folder.
 
 ## Command Contract
 
@@ -64,15 +64,15 @@ mpvRx also syncs `script-opts/` from the selected mpv config folder.
 
 | Property | Value | What it does |
 | --- | --- | --- |
-| `user-data/mpvrx/show_text` | Any string | Shows a native mpvRx text overlay. |
+| `user-data/mpvrx/show_text` | Any string | Shows a native Replay text overlay. |
 | `user-data/mpvrx/toggle_ui` | `show`, `hide`, `toggle` | Shows, hides, or toggles player controls. |
-| `user-data/mpvrx/show_panel` | Panel id | Opens a native mpvRx sheet or panel. |
+| `user-data/mpvrx/show_panel` | Panel id | Opens a native Replay sheet or panel. |
 | `user-data/mpvrx/seek_to` | Integer seconds | Seeks to an absolute timestamp. |
 | `user-data/mpvrx/seek_by` | Integer seconds | Seeks relative to the current timestamp. |
 | `user-data/mpvrx/seek_to_with_text` | `seconds|message` | Absolute seek with overlay text. |
 | `user-data/mpvrx/seek_by_with_text` | `seconds|message` | Relative seek with overlay text. |
 | `user-data/mpvrx/software_keyboard` | `show`, `hide`, `toggle` | Controls the Android software keyboard. |
-| `user-data/mpvrx/curl_request` | JSON object encoded as a string | Runs an async HTTP request through the mpvRx HTTP bridge. |
+| `user-data/mpvrx/curl_request` | JSON object encoded as a string | Runs an async HTTP request through the Replay HTTP bridge. |
 
 ### Read-only Output
 

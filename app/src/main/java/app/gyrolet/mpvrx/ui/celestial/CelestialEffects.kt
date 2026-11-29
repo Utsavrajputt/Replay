@@ -142,6 +142,16 @@ fun celestialNavBarBorderColor(): Color =
     MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.25f)
   }
 
+/** Selected-tab pill in the bottom nav: blue primary container when on, upstream secondary container when off. */
+@Composable
+fun celestialNavSelectedSurface(): Color =
+  if (isCelestialEffectsEnabled()) MaterialTheme.colorScheme.primaryContainer else MaterialTheme.colorScheme.secondaryContainer
+
+/** Content colour on top of [celestialNavSelectedSurface]. */
+@Composable
+fun celestialNavSelectedContent(): Color =
+  if (isCelestialEffectsEnabled()) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSecondaryContainer
+
 /**
  * The "Celestial effects" switch itself. Drop this into any preferences
  * screen's LazyColumn/Column - it reads its own state and strings. Pass

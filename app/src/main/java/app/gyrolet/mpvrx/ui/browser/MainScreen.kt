@@ -128,6 +128,9 @@ import app.gyrolet.mpvrx.preferences.preference.collectAsState
 import app.gyrolet.mpvrx.presentation.Screen
 import app.gyrolet.mpvrx.presentation.components.ProvideLiquidGlassBackdrop
 import app.gyrolet.mpvrx.ui.browser.fab.LocalFabTrailingInset
+import app.gyrolet.mpvrx.ui.celestial.celestialBorder
+import app.gyrolet.mpvrx.ui.celestial.celestialNavSelectedContent
+import app.gyrolet.mpvrx.ui.celestial.celestialNavSelectedSurface
 import app.gyrolet.mpvrx.ui.browser.folderlist.FolderListScreen
 import app.gyrolet.mpvrx.ui.browser.music.MusicLibraryContent
 import app.gyrolet.mpvrx.ui.browser.music.MusicLibraryViewModel
@@ -1144,8 +1147,8 @@ internal fun ExpressivePillNavigationBar(
   val surfaceColor = MaterialTheme.colorScheme.surfaceContainerHigh
   val accentColor = MaterialTheme.colorScheme.primary
   val mutedColor = MaterialTheme.colorScheme.onSurfaceVariant
-  val selectedSurface = MaterialTheme.colorScheme.secondaryContainer
-  val selectedContent = MaterialTheme.colorScheme.onSecondaryContainer
+  val selectedSurface = celestialNavSelectedSurface()
+  val selectedContent = celestialNavSelectedContent()
 
   val tabRow: @Composable (Boolean) -> Unit = { active ->
     Row(
@@ -1282,7 +1285,10 @@ internal fun ExpressivePillNavigationBar(
 
   Box(baseModifier) {
     Box(
-      Modifier.matchParentSize().then(if (renderLiquidGlass) Modifier else navigationMotionModifier),
+      Modifier
+        .matchParentSize()
+        .then(if (renderLiquidGlass) Modifier else navigationMotionModifier)
+        .celestialBorder(navigationShape),
     ) {
       if (renderLiquidGlass) {
         Box(

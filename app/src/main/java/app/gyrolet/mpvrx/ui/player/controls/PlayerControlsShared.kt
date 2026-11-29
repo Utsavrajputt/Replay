@@ -792,24 +792,12 @@ fun RenderPlayerButton(
       PlayerButton.SUBTITLES -> {
         val timingConfigOwned =
           isMpvOptionOwnedByConfig("sub-delay") && isMpvOptionOwnedByConfig("sub-speed")
-        val primaryId by PlaybackSession.propInt["sid"].collectAsState()
-        val secondaryId by PlaybackSession.propInt["secondary-sid"].collectAsState()
-        val primaryVisible by PlaybackSession.propBoolean["sub-visibility"].collectAsState()
-        val secondaryVisible by PlaybackSession.propBoolean["secondary-sub-visibility"].collectAsState()
-        val subtitlesActive =
-          (primaryId?.let { it > 0 } == true && primaryVisible == true) ||
-            (secondaryId?.let { it > 0 } == true && secondaryVisible == true)
+        // Replay: no blue "active" glow on the subtitles button; it looks like every other control.
         ControlsButton(
           Icons.RoundedFilled.Subtitles,
           onClick = { onOpenSheet(Sheets.SubtitleTracks) },
           onLongClick = { if (!timingConfigOwned) onOpenPanel(Panels.SubtitleDelay) },
-          color =
-            when {
-              subtitlesActive -> MaterialTheme.colorScheme.primary
-              borderless -> controlColor
-              else -> buttonContentColor
-            },
-          active = subtitlesActive,
+          color = if (borderless) controlColor else buttonContentColor,
           modifier = Modifier.size(buttonSize),
         )
       }

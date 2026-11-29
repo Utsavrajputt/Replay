@@ -168,10 +168,10 @@ class BrowserPreferences(
   val videoGridColumnsDualPanePortrait = preferenceStore.getInt("video_grid_columns_dual_pane_portrait", 0)
   val videoGridColumnsDualPaneLandscape = preferenceStore.getInt("video_grid_columns_dual_pane_landscape", 0)
 
-  val showExtensionField = preferenceStore.getBoolean("show_extension_field", false)
+  val showExtensionField = preferenceStore.getBoolean("show_extension_field", true)
 
-  // Off by default: files without a MediaStore duration are probed one by one to fill it.
-  val showDurationField = preferenceStore.getBoolean("show_duration_field", false)
+  // Replay: on by default (files without a MediaStore duration are probed one by one to fill it).
+  val showDurationField = preferenceStore.getBoolean("show_duration_field", true)
 
   // Visibility preferences for video card chips
   val showVideoThumbnails = preferenceStore.getBoolean("show_video_thumbnails", !television)
@@ -190,13 +190,13 @@ class BrowserPreferences(
     ).filter { it.isSet() }.forEach { it.delete() }
   }
 
-  val showSizeChip = preferenceStore.getBoolean("show_size_chip", false)
+  val showSizeChip = preferenceStore.getBoolean("show_size_chip", true)
 
   // Metadata-dependent chips (disabled by default for better performance)
-  val showResolutionChip = preferenceStore.getBoolean("show_resolution_chip", false)
-  val showFramerateInResolution = preferenceStore.getBoolean("show_framerate_in_resolution", false)
-  val showSubtitleIndicator = preferenceStore.getBoolean("show_subtitle_indicator", false)
-  val showCodecSupportIndicator = preferenceStore.getBoolean("show_codec_support_indicator", false)
+  val showResolutionChip = preferenceStore.getBoolean("show_resolution_chip", true)
+  val showFramerateInResolution = preferenceStore.getBoolean("show_framerate_in_resolution", true)
+  val showSubtitleIndicator = preferenceStore.getBoolean("show_subtitle_indicator", true)
+  val showCodecSupportIndicator = preferenceStore.getBoolean("show_codec_support_indicator", true)
   val showProgressBar = preferenceStore.getBoolean("show_progress_bar", true)
   val grayscaleWatchedThumbnails = preferenceStore.getBoolean("grayscale_watched_thumbnails", true)
   val centerGridTitles = preferenceStore.getBoolean("center_grid_titles", true)
@@ -214,7 +214,7 @@ class BrowserPreferences(
   // Metadata-dependent chips (disabled by default for better performance)
   val showTotalDurationChip = preferenceStore.getBoolean("show_total_duration_chip", false)
   val showTotalSizeChip = preferenceStore.getBoolean("show_total_size_chip", false)
-  val showDateChip = preferenceStore.getBoolean("show_date_chip", false)
+  val showDateChip = preferenceStore.getBoolean("show_date_chip", true)
   val showFolderPath = preferenceStore.getBoolean("show_folder_path", false)
   val showFolderThumbnails = preferenceStore.getBoolean("show_folder_thumbnails", false)
 
@@ -287,18 +287,18 @@ class BrowserPageViewPreferences internal constructor(
       // Playlist covers start visible independently of the folder-thumbnail setting.
       preferenceStore.getBoolean("${prefix}_show_thumbnails", thumbnailsByDefault)
     }
-  val unlimitedNameLines = boolean("unlimited_name_lines", false)
+  val unlimitedNameLines = boolean("unlimited_name_lines", true)
   val centerGridTitles = boolean("center_grid_titles", true)
-  val showExtensionField = boolean("show_extension_field", false)
-  val showDurationField = boolean("show_duration_field", false)
-  val showSizeChip = boolean("show_size_chip", false)
-  val showResolutionChip = boolean("show_resolution_chip", false)
-  val showFramerateInResolution = boolean("show_framerate_in_resolution", false)
-  val showSubtitleIndicator = boolean("show_subtitle_indicator", false)
-  val showCodecSupportIndicator = boolean("show_codec_support_indicator", false)
+  val showExtensionField = boolean("show_extension_field", true)
+  val showDurationField = boolean("show_duration_field", true)
+  val showSizeChip = boolean("show_size_chip", true)
+  val showResolutionChip = boolean("show_resolution_chip", true)
+  val showFramerateInResolution = boolean("show_framerate_in_resolution", true)
+  val showSubtitleIndicator = boolean("show_subtitle_indicator", true)
+  val showCodecSupportIndicator = boolean("show_codec_support_indicator", true)
   val showProgressBar = boolean("show_progress_bar", true)
   val grayscaleWatchedThumbnails = boolean("grayscale_watched_thumbnails", true)
-  val showDateChip = boolean("show_date_chip", false)
+  val showDateChip = boolean("show_date_chip", true)
   val showItemCount = boolean("show_item_count", true, "show_total_videos_chip")
   val showLocation = boolean("show_location", true, "show_playlist_location")
   val showCategory = boolean("show_category", true, "show_playlist_category")
