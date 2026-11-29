@@ -52,7 +52,7 @@
   <string name="pref_appearance_ui_scale_title">App-Oberflächenskalierung</string>
   <string name="pref_appearance_ui_scale_summary">App-Oberfläche auf %1$d%% skalieren. App neu starten, um die Änderungen anzuwenden.</string>
   <string name="pref_appearance_ui_scale_restart_title">Neustart erforderlich</string>
-  <string name="pref_appearance_ui_scale_restart_message">Starte mpvRx neu, um die neue App-Oberflächenskalierung von %1$d%% anzuwenden.</string>
+  <string name="pref_appearance_ui_scale_restart_message">Starte Replay neu, um die neue App-Oberflächenskalierung von %1$d%% anzuwenden.</string>
   <string name="pref_appearance_ui_scale_restart_now">Jetzt neu starten</string>
   <string name="pref_appearance_force_dark_player_buttons_background_title">Schaltflächen immer dunkel hinterlegen</string>
   <string name="pref_appearance_force_dark_player_buttons_background_summary">Hintergründe der Player-Steuerelemente im hellen, dunklen und automatischen Design dunkel halten</string>
@@ -314,7 +314,7 @@
   <string name="pref_app_language_title">Sprache</string>
   <string name="pref_app_language_system_default">Systemstandard</string>
   <string name="pref_app_language_restart_title">Neustart erforderlich</string>
-  <string name="pref_app_language_restart_message">Starte mpvRx neu, um die neue Sprache anzuwenden.</string>
+  <string name="pref_app_language_restart_message">Starte Replay neu, um die neue Sprache anzuwenden.</string>
   <string name="pref_app_language_restart_now">Jetzt neu starten</string>
   <string name="pref_advanced_mpv_conf_storage_location">Speicherort der Konfiguration auswählen</string>
   <string name="pref_advanced_mpv_conf">mpv.conf bearbeiten</string>
@@ -1354,7 +1354,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="ui_buy_me_a_coffee">Spendiere mir einen Kaffee</string>
   <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">Gefällt Ihnen Replay? Ihre Unterstützung hilft, die Kosten für die Veröffentlichung von Replay im Play Store zu decken. Jeder Beitrag zählt!</string>
   <string name="ui_upi_id">UPI-ID</string>
-  <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
+  <string name="ui_panditritesh2001_okhdfcbank">utsavrajput@yesfam</string>
   <string name="ui_send_love">Unterstützung senden</string>
   <string name="ui_auto_check_for_updates">Automatisch nach Updates suchen</string>
   <string name="ui_check_on_startup">Beim Start prüfen</string>
@@ -1812,7 +1812,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="seerr_status_requested">Angefragt</string>
   <string name="seerr_approve">Genehmigen</string>
   <string name="seerr_decline">Ablehnen</string>
-  <string name="seerr_play_in_jellyfin">In mpvRx abspielen</string>
+  <string name="seerr_play_in_jellyfin">In Replay abspielen</string>
   <string name="seerr_search_placeholder">Seerr nach Filmen, Serien durchsuchen…</string>
   <string name="ui_release_channel">Veröffentlichungskanal</string>
   <string name="ui_install_stable">Stabile Version installieren</string>
@@ -1861,7 +1861,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="storage_permission_needed_desc">Speicherzugriff gewähren, um Medien zu durchsuchen und abzuspielen.</string>
   <string name="storage_permission_grant">Zugriff gewähren</string>
   <string name="pref_player_web_stream_links_title">Streaming-Website-Links öffnen</string>
-  <string name="pref_player_web_stream_links_summary">Unterstützte Website-Links in mpvRx öffnen. Direkte Medienlinks funktionieren auch ausgeschaltet.</string>
+  <string name="pref_player_web_stream_links_summary">Unterstützte Website-Links in Replay öffnen. Direkte Medienlinks funktionieren auch ausgeschaltet.</string>
 
   <string name="btn_label_scopes">Video-Messanzeigen</string>
   <string name="scopes_title">Video-Messanzeigen</string>
@@ -2284,7 +2284,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="watch_stats_reset_confirm">Alle Wiedergabestatistiken zurücksetzen? Verlauf, Wiedergabestatus und Playlists bleiben erhalten.</string>
   <string name="pref_debug_log_size_title">Protokollgrößenlimit</string>
   <string name="pref_debug_log_size_summary">Bis zu %1$d MB im Protokollbetrachter und in geteilten Diagnosen behalten.</string>
-  <string name="onboarding_configuration_title">mpvRx-Speicher einrichten</string>
+  <string name="onboarding_configuration_title">Replay-Speicher einrichten</string>
   <string name="onboarding_configuration_desc">Ordner für Einstellungen, Backups, Skripte, Untertitel und Downloads wählen.</string>
   <string name="onboarding_configuration_card_title">Konfigurationsordner</string>
   <string name="onboarding_configuration_card_desc">Konfigurationsordner wählen. Stellt Einstellungen aus dem Stammordner oder Backup wieder her.</string>
@@ -2397,9 +2397,9 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="hall_of_fame_tester_badge">Testende</string>
   <string name="hall_of_fame_show_section">Anzeigen</string>
   <string name="hall_of_fame_hide_section">Ausblenden</string>
-  <string name="media_widget_name">mpvRx-Wiedergabe</string>
+  <string name="media_widget_name">Replay-Wiedergabe</string>
   <string name="media_widget_description">Audio- und Videowiedergabe steuern</string>
-  <string name="media_widget_pill_name">mpvRx-Musikleiste</string>
+  <string name="media_widget_pill_name">Replay-Musikleiste</string>
   <string name="media_widget_pill_description">Kompakte Steuerung der Musikwiedergabe</string>
   <string name="media_widget_empty">Keine Wiedergabe</string>
   <string name="media_widget_audio">Audio</string>
@@ -2651,7 +2651,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="update_installing">Update wird installiert…</string>
   <string name="update_approval_required">Android benötigt deine Bestätigung, um die Installation abzuschließen. Tippe auf Installation bestätigen.</string>
   <string name="update_confirm_install">Installation bestätigen</string>
-  <string name="update_install_complete">Update installiert. Tippe, um mpvRx zu öffnen.</string>
+  <string name="update_install_complete">Update installiert. Tippe, um Replay zu öffnen.</string>
   <string name="update_download_waiting">Warten auf das Netzwerk oder erneuter Downloadversuch…</string>
   <string name="pref_appearance_thumbnail_generator_title">Vorschaubilderzeugung</string>
   <string name="pref_thumbnail_generator_native">Direkte Extraktion</string>
@@ -2680,7 +2680,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="jellyfin_open_trailer_error">Keine App zum Öffnen von Trailern verfügbar.</string>
   <string name="no_app_for_action">Keine App auf diesem Gerät kann das öffnen.</string>
   <string name="tv_picker_file_exists">Eine Datei mit diesem Namen existiert bereits.</string>
-  <string name="tv_picker_no_access">Auf diesen Speicherort kann mpvRx nicht zugreifen.</string>
+  <string name="tv_picker_no_access">Auf diesen Speicherort kann Replay nicht zugreifen.</string>
   <string name="jellyfin_libraries">Mediatheken</string>
   <string name="jellyfin_continue_watching">Weiterschauen</string>
   <string name="jellyfin_latest_movies">Neueste Filme</string>
@@ -2688,7 +2688,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="jellyfin_top_picks">Empfehlungen für dich</string>
   <string name="jellyfin_top_picks_subtitle">Beliebt und angesagt auf deinem Server</string>
   <string name="jellyfin_music_subtitle">Alben und Titel</string>
-  <string name="jellyfin_connect_message">Streame deine Mediathek mit mpvRx-Hardwaredekodierung, ganz ohne Transkodierung.</string>
+  <string name="jellyfin_connect_message">Streame deine Mediathek mit Replay-Hardwaredekodierung, ganz ohne Transkodierung.</string>
   <string name="jellyfin_empty_folder_message">In diesem Ordner gibt es noch keine Medien.</string>
   <string name="jellyfin_no_results_message">Nichts passt zu „%1$s“. Versuche einen anderen Titel oder eine andere Kategorie.</string>
   <string name="jellyfin_filter_all">Alle</string>
@@ -2838,7 +2838,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="motion_status_unsupported_build">Nur mit FongMi-Build</string>
   <string name="motion_status_unsupported_device">Erfordert Vulkan 1.2 (Android 10+)</string>
   <string name="motion_status_needs_renderer">Erfordert GPU Next + Vulkan</string>
-  <string name="motion_status_unsupported_libmpv">In diesem mpv-Build nicht enthalten. mpvRx aktualisieren.</string>
+  <string name="motion_status_unsupported_libmpv">In diesem mpv-Build nicht enthalten. Replay aktualisieren.</string>
   <string name="motion_status_config_owned">Durch deine mpv.conf festgelegt</string>
   <string name="motion_status_renderer_restart">Video zum Anwenden erneut öffnen</string>
   <string name="motion_status_needs_display_sync">video-sync in mpv.conf muss dem Muster display-* entsprechen</string>
@@ -2883,7 +2883,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="lyrics_editor_title">Liedtext bearbeiten</string>
   <string name="lyrics_sync_timing">Zeitangaben synchronisieren</string>
   <string name="lyrics_editor_instructions">Zeilen bearbeiten, eine Zeile auswählen und während der Wiedergabe Zeit setzen antippen. Zeit setzen wechselt zur nächsten Zeile.</string>
-  <string name="lyrics_editor_storage">Wird nur in MpvRX gespeichert. Deine Audiodatei wird nicht verändert.</string>
+  <string name="lyrics_editor_storage">Wird nur in Replay gespeichert. Deine Audiodatei wird nicht verändert.</string>
   <string name="lyrics_editor_line">Zeile %1$d</string>
   <string name="lyrics_editor_line_options">Optionen für Liedtextzeile %1$d</string>
   <string name="lyrics_editor_untimed">--:--.---</string>
@@ -2928,23 +2928,23 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="wallpaper_link_failed">Über diesen Link konnte kein Bild heruntergeladen werden.</string>
 
   <string name="remote_settings_title_tv">Handy-Fernbedienung</string>
-  <string name="remote_settings_summary_tv">MPVRX steuern und Links von einem Handy im selben Netzwerk eingeben</string>
+  <string name="remote_settings_summary_tv">Replay steuern und Links von einem Handy im selben Netzwerk eingeben</string>
   <string name="remote_settings_title_phone">TV-Fernbedienung</string>
-  <string name="remote_settings_summary_phone">MPVRX auf deinem Fernseher steuern und Links von diesem Handy eingeben</string>
+  <string name="remote_settings_summary_phone">Replay auf deinem Fernseher steuern und Links von diesem Handy eingeben</string>
   <string name="remote_tv_enable">Handy-Fernbedienung zulassen</string>
   <string name="remote_tv_enable_summary">Handys im selben Netzwerk koppeln. Jede Anfrage muss auf diesem TV bestätigt werden.</string>
   <string name="remote_tv_address">Dieser Fernseher: %1$s</string>
   <string name="remote_tv_address_unavailable">Diesen Fernseher mit einem Netzwerk verbinden, um seine Adresse zu sehen.</string>
-  <string name="remote_tv_how_to">Öffne MPVRX auf deinem Handy, gehe zu Einstellungen &gt; TV-Fernbedienung und wähle diesen Fernseher. Falls er nicht aufgeführt ist, gib die obige Adresse ein.</string>
+  <string name="remote_tv_how_to">Öffne Replay auf deinem Handy, gehe zu Einstellungen &gt; TV-Fernbedienung und wähle diesen Fernseher. Falls er nicht aufgeführt ist, gib die obige Adresse ein.</string>
   <string name="remote_tv_paired_phones">Gekoppelte Handys</string>
   <string name="remote_tv_no_paired_phones">Noch keine Handys gekoppelt.</string>
   <string name="remote_tv_remove">Entfernen</string>
   <string name="remote_pair_title">Handy als Fernbedienung koppeln?</string>
-  <string name="remote_pair_message">%1$s möchte MPVRX steuern. Nur zulassen, wenn das Handy diesen Code anzeigt.</string>
+  <string name="remote_pair_message">%1$s möchte Replay steuern. Nur zulassen, wenn das Handy diesen Code anzeigt.</string>
   <string name="remote_pair_allow">Zulassen</string>
   <string name="remote_pair_deny">Ablehnen</string>
   <string name="remote_phone_searching">Fernseher in diesem Netzwerk werden gesucht…</string>
-  <string name="remote_phone_no_tvs">Noch keine Fernseher gefunden. MPVRX auf dem Fernseher öffnen oder die Adresse aus dessen Einstellungen zur Handy-Fernbedienung eingeben.</string>
+  <string name="remote_phone_no_tvs">Noch keine Fernseher gefunden. Replay auf dem Fernseher öffnen oder die Adresse aus dessen Einstellungen zur Handy-Fernbedienung eingeben.</string>
   <string name="remote_phone_address_label">TV-Adresse</string>
   <string name="remote_phone_connect">Verbinden</string>
   <string name="remote_phone_forget">Entkoppeln</string>
@@ -2969,12 +2969,12 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="remote_phone_fast_forward">Vorspulen</string>
   <string name="remote_phone_volume_down">Leiser</string>
   <string name="remote_phone_volume_up">Lauter</string>
-  <string name="remote_error_unreachable">Fernseher nicht erreichbar. Prüfe, ob beide Geräte im selben Netzwerk sind und MPVRX auf dem Fernseher geöffnet ist.</string>
+  <string name="remote_error_unreachable">Fernseher nicht erreichbar. Prüfe, ob beide Geräte im selben Netzwerk sind und Replay auf dem Fernseher geöffnet ist.</string>
   <string name="remote_error_denied">Der Fernseher hat die Kopplung abgelehnt.</string>
   <string name="remote_error_busy">Der Fernseher zeigt bereits eine andere Kopplungsanfrage an.</string>
   <string name="remote_error_verification">Der Fernseher konnte nicht verifiziert werden. Erneut versuchen oder Entkoppeln wählen und erneut koppeln.</string>
   <string name="remote_error_disconnected">Verbindung zum Fernseher getrennt.</string>
-  <string name="remote_error_background">MPVRX auf dem Fernseher öffnen, um ihn zu steuern.</string>
+  <string name="remote_error_background">Replay auf dem Fernseher öffnen, um ihn zu steuern.</string>
   <string name="remote_error_invalid_address">Die auf dem Fernseher angezeigte Adresse eingeben, z. B. 192.168.1.20:47821.</string>
   <string name="btn_label_motion_interpolation">Bewegungsinterpolation</string>
   <string name="network_dlna_description_path">Pfad zur Gerätebeschreibung</string>
@@ -3071,7 +3071,7 @@ Bitte starten Sie die App neu, damit alle Änderungen wirksam werden.</string>
   <string name="floating_lyrics_open_player">Player öffnen</string>
   <string name="floating_lyrics_dock_left">Schwebende Liedtexte nach links verschieben</string>
   <string name="floating_lyrics_dock_right">Schwebende Liedtexte nach rechts verschieben</string>
-  <string name="floating_lyrics_dismiss">Bis zum nächsten Öffnen von mpvRx ausblenden</string>
+  <string name="floating_lyrics_dismiss">Bis zum nächsten Öffnen von Replay ausblenden</string>
   <string name="floating_lyrics_turn_off">Schwebende Liedtexte ausschalten</string>
   <string name="floating_lyrics_never">Nie</string>
   <string name="toast_media_file_missing">Diese Datei existiert nicht mehr; die Liste wird aktualisiert.</string>

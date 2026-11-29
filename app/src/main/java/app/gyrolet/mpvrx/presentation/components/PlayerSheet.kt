@@ -276,7 +276,8 @@ fun PlayerSheet(
           },
       contentAlignment = Alignment.BottomCenter,
     ) {
-      val sheetShape = bottomAttachedSheetShape(television)
+      // Replay: compact floating card (all corners rounded, small margins) instead of an edge-attached sheet.
+      val sheetShape = RoundedCornerShape(24.dp)
       val baseContainerColor = surfaceColor ?: MaterialTheme.colorScheme.surfaceContainerHigh
       val canDrag = !television && dragToDismiss
       val dragEnabled = canDrag && opened && !closing
@@ -284,7 +285,15 @@ fun PlayerSheet(
         modifier =
           Modifier
             .onSizeChanged { sheetHeightPx = it.height }
-            .sizeIn(maxWidth = window.maxWidth(customMaxWidth))
+            .then(
+              if (television) {
+                Modifier
+              } else {
+                Modifier
+                  .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
+                  .padding(horizontal = 8.dp, vertical = 8.dp)
+              },
+            ).sizeIn(maxWidth = compactSheetMaxWidth(window, customMaxWidth))
             .fillMaxWidth()
             .then(modifier)
             .tvFocusGroup()
@@ -318,14 +327,14 @@ fun PlayerSheet(
         color = if (isFrosted) Color.Transparent else baseContainerColor.copy(alpha = 1f),
         tonalElevation = if (isFrosted) 0.dp else tonalElevation,
         border =
-          if (isFrosted) {
-            null
-          } else {
-            BorderStroke(
-              1.dp,
-              MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f),
-            )
-          },
+          BorderStroke(
+            1.dp,
+            if (isFrosted) {
+              MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)
+            } else {
+              MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.28f)
+            },
+          ),
       ) {
         BackHandler(enabled = !closing && !dismissalDelivered, onBack = internalOnDismissRequest)
         CompositionLocalProvider(
@@ -337,9 +346,7 @@ fun PlayerSheet(
           ResponsiveSheetContent(
             window = window,
             modifier =
-              Modifier
-                .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
-                .padding(bottom = if (isImeVisible) 0.dp else 4.dp),
+              Modifier.padding(bottom = if (isImeVisible) 0.dp else 4.dp),
           ) { resize ->
             SheetOpeningHandle(
               resize = resize,
@@ -428,6 +435,21 @@ fun PlayerSheet(
       }
     }
   }
+}
+
+/**
+ * Replay compact width: near full width in portrait, a roomy card in landscape. An explicit
+ * [customMaxWidth] always wins; TV keeps the window sizing.
+ */
+internal fun compactSheetMaxWidth(
+  window: SheetWindow,
+  customMaxWidth: Dp?,
+): Dp {
+  if (window.television) return window.maxWidth(customMaxWidth)
+  val portrait = window.height > window.width
+  val limit = if (portrait) 392.dp else 420.dp
+  val screenCap = if (portrait) (window.width - 16.dp) else window.width * 0.92f
+  return (customMaxWidth ?: limit).coerceAtMost(screenCap).coerceAtLeast(0.dp)
 }
 
 @Composable

@@ -52,7 +52,7 @@
   <string name="pref_appearance_ui_scale_title">アプリUIの拡大率</string>
   <string name="pref_appearance_ui_scale_summary">アプリのインターフェースを%1$d%%に拡大縮小します。変更を適用するにはアプリを再起動してください。</string>
   <string name="pref_appearance_ui_scale_restart_title">再起動が必要です</string>
-  <string name="pref_appearance_ui_scale_restart_message">新しいアプリUIの拡大率%1$d%%を適用するには、mpvRxを再起動してください。</string>
+  <string name="pref_appearance_ui_scale_restart_message">新しいアプリUIの拡大率%1$d%%を適用するには、Replayを再起動してください。</string>
   <string name="pref_appearance_ui_scale_restart_now">今すぐ再起動</string>
   <string name="pref_appearance_force_dark_player_buttons_background_title">プレーヤーボタンの背景を常に暗くする</string>
   <string name="pref_appearance_force_dark_player_buttons_background_summary">ライト、ダーク、自動の各テーマでプレーヤー操作ボタンの背景を暗く保ちます</string>
@@ -314,7 +314,7 @@
   <string name="pref_app_language_title">言語</string>
   <string name="pref_app_language_system_default">システムのデフォルト</string>
   <string name="pref_app_language_restart_title">再起動が必要です</string>
-  <string name="pref_app_language_restart_message">新しい言語を適用するには mpvRx を再起動してください。</string>
+  <string name="pref_app_language_restart_message">新しい言語を適用するには Replay を再起動してください。</string>
   <string name="pref_app_language_restart_now">今すぐ再起動</string>
   <string name="pref_advanced_mpv_conf_storage_location">設定の保存場所を選択</string>
   <string name="pref_advanced_mpv_conf">mpv.confを編集</string>
@@ -1343,7 +1343,7 @@
   <string name="ui_buy_me_a_coffee">コーヒーをおごる</string>
   <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">Replayを楽しんでいますか？あなたの支援は、ReplayをPlayストアで公開するための費用に役立ちます。どんな貢献も助けになります！</string>
   <string name="ui_upi_id">UPI ID</string>
-  <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
+  <string name="ui_panditritesh2001_okhdfcbank">utsavrajput@yesfam</string>
   <string name="ui_send_love">応援を送る</string>
   <string name="ui_auto_check_for_updates">アップデートを自動確認</string>
   <string name="ui_check_on_startup">起動時に確認</string>
@@ -1800,7 +1800,7 @@
   <string name="seerr_status_requested">リクエスト済み</string>
   <string name="seerr_approve">承認</string>
   <string name="seerr_decline">拒否</string>
-  <string name="seerr_play_in_jellyfin">mpvRx で再生</string>
+  <string name="seerr_play_in_jellyfin">Replay で再生</string>
   <string name="seerr_search_placeholder">Seerr で映画やドラマを検索…</string>
   <string name="ui_release_channel">リリースチャンネル</string>
   <string name="ui_install_stable">安定版をインストール</string>
@@ -1849,7 +1849,7 @@
   <string name="storage_permission_needed_desc">メディアの閲覧と再生にはストレージアクセスを許可してください。</string>
   <string name="storage_permission_grant">アクセスを許可</string>
   <string name="pref_player_web_stream_links_title">ストリーミングサイトのリンクを開く</string>
-  <string name="pref_player_web_stream_links_summary">対応サイトのリンクをmpvRxで開きます。オフでもメディアへの直接リンクは利用できます。</string>
+  <string name="pref_player_web_stream_links_summary">対応サイトのリンクをReplayで開きます。オフでもメディアへの直接リンクは利用できます。</string>
 
   <string name="btn_label_scopes">スコープ</string>
   <string name="scopes_title">スコープ</string>
@@ -2270,7 +2270,7 @@
   <string name="watch_stats_reset_confirm">再生統計をすべてリセットしますか？履歴、視聴済みの状態、プレイリストは保持されます。</string>
   <string name="pref_debug_log_size_title">ログサイズ上限</string>
   <string name="pref_debug_log_size_summary">ログ表示と共有診断に最大 %1$d MB を保持します。</string>
-  <string name="onboarding_configuration_title">mpvRx ストレージの設定</string>
+  <string name="onboarding_configuration_title">Replay ストレージの設定</string>
   <string name="onboarding_configuration_desc">設定・バックアップ・スクリプト・字幕・ダウンロード用のフォルダーを選びます。</string>
   <string name="onboarding_configuration_card_title">設定フォルダー</string>
   <string name="onboarding_configuration_card_desc">Configurationフォルダーを選択。直下またはBackupの設定を復元します。</string>
@@ -2380,9 +2380,9 @@
   <string name="hall_of_fame_tester_badge">テスター</string>
   <string name="hall_of_fame_show_section">表示</string>
   <string name="hall_of_fame_hide_section">非表示</string>
-  <string name="media_widget_name">mpvRx 再生</string>
+  <string name="media_widget_name">Replay 再生</string>
   <string name="media_widget_description">音声と動画の再生を操作</string>
-  <string name="media_widget_pill_name">mpvRx ミュージックバー</string>
+  <string name="media_widget_pill_name">Replay ミュージックバー</string>
   <string name="media_widget_pill_description">コンパクトな音楽再生コントロール</string>
   <string name="media_widget_empty">再生していません</string>
   <string name="media_widget_audio">音声</string>
@@ -2627,7 +2627,7 @@
   <string name="update_installing">更新をインストール中…</string>
   <string name="update_approval_required">インストールを完了するには Android での承認が必要です。「インストールを確認」をタップしてください。</string>
   <string name="update_confirm_install">インストールを確認</string>
-  <string name="update_install_complete">更新をインストールしました。タップして mpvRx を開きます。</string>
+  <string name="update_install_complete">更新をインストールしました。タップして Replay を開きます。</string>
   <string name="update_download_waiting">ネットワークを待機中、またはダウンロードを再試行中…</string>
   <string name="pref_appearance_thumbnail_generator_title">サムネイルの生成方法</string>
   <string name="pref_thumbnail_generator_native">直接抽出</string>
@@ -2656,7 +2656,7 @@
   <string name="jellyfin_open_trailer_error">予告編を開くアプリがありません。</string>
   <string name="no_app_for_action">このデバイスにはこれを開けるアプリがありません。</string>
   <string name="tv_picker_file_exists">同じ名前のファイルがすでに存在します。</string>
-  <string name="tv_picker_no_access">mpvRx はこの場所にアクセスできません。</string>
+  <string name="tv_picker_no_access">Replay はこの場所にアクセスできません。</string>
   <string name="jellyfin_libraries">ライブラリ</string>
   <string name="jellyfin_continue_watching">視聴を続ける</string>
   <string name="jellyfin_latest_movies">新着映画</string>
@@ -2664,7 +2664,7 @@
   <string name="jellyfin_top_picks">あなたへのおすすめ</string>
   <string name="jellyfin_top_picks_subtitle">サーバーで人気・話題の作品</string>
   <string name="jellyfin_music_subtitle">アルバムとトラック</string>
-  <string name="jellyfin_connect_message">mpvRx のハードウェアデコードでライブラリを再生できます。トランスコードは不要です。</string>
+  <string name="jellyfin_connect_message">Replay のハードウェアデコードでライブラリを再生できます。トランスコードは不要です。</string>
   <string name="jellyfin_empty_folder_message">このフォルダーにはまだメディアがありません。</string>
   <string name="jellyfin_no_results_message">「%1$s」に一致する結果はありません。別のタイトルやカテゴリーをお試しください。</string>
   <string name="jellyfin_filter_all">すべて</string>
@@ -2815,7 +2815,7 @@
   <string name="motion_status_unsupported_build">FongMi ビルドのみ対応</string>
   <string name="motion_status_unsupported_device">Vulkan 1.2（Android 10 以降）が必要です</string>
   <string name="motion_status_needs_renderer">GPU Next + Vulkan が必要です</string>
-  <string name="motion_status_unsupported_libmpv">この mpv ビルドには含まれていません。mpvRx を更新してください。</string>
+  <string name="motion_status_unsupported_libmpv">この mpv ビルドには含まれていません。Replay を更新してください。</string>
   <string name="motion_status_config_owned">mpv.conf で設定されています</string>
   <string name="motion_status_renderer_restart">反映するには動画を開き直してください</string>
   <string name="motion_status_needs_display_sync">mpv.conf の video-sync を display-* に設定してください</string>
@@ -2859,7 +2859,7 @@
   <string name="lyrics_editor_title">歌詞を編集</string>
   <string name="lyrics_sync_timing">タイミングを同期</string>
   <string name="lyrics_editor_instructions">行を編集して選択し、曲を再生しながら「時刻を設定」をタップしてください。時刻を設定すると、次の行に進みます。</string>
-  <string name="lyrics_editor_storage">MpvRX 内にのみ保存されます。音声ファイルは変更されません。</string>
+  <string name="lyrics_editor_storage">Replay 内にのみ保存されます。音声ファイルは変更されません。</string>
   <string name="lyrics_editor_line">%1$d 行目</string>
   <string name="lyrics_editor_line_options">歌詞の %1$d 行目のオプション</string>
   <string name="lyrics_editor_untimed">--:--.---</string>
@@ -2905,23 +2905,23 @@
   <string name="wallpaper_link_failed">このリンクから画像をダウンロードできませんでした。</string>
 
   <string name="remote_settings_title_tv">スマートフォンリモコン</string>
-  <string name="remote_settings_summary_tv">同じネットワーク上のスマートフォンから MPVRX を操作し、リンクを入力できます</string>
+  <string name="remote_settings_summary_tv">同じネットワーク上のスマートフォンから Replay を操作し、リンクを入力できます</string>
   <string name="remote_settings_title_phone">テレビリモコン</string>
-  <string name="remote_settings_summary_phone">このスマートフォンからテレビの MPVRX を操作し、リンクを入力できます</string>
+  <string name="remote_settings_summary_phone">このスマートフォンからテレビの Replay を操作し、リンクを入力できます</string>
   <string name="remote_tv_enable">スマートフォンからのリモコン操作を許可</string>
   <string name="remote_tv_enable_summary">同じネットワークのスマートフォンを接続。各要求はこのテレビで承認します。</string>
   <string name="remote_tv_address">このテレビ: %1$s</string>
   <string name="remote_tv_address_unavailable">このテレビをネットワークに接続すると、アドレスが表示されます。</string>
-  <string name="remote_tv_how_to">スマートフォンで MPVRX を開き、「設定 &gt; テレビリモコン」からこのテレビを選択してください。一覧にない場合は、上のアドレスを入力してください。</string>
+  <string name="remote_tv_how_to">スマートフォンで Replay を開き、「設定 &gt; テレビリモコン」からこのテレビを選択してください。一覧にない場合は、上のアドレスを入力してください。</string>
   <string name="remote_tv_paired_phones">ペアリング済みのスマートフォン</string>
   <string name="remote_tv_no_paired_phones">ペアリング済みのスマートフォンはありません。</string>
   <string name="remote_tv_remove">削除</string>
   <string name="remote_pair_title">スマートフォンをリモコンとしてペアリングしますか？</string>
-  <string name="remote_pair_message">%1$s が MPVRX の操作をリクエストしています。スマートフォンにこのコードが表示されている場合のみ許可してください。</string>
+  <string name="remote_pair_message">%1$s が Replay の操作をリクエストしています。スマートフォンにこのコードが表示されている場合のみ許可してください。</string>
   <string name="remote_pair_allow">許可</string>
   <string name="remote_pair_deny">拒否</string>
   <string name="remote_phone_searching">このネットワーク上のテレビを検索中…</string>
-  <string name="remote_phone_no_tvs">テレビが見つかりません。テレビで MPVRX を開くか、テレビの「スマートフォンリモコン」設定に表示されているアドレスを入力してください。</string>
+  <string name="remote_phone_no_tvs">テレビが見つかりません。テレビで Replay を開くか、テレビの「スマートフォンリモコン」設定に表示されているアドレスを入力してください。</string>
   <string name="remote_phone_address_label">テレビのアドレス</string>
   <string name="remote_phone_connect">接続</string>
   <string name="remote_phone_forget">登録を解除</string>
@@ -2946,12 +2946,12 @@
   <string name="remote_phone_fast_forward">早送り</string>
   <string name="remote_phone_volume_down">音量を下げる</string>
   <string name="remote_phone_volume_up">音量を上げる</string>
-  <string name="remote_error_unreachable">テレビに接続できませんでした。両方の端末が同じネットワークに接続され、テレビで MPVRX が開いていることを確認してください。</string>
+  <string name="remote_error_unreachable">テレビに接続できませんでした。両方の端末が同じネットワークに接続され、テレビで Replay が開いていることを確認してください。</string>
   <string name="remote_error_denied">テレビがペアリングを拒否しました。</string>
   <string name="remote_error_busy">テレビには別のペアリングリクエストが表示されています。</string>
   <string name="remote_error_verification">テレビを認証できませんでした。もう一度試すか、「登録を解除」を選んで再度ペアリングしてください。</string>
   <string name="remote_error_disconnected">テレビとの接続が切れました。</string>
-  <string name="remote_error_background">操作するには、テレビで MPVRX を開いてください。</string>
+  <string name="remote_error_background">操作するには、テレビで Replay を開いてください。</string>
   <string name="remote_error_invalid_address">192.168.1.20:47821 のような、テレビに表示されているアドレスを入力してください。</string>
 
   <string name="btn_label_motion_interpolation">フレーム補間</string>
@@ -3049,7 +3049,7 @@
   <string name="floating_lyrics_open_player">プレーヤーを開く</string>
   <string name="floating_lyrics_dock_left">歌詞パネルを左側へ移動</string>
   <string name="floating_lyrics_dock_right">歌詞パネルを右側へ移動</string>
-  <string name="floating_lyrics_dismiss">mpvRxを再び開くまで非表示</string>
+  <string name="floating_lyrics_dismiss">Replayを再び開くまで非表示</string>
   <string name="floating_lyrics_turn_off">フローティング歌詞をオフ</string>
   <string name="floating_lyrics_never">今後表示しない</string>
   <string name="toast_media_file_missing">このファイルは存在しません。一覧を更新します。</string>

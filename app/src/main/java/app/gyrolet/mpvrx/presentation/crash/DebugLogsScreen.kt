@@ -422,7 +422,7 @@ internal fun DebugLogsScreen(onNavigateBack: () -> Unit) {
                 } else if (isPaused) {
                   "Resume to see the latest captured entries."
                 } else {
-                  "Use mpvRx normally and new app logs will appear here."
+                  "Use Replay normally and new app logs will appear here."
                 },
             )
           }

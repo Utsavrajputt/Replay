@@ -53,7 +53,7 @@ internal object CrashReportStore {
     metadata.delete()
     val reportId = UUID.randomUUID().toString()
     writeAtomically(File(directory, EXCEPTION_FILE)) { writer ->
-      writer.appendLine("mpvRx crash report")
+      writer.appendLine("Replay crash report")
       writer.appendLine("Report ID: $reportId")
       writer.appendLine("Captured: ${SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.ROOT).format(Date())}")
       writer.appendLine("Process ID: ${Process.myPid()}")
@@ -121,7 +121,7 @@ internal object CrashReportStore {
         writer.append(previous)
         writer.appendLine()
       } else {
-        writer.appendLine("mpvRx crash report")
+        writer.appendLine("Replay crash report")
         writer.appendLine("Report ID: $reportId")
         writer.appendLine("Captured: ${SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss.SSSXXX", Locale.ROOT).format(Date())}")
         writer.appendLine()

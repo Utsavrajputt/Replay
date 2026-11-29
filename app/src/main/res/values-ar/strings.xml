@@ -52,7 +52,7 @@
   <string name="pref_appearance_ui_scale_title">مقياس واجهة التطبيق</string>
   <string name="pref_appearance_ui_scale_summary">تغيير مقياس واجهة التطبيق إلى %1$d٪. أعد تشغيل التطبيق لتطبيق التغييرات.</string>
   <string name="pref_appearance_ui_scale_restart_title">إعادة التشغيل مطلوبة</string>
-  <string name="pref_appearance_ui_scale_restart_message">أعد تشغيل mpvRx لتطبيق مقياس واجهة التطبيق الجديد %1$d٪.</string>
+  <string name="pref_appearance_ui_scale_restart_message">أعد تشغيل Replay لتطبيق مقياس واجهة التطبيق الجديد %1$d٪.</string>
   <string name="pref_appearance_ui_scale_restart_now">إعادة التشغيل الآن</string>
   <string name="pref_appearance_force_dark_player_buttons_background_title">استخدام خلفيات داكنة لأزرار المشغّل دائمًا</string>
   <string name="pref_appearance_force_dark_player_buttons_background_summary">إبقاء خلفيات أزرار التحكم في المشغّل داكنة في السمات الفاتحة والداكنة والتلقائية</string>
@@ -314,7 +314,7 @@
   <string name="pref_app_language_title">اللغة</string>
   <string name="pref_app_language_system_default">إعداد النظام الافتراضي</string>
   <string name="pref_app_language_restart_title">إعادة التشغيل مطلوبة</string>
-  <string name="pref_app_language_restart_message">أعد تشغيل mpvRx لتطبيق اللغة الجديدة.</string>
+  <string name="pref_app_language_restart_message">أعد تشغيل Replay لتطبيق اللغة الجديدة.</string>
   <string name="pref_app_language_restart_now">إعادة التشغيل الآن</string>
   <string name="pref_advanced_mpv_conf_storage_location">اختيار موقع تخزين الإعدادات</string>
   <string name="pref_advanced_mpv_conf">تحرير mpv.conf</string>
@@ -1398,7 +1398,7 @@
   <string name="ui_buy_me_a_coffee">ادعمني بقهوة</string>
   <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">هل تستمتع بـ Replay؟ دعمك يساعد في تغطية تكلفة نشر Replay على متجر Play. كل مساهمة تُحدث فرقًا!</string>
   <string name="ui_upi_id">معرّف UPI</string>
-  <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
+  <string name="ui_panditritesh2001_okhdfcbank">utsavrajput@yesfam</string>
   <string name="ui_send_love">أرسل دعمك</string>
   <string name="ui_auto_check_for_updates">البحث التلقائي عن التحديثات</string>
   <string name="ui_check_on_startup">التحقق عند بدء التشغيل</string>
@@ -1862,7 +1862,7 @@
   <string name="seerr_status_requested">مطلوب</string>
   <string name="seerr_approve">موافقة</string>
   <string name="seerr_decline">رفض</string>
-  <string name="seerr_play_in_jellyfin">تشغيل في mpvRx</string>
+  <string name="seerr_play_in_jellyfin">تشغيل في Replay</string>
   <string name="seerr_search_placeholder">البحث عن أفلام ومسلسلات في Seerr…</string>
   <string name="ui_release_channel">قناة الإصدار</string>
   <string name="ui_install_stable">تثبيت الإصدار المستقر</string>
@@ -1911,7 +1911,7 @@
   <string name="storage_permission_needed_desc">امنح إذن التخزين لتصفح وتشغيل الوسائط.</string>
   <string name="storage_permission_grant">منح الإذن</string>
   <string name="pref_player_web_stream_links_title">فتح روابط مواقع البث</string>
-  <string name="pref_player_web_stream_links_summary">افتح روابط المواقع المدعومة في mpvRx. تبقى روابط الوسائط المباشرة متاحة عند الإيقاف.</string>
+  <string name="pref_player_web_stream_links_summary">افتح روابط المواقع المدعومة في Replay. تبقى روابط الوسائط المباشرة متاحة عند الإيقاف.</string>
 
   <string name="btn_label_scopes">النطاقات</string>
   <string name="scopes_title">النطاقات</string>
@@ -2342,7 +2342,7 @@
   <string name="watch_stats_reset_confirm">هل تريد إعادة ضبط كل إحصاءات التشغيل؟ سيُحتفظ بالسجل وحالة المشاهدة وقوائم التشغيل.</string>
   <string name="pref_debug_log_size_title">حد حجم السجل</string>
   <string name="pref_debug_log_size_summary">الاحتفاظ بما يصل إلى %1$d م.ب في عارض السجلات والتشخيصات المشتركة.</string>
-  <string name="onboarding_configuration_title">إعداد تخزين mpvRx</string>
+  <string name="onboarding_configuration_title">إعداد تخزين Replay</string>
   <string name="onboarding_configuration_desc">اختر مجلدًا للإعدادات والنسخ الاحتياطية والسكربتات والترجمات والتنزيلات.</string>
   <string name="onboarding_configuration_card_title">مجلد الإعدادات</string>
   <string name="onboarding_configuration_card_desc">اختر مجلد التهيئة. يستعيد الإعدادات من جذره أو من Backup.</string>
@@ -2467,9 +2467,9 @@
   <string name="hall_of_fame_tester_badge">مختبِر</string>
   <string name="hall_of_fame_show_section">إظهار</string>
   <string name="hall_of_fame_hide_section">إخفاء</string>
-  <string name="media_widget_name">تشغيل mpvRx</string>
+  <string name="media_widget_name">تشغيل Replay</string>
   <string name="media_widget_description">تحكم في تشغيل الصوت والفيديو</string>
-  <string name="media_widget_pill_name">شريط موسيقى mpvRx</string>
+  <string name="media_widget_pill_name">شريط موسيقى Replay</string>
   <string name="media_widget_pill_description">عناصر تحكم مصغرة لتشغيل الموسيقى</string>
   <string name="media_widget_empty">لا شيء قيد التشغيل</string>
   <string name="media_widget_audio">صوت</string>
@@ -2749,7 +2749,7 @@
   <string name="update_installing">جارٍ تثبيت التحديث…</string>
   <string name="update_approval_required">يحتاج Android إلى موافقتك لإكمال التثبيت. اضغط على تأكيد التثبيت.</string>
   <string name="update_confirm_install">تأكيد التثبيت</string>
-  <string name="update_install_complete">تم تثبيت التحديث. اضغط لفتح mpvRx.</string>
+  <string name="update_install_complete">تم تثبيت التحديث. اضغط لفتح Replay.</string>
   <string name="update_download_waiting">بانتظار الشبكة أو إعادة محاولة التنزيل…</string>
   <string name="pref_appearance_thumbnail_generator_title">مولّد الصور المصغرة</string>
   <string name="pref_thumbnail_generator_native">استخراج مباشر</string>
@@ -2778,7 +2778,7 @@
   <string name="jellyfin_open_trailer_error">لا يوجد تطبيق لفتح المقاطع الدعائية.</string>
   <string name="no_app_for_action">لا يوجد تطبيق على هذا الجهاز يمكنه فتح هذا.</string>
   <string name="tv_picker_file_exists">يوجد ملف بهذا الاسم بالفعل.</string>
-  <string name="tv_picker_no_access">لا يمكن لـ mpvRx الوصول إلى هذا الموقع.</string>
+  <string name="tv_picker_no_access">لا يمكن لـ Replay الوصول إلى هذا الموقع.</string>
   <string name="jellyfin_libraries">المكتبات</string>
   <string name="jellyfin_continue_watching">متابعة المشاهدة</string>
   <string name="jellyfin_latest_movies">أحدث الأفلام</string>
@@ -2786,7 +2786,7 @@
   <string name="jellyfin_top_picks">مختارات لك</string>
   <string name="jellyfin_top_picks_subtitle">الأكثر رواجًا على خادمك</string>
   <string name="jellyfin_music_subtitle">الألبومات والمقاطع</string>
-  <string name="jellyfin_connect_message">شغّل مكتبتك بفك الترميز عبر العتاد في mpvRx دون الحاجة إلى تحويل الترميز.</string>
+  <string name="jellyfin_connect_message">شغّل مكتبتك بفك الترميز عبر العتاد في Replay دون الحاجة إلى تحويل الترميز.</string>
   <string name="jellyfin_empty_folder_message">لا توجد وسائط في هذا المجلد بعد.</string>
   <string name="jellyfin_no_results_message">لا توجد نتائج مطابقة لـ ”%1$s“. جرّب عنوانًا أو فئة أخرى.</string>
   <string name="jellyfin_filter_all">الكل</string>
@@ -2936,7 +2936,7 @@
   <string name="motion_status_unsupported_build">لإصدار FongMi فقط</string>
   <string name="motion_status_unsupported_device">يتطلب Vulkan 1.2 ‏(Android 10+)</string>
   <string name="motion_status_needs_renderer">يتطلب GPU Next + Vulkan</string>
-  <string name="motion_status_unsupported_libmpv">غير متاح في هذا الإصدار من mpv. حدّث mpvRx.</string>
+  <string name="motion_status_unsupported_libmpv">غير متاح في هذا الإصدار من mpv. حدّث Replay.</string>
   <string name="motion_status_config_owned">محدد في ملف mpv.conf لديك</string>
   <string name="motion_status_renderer_restart">أعد فتح الفيديو لتطبيق التغيير</string>
   <string name="motion_status_needs_display_sync">يجب أن تكون قيمة video-sync في mpv.conf من النمط display-*</string>
@@ -2985,7 +2985,7 @@
   <string name="lyrics_editor_title">تعديل كلمات الأغنية</string>
   <string name="lyrics_sync_timing">مزامنة التوقيت</string>
   <string name="lyrics_editor_instructions">عدّل الأسطر، ثم اختر سطرًا واضغط على تعيين الوقت أثناء تشغيل الأغنية. ينتقل تعيين الوقت إلى السطر التالي.</string>
-  <string name="lyrics_editor_storage">تُحفظ في MpvRX فقط. لا يُعدّل ملف الصوت.</string>
+  <string name="lyrics_editor_storage">تُحفظ في Replay فقط. لا يُعدّل ملف الصوت.</string>
   <string name="lyrics_editor_line">السطر %1$d</string>
   <string name="lyrics_editor_line_options">خيارات سطر كلمات الأغنية %1$d</string>
   <string name="lyrics_editor_untimed">--:--.---</string>
@@ -3030,23 +3030,23 @@
   <string name="wallpaper_link_failed">تعذّر تنزيل صورة من هذا الرابط.</string>
 
   <string name="remote_settings_title_tv">التحكم بالهاتف</string>
-  <string name="remote_settings_summary_tv">تحكّم في MPVRX وأدخل الروابط من هاتف على الشبكة نفسها</string>
+  <string name="remote_settings_summary_tv">تحكّم في Replay وأدخل الروابط من هاتف على الشبكة نفسها</string>
   <string name="remote_settings_title_phone">التحكم بالتلفاز</string>
-  <string name="remote_settings_summary_phone">تحكّم في MPVRX على تلفازك وأدخل الروابط من هذا الهاتف</string>
+  <string name="remote_settings_summary_phone">تحكّم في Replay على تلفازك وأدخل الروابط من هذا الهاتف</string>
   <string name="remote_tv_enable">السماح بالتحكم عبر الهاتف</string>
   <string name="remote_tv_enable_summary">أقرن هواتف على الشبكة نفسها. يحتاج كل طلب إلى موافقة على هذا التلفاز.</string>
   <string name="remote_tv_address">هذا التلفاز: %1$s</string>
   <string name="remote_tv_address_unavailable">صِل هذا التلفاز بشبكة لعرض عنوانه.</string>
-  <string name="remote_tv_how_to">افتح MPVRX على هاتفك، وانتقل إلى الإعدادات &gt; التحكم بالتلفاز، واختر هذا التلفاز. إن لم يظهر في القائمة، فأدخل العنوان أعلاه.</string>
+  <string name="remote_tv_how_to">افتح Replay على هاتفك، وانتقل إلى الإعدادات &gt; التحكم بالتلفاز، واختر هذا التلفاز. إن لم يظهر في القائمة، فأدخل العنوان أعلاه.</string>
   <string name="remote_tv_paired_phones">الهواتف المقترنة</string>
   <string name="remote_tv_no_paired_phones">لا توجد هواتف مقترنة بعد.</string>
   <string name="remote_tv_remove">إزالة</string>
   <string name="remote_pair_title">إقران هاتف للتحكم عن بُعد؟</string>
-  <string name="remote_pair_message">يريد %1$s التحكم في MPVRX. اسمح بذلك فقط إن كان الهاتف يعرض هذا الرمز.</string>
+  <string name="remote_pair_message">يريد %1$s التحكم في Replay. اسمح بذلك فقط إن كان الهاتف يعرض هذا الرمز.</string>
   <string name="remote_pair_allow">سماح</string>
   <string name="remote_pair_deny">رفض</string>
   <string name="remote_phone_searching">جارٍ البحث عن أجهزة تلفاز على هذه الشبكة…</string>
-  <string name="remote_phone_no_tvs">لم يُعثر على أجهزة تلفاز بعد. افتح MPVRX على التلفاز، أو أدخل العنوان الظاهر في إعدادات التحكم بالهاتف عليه.</string>
+  <string name="remote_phone_no_tvs">لم يُعثر على أجهزة تلفاز بعد. افتح Replay على التلفاز، أو أدخل العنوان الظاهر في إعدادات التحكم بالهاتف عليه.</string>
   <string name="remote_phone_address_label">عنوان التلفاز</string>
   <string name="remote_phone_connect">اتصال</string>
   <string name="remote_phone_forget">نسيان</string>
@@ -3071,12 +3071,12 @@
   <string name="remote_phone_fast_forward">تقديم سريع</string>
   <string name="remote_phone_volume_down">خفض الصوت</string>
   <string name="remote_phone_volume_up">رفع الصوت</string>
-  <string name="remote_error_unreachable">تعذّر الوصول إلى التلفاز. تأكد من اتصال الجهازين بالشبكة نفسها ومن فتح MPVRX على التلفاز.</string>
+  <string name="remote_error_unreachable">تعذّر الوصول إلى التلفاز. تأكد من اتصال الجهازين بالشبكة نفسها ومن فتح Replay على التلفاز.</string>
   <string name="remote_error_denied">رفض التلفاز الاقتران.</string>
   <string name="remote_error_busy">يعرض التلفاز طلب اقتران آخر بالفعل.</string>
   <string name="remote_error_verification">تعذّر التحقق من التلفاز. حاول مجددًا، أو اختر نسيان وأعد إقرانه.</string>
   <string name="remote_error_disconnected">انقطع الاتصال بالتلفاز.</string>
-  <string name="remote_error_background">افتح MPVRX على التلفاز للتحكم به.</string>
+  <string name="remote_error_background">افتح Replay على التلفاز للتحكم به.</string>
   <string name="remote_error_invalid_address">أدخل العنوان الظاهر على التلفاز، مثل 192.168.1.20:47821.</string>
   <string name="btn_label_motion_interpolation">استيفاء الحركة</string>
   <string name="network_dlna_description_path">مسار وصف الجهاز</string>
@@ -3173,7 +3173,7 @@
   <string name="floating_lyrics_open_player">فتح المشغل</string>
   <string name="floating_lyrics_dock_left">نقل الكلمات العائمة إلى اليسار</string>
   <string name="floating_lyrics_dock_right">نقل الكلمات العائمة إلى اليمين</string>
-  <string name="floating_lyrics_dismiss">إخفاء حتى إعادة فتح mpvRx</string>
+  <string name="floating_lyrics_dismiss">إخفاء حتى إعادة فتح Replay</string>
   <string name="floating_lyrics_turn_off">إيقاف الكلمات العائمة</string>
   <string name="floating_lyrics_never">أبداً</string>
   <string name="toast_media_file_missing">هذا الملف لم يعد موجودًا؛ سيتم تحديث القائمة.</string>

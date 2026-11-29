@@ -60,6 +60,20 @@
 
 Replay pushes the mpv-android experience further with deep customization, thermal-aware performance, and unique quality-of-life features. Here's what sets it apart:
 
+<details open>
+<summary><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/celestial-dark.svg"><img src=".github/readme/icons/celestial-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> <b>Celestial Effects (Replay exclusive)</b></summary>
+
+| Feature | Description |
+|---|---|
+| **Celestial Toggle** | One switch in Settings > Appearance turns every Celestial effect on or off |
+| **Aurora by Default** | Fresh installs start on the Aurora theme with the animated Aurora background; an already saved theme or background is never touched |
+| **Glow Borders** | Floating buttons and the bottom navigation bar get a theme-colored glowing border |
+| **Tinted Top Bar** | Title and action icons follow the Celestial theme colors, with wallpaper support kept |
+| **Animated About Header** | Code-drawn glowing sweep with a halo that breathes, a light that travels along the line, and twinkling dots; it stays a still image when effects are off |
+| **Theme-Aware** | Every effect is tinted from the active theme colors, so it works with light, dark, AMOLED, and custom themes |
+
+</details>
+
 <details close>
 <summary><picture><source media="(prefers-color-scheme: dark)" srcset=".github/readme/icons/appearance-dark.svg"><img src=".github/readme/icons/appearance-light.svg" width="28" height="28" align="absmiddle" alt=""></picture> <b>Theme & Visual System</b></summary>
 
@@ -95,20 +109,6 @@ Replay pushes the mpv-android experience further with deep customization, therma
 | **Ambient in Fit Screen** | Ambient checks the top, bottom, left, and right edges for baked-in black bars, trims confirmed bars, and fills the space around the picture. Turning Ambient off restores the original frame. Stretch, Crop, and fixed or custom ratios do not auto-trim. |
 | **Volume Boost via Gesture** | Vertical swipe volume can exceed 100% into configurable boost range |
 | **Swap Volume/Brightness Sides** | Option to swap which screen side controls volume vs brightness |
-
-</details>
-
-<details open>
-<summary><b>🌌 Celestial Effects (Replay exclusive)</b></summary>
-
-| Feature | Description |
-|---|---|
-| **Celestial Toggle** | One switch in Settings > Appearance turns every Celestial effect on or off |
-| **Aurora by Default** | Fresh installs start on the Aurora theme with the animated Aurora background; an already saved theme or background is never touched |
-| **Glow Borders** | Floating buttons and the bottom navigation bar get a theme-colored glowing border |
-| **Tinted Top Bar** | Title and action icons follow the Celestial theme colors, with wallpaper support kept |
-| **Animated About Header** | Code-drawn glowing sweep with a halo that breathes, a light that travels along the line, and twinkling dots; it stays a still image when effects are off |
-| **Theme-Aware** | Every effect is tinted from the active theme colors, so it works with light, dark, AMOLED, and custom themes |
 
 </details>
 

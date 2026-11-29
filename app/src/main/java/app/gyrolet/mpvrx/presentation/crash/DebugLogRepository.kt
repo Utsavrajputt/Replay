@@ -196,7 +196,7 @@ internal object AppLogFile {
   private const val CURRENT_ROLLED = "session.1.log"
   private const val PREVIOUS = "previous-session.log"
   private const val PREVIOUS_ROLLED = "previous-session.1.log"
-  private const val PID_HEADER = "mpvRx app log, pid "
+  private const val PID_HEADER = "Replay app log, pid "
   private const val QUEUE_CAPACITY = 20_000
 
   /** Bounds what waits for the writer, in characters, whatever the length of single lines. */

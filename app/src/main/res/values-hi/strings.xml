@@ -51,7 +51,7 @@
   <string name="pref_appearance_ui_scale_title">ऐप UI स्केल</string>
   <string name="pref_appearance_ui_scale_summary">ऐप इंटरफ़ेस को %1$d%% पर स्केल करें। बदलाव लागू करने के लिए ऐप को रीस्टार्ट करें।</string>
   <string name="pref_appearance_ui_scale_restart_title">रीस्टार्ट ज़रूरी है</string>
-  <string name="pref_appearance_ui_scale_restart_message">%1$d%% का नया ऐप UI स्केल लागू करने के लिए mpvRx को रीस्टार्ट करें।</string>
+  <string name="pref_appearance_ui_scale_restart_message">%1$d%% का नया ऐप UI स्केल लागू करने के लिए Replay को रीस्टार्ट करें।</string>
   <string name="pref_appearance_ui_scale_restart_now">अभी रीस्टार्ट करें</string>
   <string name="pref_appearance_force_dark_player_buttons_background_title">प्लेयर बटन की पृष्ठभूमि हमेशा गहरी रखें</string>
   <string name="pref_appearance_force_dark_player_buttons_background_summary">हल्की, गहरी और स्वचालित थीम में प्लेयर नियंत्रण बटन की पृष्ठभूमि गहरी रखें</string>
@@ -311,7 +311,7 @@
   <string name="pref_app_language_title">भाषा</string>
   <string name="pref_app_language_system_default">सिस्टम डिफ़ॉल्ट</string>
   <string name="pref_app_language_restart_title">रीस्टार्ट ज़रूरी है</string>
-  <string name="pref_app_language_restart_message">नई भाषा लागू करने के लिए mpvRx को रीस्टार्ट करें।</string>
+  <string name="pref_app_language_restart_message">नई भाषा लागू करने के लिए Replay को रीस्टार्ट करें।</string>
   <string name="pref_app_language_restart_now">अभी रीस्टार्ट करें</string>
   <string name="pref_advanced_mpv_conf_storage_location">कॉन्फ़िगरेशन स्टोरेज लोकेशन चुनें</string>
   <string name="pref_advanced_mpv_conf">mpv.conf एडिट करें</string>
@@ -1274,7 +1274,7 @@
   <string name="ui_buy_me_a_coffee">मुझे कॉफ़ी पिलाएँ</string>
   <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">Replay पसंद आ रहा है? आपका सपोर्ट Replay को Play Store पर लाने का खर्च उठाने में मदद करता है। हर योगदान मायने रखता है!</string>
   <string name="ui_upi_id">UPI आईडी</string>
-  <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
+  <string name="ui_panditritesh2001_okhdfcbank">utsavrajput@yesfam</string>
   <string name="ui_send_love">प्यार भेजें</string>
   <string name="ui_auto_check_for_updates">अपडेट के लिए ऑटो जांच करें</string>
   <string name="ui_check_on_startup">शुरू होने पर जांचें</string>
@@ -1728,7 +1728,7 @@
   <string name="seerr_status_requested">अनुरोधित</string>
   <string name="seerr_approve">स्वीकार करें</string>
   <string name="seerr_decline">अस्वीकार करें</string>
-  <string name="seerr_play_in_jellyfin">mpvRx में चलाएँ</string>
+  <string name="seerr_play_in_jellyfin">Replay में चलाएँ</string>
   <string name="seerr_search_placeholder">Seerr पर फ़िल्में और शो खोजें…</string>
   <string name="ui_release_channel">रिलीज़ चैनल</string>
   <string name="ui_install_stable">स्थिर संस्करण इंस्टॉल करें</string>
@@ -1777,7 +1777,7 @@
   <string name="storage_permission_needed_desc">मीडिया ब्राउज़ और प्ले करने के लिए स्टोरेज एक्सेस दें।</string>
   <string name="storage_permission_grant">एक्सेस दें</string>
   <string name="pref_player_web_stream_links_title">स्ट्रीमिंग साइट लिंक खोलें</string>
-  <string name="pref_player_web_stream_links_summary">समर्थित वेबसाइट लिंक mpvRx में खोलें। बंद होने पर भी सीधे मीडिया लिंक काम करेंगे।</string>
+  <string name="pref_player_web_stream_links_summary">समर्थित वेबसाइट लिंक Replay में खोलें। बंद होने पर भी सीधे मीडिया लिंक काम करेंगे।</string>
 
   <string name="btn_label_scopes">स्कोप</string>
   <string name="scopes_title">स्कोप</string>
@@ -2207,7 +2207,7 @@
   <string name="watch_stats_reset_confirm">सभी प्लेबैक आँकड़े रीसेट करें? आपका इतिहास, देखे गए आइटम की स्थिति और प्लेलिस्ट बनी रहेंगी।</string>
   <string name="pref_debug_log_size_title">लॉग आकार सीमा</string>
   <string name="pref_debug_log_size_summary">लॉग दर्शक और साझा निदान में अधिकतम %1$d MB रखें।</string>
-  <string name="onboarding_configuration_title">mpvRx स्टोरेज सेट करें</string>
+  <string name="onboarding_configuration_title">Replay स्टोरेज सेट करें</string>
   <string name="onboarding_configuration_desc">सेटिंग, बैकअप, स्क्रिप्ट, सबटाइटल और डाउनलोड के लिए फ़ोल्डर चुनें।</string>
   <string name="onboarding_configuration_card_title">कॉन्फ़िगरेशन फ़ोल्डर</string>
   <string name="onboarding_configuration_card_desc">Configuration फ़ोल्डर चुनें। उसके मूल या Backup से सेटिंग बहाल होंगी।</string>
@@ -2320,9 +2320,9 @@
   <string name="hall_of_fame_tester_badge">परीक्षक</string>
   <string name="hall_of_fame_show_section">दिखाएँ</string>
   <string name="hall_of_fame_hide_section">छिपाएँ</string>
-  <string name="media_widget_name">mpvRx प्लेबैक</string>
+  <string name="media_widget_name">Replay प्लेबैक</string>
   <string name="media_widget_description">ऑडियो और वीडियो प्लेबैक नियंत्रित करें</string>
-  <string name="media_widget_pill_name">mpvRx म्यूज़िक पट्टी</string>
+  <string name="media_widget_pill_name">Replay म्यूज़िक पट्टी</string>
   <string name="media_widget_pill_description">संगीत प्लेबैक के छोटे नियंत्रण</string>
   <string name="media_widget_empty">कुछ भी नहीं चल रहा</string>
   <string name="media_widget_audio">ऑडियो</string>
@@ -2570,7 +2570,7 @@
   <string name="update_installing">अपडेट इंस्टॉल हो रहा है…</string>
   <string name="update_approval_required">इंस्टॉलेशन पूरा करने के लिए Android को आपकी अनुमति चाहिए। इंस्टॉलेशन की पुष्टि करें पर टैप करें।</string>
   <string name="update_confirm_install">इंस्टॉलेशन की पुष्टि करें</string>
-  <string name="update_install_complete">अपडेट इंस्टॉल हो गया। mpvRx खोलने के लिए टैप करें।</string>
+  <string name="update_install_complete">अपडेट इंस्टॉल हो गया। Replay खोलने के लिए टैप करें।</string>
   <string name="update_download_waiting">नेटवर्क का इंतज़ार है या डाउनलोड फिर से आज़माया जा रहा है…</string>
   <string name="pref_appearance_thumbnail_generator_title">थंबनेल जनरेटर</string>
   <string name="pref_thumbnail_generator_native">सीधे फ़ाइल से</string>
@@ -2599,7 +2599,7 @@
   <string name="jellyfin_open_trailer_error">ट्रेलर खोलने के लिए कोई ऐप उपलब्ध नहीं है।</string>
   <string name="no_app_for_action">इस डिवाइस पर कोई ऐप इसे नहीं खोल सकता।</string>
   <string name="tv_picker_file_exists">इस नाम की फ़ाइल पहले से मौजूद है।</string>
-  <string name="tv_picker_no_access">mpvRx इस स्थान तक नहीं पहुँच सकता।</string>
+  <string name="tv_picker_no_access">Replay इस स्थान तक नहीं पहुँच सकता।</string>
   <string name="jellyfin_libraries">लाइब्रेरी</string>
   <string name="jellyfin_continue_watching">देखना जारी रखें</string>
   <string name="jellyfin_latest_movies">नई फ़िल्में</string>
@@ -2607,7 +2607,7 @@
   <string name="jellyfin_top_picks">आपके लिए चुनिंदा</string>
   <string name="jellyfin_top_picks_subtitle">आपके सर्वर पर लोकप्रिय और ट्रेंडिंग</string>
   <string name="jellyfin_music_subtitle">एल्बम और ट्रैक</string>
-  <string name="jellyfin_connect_message">mpvRx हार्डवेयर डिकोडिंग के साथ अपनी लाइब्रेरी चलाएँ, बिना ट्रांसकोडिंग के।</string>
+  <string name="jellyfin_connect_message">Replay हार्डवेयर डिकोडिंग के साथ अपनी लाइब्रेरी चलाएँ, बिना ट्रांसकोडिंग के।</string>
   <string name="jellyfin_empty_folder_message">इस फ़ोल्डर में अभी कोई मीडिया नहीं है।</string>
   <string name="jellyfin_no_results_message">“%1$s” से कुछ मेल नहीं खाया। कोई दूसरा शीर्षक या श्रेणी आज़माएँ।</string>
   <string name="jellyfin_filter_all">सभी</string>
@@ -2757,7 +2757,7 @@
   <string name="motion_status_unsupported_build">केवल FongMi बिल्ड</string>
   <string name="motion_status_unsupported_device">Vulkan 1.2 (Android 10+) ज़रूरी है</string>
   <string name="motion_status_needs_renderer">GPU Next + Vulkan ज़रूरी है</string>
-  <string name="motion_status_unsupported_libmpv">इस mpv बिल्ड में उपलब्ध नहीं है। mpvRx अपडेट करें।</string>
+  <string name="motion_status_unsupported_libmpv">इस mpv बिल्ड में उपलब्ध नहीं है। Replay अपडेट करें।</string>
   <string name="motion_status_config_owned">आपके mpv.conf द्वारा निर्धारित</string>
   <string name="motion_status_renderer_restart">लागू करने के लिए वीडियो फिर से खोलें</string>
   <string name="motion_status_needs_display_sync">mpv.conf में video-sync का मान display-* होना चाहिए</string>
@@ -2802,7 +2802,7 @@
   <string name="lyrics_editor_title">बोल संपादित करें</string>
   <string name="lyrics_sync_timing">समय मिलाएँ</string>
   <string name="lyrics_editor_instructions">पंक्तियाँ संपादित करें, एक पंक्ति चुनें और गीत बजते समय समय सेट करें पर टैप करें। समय सेट करने पर अगली पंक्ति चुनी जाती है।</string>
-  <string name="lyrics_editor_storage">केवल MpvRX में सहेजा जाता है। आपकी ऑडियो फ़ाइल नहीं बदलती।</string>
+  <string name="lyrics_editor_storage">केवल Replay में सहेजा जाता है। आपकी ऑडियो फ़ाइल नहीं बदलती।</string>
   <string name="lyrics_editor_line">पंक्ति %1$d</string>
   <string name="lyrics_editor_line_options">बोल की पंक्ति %1$d के विकल्प</string>
   <string name="lyrics_editor_untimed">--:--.---</string>
@@ -2847,23 +2847,23 @@
   <string name="wallpaper_link_failed">इस लिंक से तस्वीर डाउनलोड नहीं हो सकी।</string>
 
   <string name="remote_settings_title_tv">फ़ोन से रिमोट नियंत्रण</string>
-  <string name="remote_settings_summary_tv">उसी नेटवर्क पर मौजूद फ़ोन से MPVRX नियंत्रित करें और लिंक लिखें</string>
+  <string name="remote_settings_summary_tv">उसी नेटवर्क पर मौजूद फ़ोन से Replay नियंत्रित करें और लिंक लिखें</string>
   <string name="remote_settings_title_phone">टीवी का रिमोट</string>
-  <string name="remote_settings_summary_phone">इस फ़ोन से टीवी पर MPVRX नियंत्रित करें और लिंक लिखें</string>
+  <string name="remote_settings_summary_phone">इस फ़ोन से टीवी पर Replay नियंत्रित करें और लिंक लिखें</string>
   <string name="remote_tv_enable">फ़ोन से रिमोट नियंत्रण की अनुमति दें</string>
   <string name="remote_tv_enable_summary">उसी नेटवर्क के फ़ोन जोड़ें। हर अनुरोध को इस टीवी पर मंज़ूरी चाहिए।</string>
   <string name="remote_tv_address">यह टीवी: %1$s</string>
   <string name="remote_tv_address_unavailable">पता देखने के लिए इस टीवी को किसी नेटवर्क से जोड़ें।</string>
-  <string name="remote_tv_how_to">अपने फ़ोन पर MPVRX खोलें, सेटिंग्स &gt; टीवी का रिमोट पर जाएँ और यह टीवी चुनें। सूची में न मिले, तो ऊपर दिया गया पता दर्ज करें।</string>
+  <string name="remote_tv_how_to">अपने फ़ोन पर Replay खोलें, सेटिंग्स &gt; टीवी का रिमोट पर जाएँ और यह टीवी चुनें। सूची में न मिले, तो ऊपर दिया गया पता दर्ज करें।</string>
   <string name="remote_tv_paired_phones">पेयर किए गए फ़ोन</string>
   <string name="remote_tv_no_paired_phones">अभी कोई फ़ोन पेयर नहीं है।</string>
   <string name="remote_tv_remove">हटाएँ</string>
   <string name="remote_pair_title">फ़ोन रिमोट पेयर करें?</string>
-  <string name="remote_pair_message">%1$s MPVRX नियंत्रित करना चाहता है। केवल तभी अनुमति दें जब फ़ोन पर यही कोड दिखे।</string>
+  <string name="remote_pair_message">%1$s Replay नियंत्रित करना चाहता है। केवल तभी अनुमति दें जब फ़ोन पर यही कोड दिखे।</string>
   <string name="remote_pair_allow">अनुमति दें</string>
   <string name="remote_pair_deny">अस्वीकार करें</string>
   <string name="remote_phone_searching">इस नेटवर्क पर टीवी खोजे जा रहे हैं…</string>
-  <string name="remote_phone_no_tvs">अभी कोई टीवी नहीं मिला। टीवी पर MPVRX खोलें, या उसकी फ़ोन से रिमोट नियंत्रण सेटिंग्स में दिया गया पता दर्ज करें।</string>
+  <string name="remote_phone_no_tvs">अभी कोई टीवी नहीं मिला। टीवी पर Replay खोलें, या उसकी फ़ोन से रिमोट नियंत्रण सेटिंग्स में दिया गया पता दर्ज करें।</string>
   <string name="remote_phone_address_label">टीवी का पता</string>
   <string name="remote_phone_connect">कनेक्ट करें</string>
   <string name="remote_phone_forget">पेयरिंग भूलें</string>
@@ -2888,12 +2888,12 @@
   <string name="remote_phone_fast_forward">तेज़ी से आगे जाएँ</string>
   <string name="remote_phone_volume_down">आवाज़ कम करें</string>
   <string name="remote_phone_volume_up">आवाज़ बढ़ाएँ</string>
-  <string name="remote_error_unreachable">टीवी से संपर्क नहीं हो सका। जाँचें कि दोनों डिवाइस एक ही नेटवर्क पर हैं और टीवी पर MPVRX खुला है।</string>
+  <string name="remote_error_unreachable">टीवी से संपर्क नहीं हो सका। जाँचें कि दोनों डिवाइस एक ही नेटवर्क पर हैं और टीवी पर Replay खुला है।</string>
   <string name="remote_error_denied">टीवी ने पेयरिंग अस्वीकार कर दी।</string>
   <string name="remote_error_busy">टीवी पर पहले से किसी और का पेयरिंग अनुरोध दिख रहा है।</string>
   <string name="remote_error_verification">टीवी की पुष्टि नहीं हो सकी। फिर कोशिश करें, या पेयरिंग भूलें चुनकर दोबारा पेयर करें।</string>
   <string name="remote_error_disconnected">टीवी से कनेक्शन टूट गया।</string>
-  <string name="remote_error_background">नियंत्रित करने के लिए टीवी पर MPVRX खोलें।</string>
+  <string name="remote_error_background">नियंत्रित करने के लिए टीवी पर Replay खोलें।</string>
   <string name="remote_error_invalid_address">टीवी पर दिखाया गया पता दर्ज करें, जैसे 192.168.1.20:47821।</string>
   <string name="btn_label_motion_interpolation">गति इंटरपोलेशन</string>
   <string name="network_dlna_description_path">डिवाइस विवरण का पथ</string>
@@ -2990,7 +2990,7 @@
   <string name="floating_lyrics_open_player">प्लेयर खोलें</string>
   <string name="floating_lyrics_dock_left">फ़्लोटिंग बोल बाईं ओर ले जाएँ</string>
   <string name="floating_lyrics_dock_right">फ़्लोटिंग बोल दाईं ओर ले जाएँ</string>
-  <string name="floating_lyrics_dismiss">mpvRx दोबारा खुलने तक छिपाएँ</string>
+  <string name="floating_lyrics_dismiss">Replay दोबारा खुलने तक छिपाएँ</string>
   <string name="floating_lyrics_turn_off">फ़्लोटिंग बोल बंद करें</string>
   <string name="floating_lyrics_never">कभी नहीं</string>
   <string name="toast_media_file_missing">यह फ़ाइल अब मौजूद नहीं है; सूची रीफ़्रेश होगी।</string>

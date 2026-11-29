@@ -52,7 +52,7 @@
   <string name="pref_appearance_ui_scale_title">应用界面缩放</string>
   <string name="pref_appearance_ui_scale_summary">将应用界面缩放为 %1$d%%。重启应用以应用更改。</string>
   <string name="pref_appearance_ui_scale_restart_title">需要重启</string>
-  <string name="pref_appearance_ui_scale_restart_message">重启 mpvRx 以应用新的 %1$d%% 应用界面缩放。</string>
+  <string name="pref_appearance_ui_scale_restart_message">重启 Replay 以应用新的 %1$d%% 应用界面缩放。</string>
   <string name="pref_appearance_ui_scale_restart_now">立即重启</string>
   <string name="pref_appearance_force_dark_player_buttons_background_title">始终使用深色播放器按钮背景</string>
   <string name="pref_appearance_force_dark_player_buttons_background_summary">在浅色、深色和自动主题下始终保持播放器控制按钮为深色背景</string>
@@ -314,7 +314,7 @@
   <string name="pref_app_language_title">语言</string>
   <string name="pref_app_language_system_default">跟随系统</string>
   <string name="pref_app_language_restart_title">需要重启</string>
-  <string name="pref_app_language_restart_message">重启 mpvRx 以应用新语言。</string>
+  <string name="pref_app_language_restart_message">重启 Replay 以应用新语言。</string>
   <string name="pref_app_language_restart_now">立即重启</string>
   <string name="pref_advanced_mpv_conf_storage_location">选择配置存储位置</string>
   <string name="pref_advanced_mpv_conf">编辑 mpv.conf</string>
@@ -1370,7 +1370,7 @@
   <string name="ui_buy_me_a_coffee">请我喝咖啡</string>
   <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">喜欢 Replay 吗？您的支持将帮助承担 Replay 上架 Play 商店的费用。每一份支持都很重要！</string>
   <string name="ui_upi_id">UPI ID</string>
-  <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
+  <string name="ui_panditritesh2001_okhdfcbank">utsavrajput@yesfam</string>
   <string name="ui_send_love">送出支持</string>
   <string name="ui_auto_check_for_updates">自动检查更新</string>
   <string name="ui_check_on_startup">启动时检查</string>
@@ -1827,7 +1827,7 @@
   <string name="seerr_status_requested">已请求</string>
   <string name="seerr_approve">批准</string>
   <string name="seerr_decline">拒绝</string>
-  <string name="seerr_play_in_jellyfin">在 mpvRx 中播放</string>
+  <string name="seerr_play_in_jellyfin">在 Replay 中播放</string>
   <string name="seerr_search_placeholder">在 Seerr 中搜索电影、剧集…</string>
   <string name="ui_release_channel">发布渠道</string>
   <string name="ui_install_stable">安装稳定版</string>
@@ -1876,7 +1876,7 @@
   <string name="storage_permission_needed_desc">授予存储访问权限以浏览和播放媒体。</string>
   <string name="storage_permission_grant">授予访问权限</string>
   <string name="pref_player_web_stream_links_title">打开流媒体网站链接</string>
-  <string name="pref_player_web_stream_links_summary">在 mpvRx 中打开支持的网站链接。关闭后仍可使用媒体直链。</string>
+  <string name="pref_player_web_stream_links_summary">在 Replay 中打开支持的网站链接。关闭后仍可使用媒体直链。</string>
 
   <string name="btn_label_scopes">示波器</string>
   <string name="scopes_title">示波器</string>
@@ -2280,7 +2280,7 @@
   <string name="watch_stats_reset_confirm">重置所有播放统计？历史记录、观看状态和播放列表将保留。</string>
   <string name="pref_debug_log_size_title">日志大小限制</string>
   <string name="pref_debug_log_size_summary">日志查看器和共享诊断最多保留 %1$d MB。</string>
-  <string name="onboarding_configuration_title">设置 mpvRx 存储</string>
+  <string name="onboarding_configuration_title">设置 Replay 存储</string>
   <string name="onboarding_configuration_desc">选择用于设置、备份、脚本、字幕和下载的文件夹。</string>
   <string name="onboarding_configuration_card_title">配置文件夹</string>
   <string name="onboarding_configuration_card_desc">选择配置文件夹，从其根目录或 Backup 中恢复设置。</string>
@@ -2390,9 +2390,9 @@
   <string name="hall_of_fame_tester_badge">测试者</string>
   <string name="hall_of_fame_show_section">显示</string>
   <string name="hall_of_fame_hide_section">隐藏</string>
-  <string name="media_widget_name">mpvRx 播放</string>
+  <string name="media_widget_name">Replay 播放</string>
   <string name="media_widget_description">控制音频和视频播放</string>
-  <string name="media_widget_pill_name">mpvRx 音乐胶囊</string>
+  <string name="media_widget_pill_name">Replay 音乐胶囊</string>
   <string name="media_widget_pill_description">小巧的音乐播放控件</string>
   <string name="media_widget_empty">未在播放</string>
   <string name="media_widget_audio">音频</string>
@@ -2629,7 +2629,7 @@
   <string name="update_installing">正在安装更新…</string>
   <string name="update_approval_required">Android 需要您确认才能完成安装。请点按“确认安装”。</string>
   <string name="update_confirm_install">确认安装</string>
-  <string name="update_install_complete">更新已安装。点按以打开 mpvRx。</string>
+  <string name="update_install_complete">更新已安装。点按以打开 Replay。</string>
   <string name="update_download_waiting">正在等待网络或重试下载…</string>
   <string name="pref_appearance_thumbnail_generator_title">缩略图生成方式</string>
   <string name="pref_thumbnail_generator_native">直接提取</string>
@@ -2658,7 +2658,7 @@
   <string name="jellyfin_open_trailer_error">没有可打开预告片的应用。</string>
   <string name="no_app_for_action">此设备上没有可以打开此项的应用。</string>
   <string name="tv_picker_file_exists">已存在同名文件。</string>
-  <string name="tv_picker_no_access">mpvRx 无法访问此位置。</string>
+  <string name="tv_picker_no_access">Replay 无法访问此位置。</string>
   <string name="jellyfin_libraries">媒体库</string>
   <string name="jellyfin_continue_watching">继续观看</string>
   <string name="jellyfin_latest_movies">最新电影</string>
@@ -2666,7 +2666,7 @@
   <string name="jellyfin_top_picks">为你精选</string>
   <string name="jellyfin_top_picks_subtitle">你服务器上的热门内容</string>
   <string name="jellyfin_music_subtitle">专辑和曲目</string>
-  <string name="jellyfin_connect_message">使用 mpvRx 硬件解码播放你的媒体库，无需转码。</string>
+  <string name="jellyfin_connect_message">使用 Replay 硬件解码播放你的媒体库，无需转码。</string>
   <string name="jellyfin_empty_folder_message">此文件夹中还没有媒体。</string>
   <string name="jellyfin_no_results_message">没有与“%1$s”匹配的结果。请尝试其他标题或类别。</string>
   <string name="jellyfin_filter_all">全部</string>
@@ -2816,7 +2816,7 @@
   <string name="motion_status_unsupported_build">仅支持 FongMi 版本</string>
   <string name="motion_status_unsupported_device">需要 Vulkan 1.2（Android 10+）</string>
   <string name="motion_status_needs_renderer">需要 GPU Next + Vulkan</string>
-  <string name="motion_status_unsupported_libmpv">此 mpv 版本不支持。请更新 mpvRx。</string>
+  <string name="motion_status_unsupported_libmpv">此 mpv 版本不支持。请更新 Replay。</string>
   <string name="motion_status_config_owned">由 mpv.conf 设置</string>
   <string name="motion_status_renderer_restart">重新打开视频以应用</string>
   <string name="motion_status_needs_display_sync">mpv.conf 中的 video-sync 必须为 display-*</string>
@@ -2860,7 +2860,7 @@
   <string name="lyrics_editor_title">编辑歌词</string>
   <string name="lyrics_sync_timing">同步时间轴</string>
   <string name="lyrics_editor_instructions">编辑歌词行，选中一行，并在歌曲播放时点按“设置时间”。设置时间后会自动跳到下一行。</string>
-  <string name="lyrics_editor_storage">仅保存在 MpvRX 中，不会修改音频文件。</string>
+  <string name="lyrics_editor_storage">仅保存在 Replay 中，不会修改音频文件。</string>
   <string name="lyrics_editor_line">第 %1$d 行</string>
   <string name="lyrics_editor_line_options">第 %1$d 行歌词的选项</string>
   <string name="lyrics_editor_untimed">--:--.---</string>
@@ -2906,23 +2906,23 @@
   <string name="wallpaper_link_failed">无法从此链接下载图片。</string>
 
   <string name="remote_settings_title_tv">手机遥控</string>
-  <string name="remote_settings_summary_tv">使用同一网络上的手机控制 MPVRX 并输入链接</string>
+  <string name="remote_settings_summary_tv">使用同一网络上的手机控制 Replay 并输入链接</string>
   <string name="remote_settings_title_phone">电视遥控</string>
-  <string name="remote_settings_summary_phone">用本手机控制电视上的 MPVRX 并输入链接</string>
+  <string name="remote_settings_summary_phone">用本手机控制电视上的 Replay 并输入链接</string>
   <string name="remote_tv_enable">允许手机遥控</string>
   <string name="remote_tv_enable_summary">与同一网络的手机配对。每次请求都需在此电视上批准。</string>
   <string name="remote_tv_address">此电视：%1$s</string>
   <string name="remote_tv_address_unavailable">请将此电视连接到网络以查看其地址。</string>
-  <string name="remote_tv_how_to">在手机上打开 MPVRX，进入设置 &gt; 电视遥控，然后选择此电视。如果列表中未显示，请输入上方地址。</string>
+  <string name="remote_tv_how_to">在手机上打开 Replay，进入设置 &gt; 电视遥控，然后选择此电视。如果列表中未显示，请输入上方地址。</string>
   <string name="remote_tv_paired_phones">已配对的手机</string>
   <string name="remote_tv_no_paired_phones">尚未配对任何手机。</string>
   <string name="remote_tv_remove">移除</string>
   <string name="remote_pair_title">配对手机遥控？</string>
-  <string name="remote_pair_message">%1$s 请求控制 MPVRX。仅在手机显示相同配对码时允许。</string>
+  <string name="remote_pair_message">%1$s 请求控制 Replay。仅在手机显示相同配对码时允许。</string>
   <string name="remote_pair_allow">允许</string>
   <string name="remote_pair_deny">拒绝</string>
   <string name="remote_phone_searching">正在查找此网络上的电视…</string>
-  <string name="remote_phone_no_tvs">尚未发现电视。请在电视上打开 MPVRX，或输入电视“手机遥控”设置中显示的地址。</string>
+  <string name="remote_phone_no_tvs">尚未发现电视。请在电视上打开 Replay，或输入电视“手机遥控”设置中显示的地址。</string>
   <string name="remote_phone_address_label">电视地址</string>
   <string name="remote_phone_connect">连接</string>
   <string name="remote_phone_forget">忘记</string>
@@ -2947,12 +2947,12 @@
   <string name="remote_phone_fast_forward">快进</string>
   <string name="remote_phone_volume_down">降低音量</string>
   <string name="remote_phone_volume_up">提高音量</string>
-  <string name="remote_error_unreachable">无法连接电视。请确认两台设备位于同一网络，且电视上已打开 MPVRX。</string>
+  <string name="remote_error_unreachable">无法连接电视。请确认两台设备位于同一网络，且电视上已打开 Replay。</string>
   <string name="remote_error_denied">电视拒绝了配对。</string>
   <string name="remote_error_busy">电视正在显示另一个配对请求。</string>
   <string name="remote_error_verification">无法验证电视。请重试，或选择“忘记”后重新配对。</string>
   <string name="remote_error_disconnected">已与电视断开连接。</string>
-  <string name="remote_error_background">请在电视上打开 MPVRX 以进行遥控。</string>
+  <string name="remote_error_background">请在电视上打开 Replay 以进行遥控。</string>
   <string name="remote_error_invalid_address">请输入电视上显示的地址，例如 192.168.1.20:47821。</string>
   <string name="btn_label_motion_interpolation">运动插帧</string>
   <string name="network_dlna_description_path">设备描述路径</string>
@@ -3049,7 +3049,7 @@
   <string name="floating_lyrics_open_player">打开播放器</string>
   <string name="floating_lyrics_dock_left">将悬浮歌词移至左侧</string>
   <string name="floating_lyrics_dock_right">将悬浮歌词移至右侧</string>
-  <string name="floating_lyrics_dismiss">隐藏到下次打开 mpvRx</string>
+  <string name="floating_lyrics_dismiss">隐藏到下次打开 Replay</string>
   <string name="floating_lyrics_turn_off">关闭悬浮歌词</string>
   <string name="floating_lyrics_never">不再显示</string>
   <string name="toast_media_file_missing">此文件已不存在，列表将刷新。</string>

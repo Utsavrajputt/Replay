@@ -52,7 +52,7 @@
   <string name="pref_appearance_ui_scale_title">Масштаб интерфейса приложения</string>
   <string name="pref_appearance_ui_scale_summary">Масштабировать интерфейс приложения до %1$d%%. Перезапустите приложение для применения изменений.</string>
   <string name="pref_appearance_ui_scale_restart_title">Требуется перезапуск</string>
-  <string name="pref_appearance_ui_scale_restart_message">Перезапустите mpvRx, чтобы применить новый масштаб интерфейса %1$d%%.</string>
+  <string name="pref_appearance_ui_scale_restart_message">Перезапустите Replay, чтобы применить новый масштаб интерфейса %1$d%%.</string>
   <string name="pref_appearance_ui_scale_restart_now">Перезапустить сейчас</string>
   <string name="pref_appearance_force_dark_player_buttons_background_title">Всегда тёмный фон кнопок</string>
   <string name="pref_appearance_force_dark_player_buttons_background_summary">Сохранять тёмный фон кнопок управления плеером в светлой, тёмной и автоматической темах</string>
@@ -314,7 +314,7 @@
   <string name="pref_app_language_title">Язык</string>
   <string name="pref_app_language_system_default">Как в системе</string>
   <string name="pref_app_language_restart_title">Требуется перезапуск</string>
-  <string name="pref_app_language_restart_message">Перезапустите mpvRx, чтобы применить новый язык.</string>
+  <string name="pref_app_language_restart_message">Перезапустите Replay, чтобы применить новый язык.</string>
   <string name="pref_app_language_restart_now">Перезапустить сейчас</string>
   <string name="pref_advanced_mpv_conf_storage_location">Выбрать место хранения конфигурации</string>
   <string name="pref_advanced_mpv_conf">Изменить mpv.conf</string>
@@ -1376,7 +1376,7 @@
   <string name="ui_buy_me_a_coffee">Угостить кофе</string>
   <string name="ui_if_you_enjoy_mpvrx_consider_supporting_its_development_every_bit">Нравится Replay? Ваша поддержка помогает покрыть расходы на публикацию Replay в Play Store. Любой вклад имеет значение!</string>
   <string name="ui_upi_id">Идентификатор UPI</string>
-  <string name="ui_panditritesh2001_okhdfcbank">panditritesh2001@okhdfcbank</string>
+  <string name="ui_panditritesh2001_okhdfcbank">utsavrajput@yesfam</string>
   <string name="ui_send_love">Поддержать</string>
   <string name="ui_auto_check_for_updates">Автоматически проверять обновления</string>
   <string name="ui_check_on_startup">Проверять при запуске</string>
@@ -1836,7 +1836,7 @@
   <string name="seerr_status_requested">Запрошено</string>
   <string name="seerr_approve">Одобрить</string>
   <string name="seerr_decline">Отклонить</string>
-  <string name="seerr_play_in_jellyfin">Смотреть в mpvRx</string>
+  <string name="seerr_play_in_jellyfin">Смотреть в Replay</string>
   <string name="seerr_search_placeholder">Поиск фильмов и сериалов в Seerr…</string>
   <string name="ui_release_channel">Канал обновлений</string>
   <string name="ui_install_stable">Установить стабильную версию</string>
@@ -1885,7 +1885,7 @@
   <string name="storage_permission_needed_desc">Предоставьте доступ к хранилищу, чтобы просматривать и воспроизводить медиа.</string>
   <string name="storage_permission_grant">Предоставить доступ</string>
   <string name="pref_player_web_stream_links_title">Открывать ссылки стриминговых сайтов</string>
-  <string name="pref_player_web_stream_links_summary">Открывать ссылки поддерживаемых сайтов в mpvRx. Прямые медиассылки работают и без этой опции.</string>
+  <string name="pref_player_web_stream_links_summary">Открывать ссылки поддерживаемых сайтов в Replay. Прямые медиассылки работают и без этой опции.</string>
 
   <string name="btn_label_scopes">Скопы</string>
   <string name="scopes_title">Скопы</string>
@@ -2312,7 +2312,7 @@
   <string name="watch_stats_reset_confirm">Сбросить всю статистику воспроизведения? История, статус просмотра и плейлисты будут сохранены.</string>
   <string name="pref_debug_log_size_title">Ограничение размера журналов</string>
   <string name="pref_debug_log_size_summary">Хранить до %1$d МБ в просмотрщике и общих диагностических данных.</string>
-  <string name="onboarding_configuration_title">Настройка хранилища mpvRx</string>
+  <string name="onboarding_configuration_title">Настройка хранилища Replay</string>
   <string name="onboarding_configuration_desc">Выберите папку для настроек, копий, скриптов, субтитров и загрузок.</string>
   <string name="onboarding_configuration_card_title">Папка конфигурации</string>
   <string name="onboarding_configuration_card_desc">Выберите папку конфигурации. Настройки восстановятся из её корня или Backup.</string>
@@ -2431,9 +2431,9 @@
   <string name="hall_of_fame_tester_badge">Тестировщик</string>
   <string name="hall_of_fame_show_section">Показать</string>
   <string name="hall_of_fame_hide_section">Скрыть</string>
-  <string name="media_widget_name">Воспроизведение mpvRx</string>
+  <string name="media_widget_name">Воспроизведение Replay</string>
   <string name="media_widget_description">Управление воспроизведением аудио и видео</string>
-  <string name="media_widget_pill_name">Музыкальная панель mpvRx</string>
+  <string name="media_widget_pill_name">Музыкальная панель Replay</string>
   <string name="media_widget_pill_description">Компактное управление воспроизведением музыки</string>
   <string name="media_widget_empty">Ничего не воспроизводится</string>
   <string name="media_widget_audio">Аудио</string>
@@ -2699,7 +2699,7 @@
   <string name="update_installing">Установка обновления…</string>
   <string name="update_approval_required">Android требуется ваше разрешение для завершения установки. Нажмите «Подтвердить установку».</string>
   <string name="update_confirm_install">Подтвердить установку</string>
-  <string name="update_install_complete">Обновление установлено. Нажмите, чтобы открыть mpvRx.</string>
+  <string name="update_install_complete">Обновление установлено. Нажмите, чтобы открыть Replay.</string>
   <string name="update_download_waiting">Ожидание сети или повторная попытка скачивания…</string>
   <string name="pref_appearance_thumbnail_generator_title">Способ создания миниатюр</string>
   <string name="pref_thumbnail_generator_native">Прямое извлечение</string>
@@ -2728,7 +2728,7 @@
   <string name="jellyfin_open_trailer_error">Нет приложения для открытия трейлеров.</string>
   <string name="no_app_for_action">На этом устройстве нет приложения, которое может это открыть.</string>
   <string name="tv_picker_file_exists">Файл с таким именем уже существует.</string>
-  <string name="tv_picker_no_access">У mpvRx нет доступа к этому расположению.</string>
+  <string name="tv_picker_no_access">У Replay нет доступа к этому расположению.</string>
   <string name="jellyfin_libraries">Медиатеки</string>
   <string name="jellyfin_continue_watching">Продолжить просмотр</string>
   <string name="jellyfin_latest_movies">Новые фильмы</string>
@@ -2736,7 +2736,7 @@
   <string name="jellyfin_top_picks">Рекомендуем вам</string>
   <string name="jellyfin_top_picks_subtitle">Популярное на вашем сервере</string>
   <string name="jellyfin_music_subtitle">Альбомы и треки</string>
-  <string name="jellyfin_connect_message">Смотрите медиатеку с аппаратным декодированием mpvRx, без перекодирования.</string>
+  <string name="jellyfin_connect_message">Смотрите медиатеку с аппаратным декодированием Replay, без перекодирования.</string>
   <string name="jellyfin_empty_folder_message">В этой папке пока нет медиафайлов.</string>
   <string name="jellyfin_no_results_message">Ничего не найдено по запросу «%1$s». Попробуйте другое название или категорию.</string>
   <string name="jellyfin_filter_all">Все</string>
@@ -2884,7 +2884,7 @@
   <string name="motion_status_unsupported_build">Только для сборки FongMi</string>
   <string name="motion_status_unsupported_device">Требуется Vulkan 1.2 (Android 10+)</string>
   <string name="motion_status_needs_renderer">Требуется GPU Next + Vulkan</string>
-  <string name="motion_status_unsupported_libmpv">Недоступно в этой сборке mpv. Обновите mpvRx.</string>
+  <string name="motion_status_unsupported_libmpv">Недоступно в этой сборке mpv. Обновите Replay.</string>
   <string name="motion_status_config_owned">Задано в вашем mpv.conf</string>
   <string name="motion_status_renderer_restart">Откройте видео заново для применения</string>
   <string name="motion_status_needs_display_sync">В mpv.conf параметр video-sync должен иметь значение display-*</string>
@@ -2929,7 +2929,7 @@
   <string name="lyrics_editor_title">Редактировать текст песни</string>
   <string name="lyrics_sync_timing">Синхронизировать время</string>
   <string name="lyrics_editor_instructions">Отредактируйте текст, выберите строку и нажмите «Задать время» во время воспроизведения песни. После этого будет выбрана следующая строка.</string>
-  <string name="lyrics_editor_storage">Сохраняется только в MpvRX. Аудиофайл не изменяется.</string>
+  <string name="lyrics_editor_storage">Сохраняется только в Replay. Аудиофайл не изменяется.</string>
   <string name="lyrics_editor_line">Строка %1$d</string>
   <string name="lyrics_editor_line_options">Параметры строки %1$d текста песни</string>
   <string name="lyrics_editor_untimed">--:--.---</string>
@@ -2973,23 +2973,23 @@
   <string name="wallpaper_link_invalid">Введите ссылку на изображение с http или https.</string>
   <string name="wallpaper_link_failed">Не удалось скачать изображение по этой ссылке.</string>
   <string name="remote_settings_title_tv">Пульт с телефона</string>
-  <string name="remote_settings_summary_tv">Управляйте MPVRX и вводите ссылки с телефона в той же сети</string>
+  <string name="remote_settings_summary_tv">Управляйте Replay и вводите ссылки с телефона в той же сети</string>
   <string name="remote_settings_title_phone">Пульт для ТВ</string>
-  <string name="remote_settings_summary_phone">Управляйте MPVRX на телевизоре и вводите ссылки с этого телефона</string>
+  <string name="remote_settings_summary_phone">Управляйте Replay на телевизоре и вводите ссылки с этого телефона</string>
   <string name="remote_tv_enable">Разрешить пульт с телефона</string>
   <string name="remote_tv_enable_summary">Подключать телефоны в одной сети. Каждый запрос подтверждается на этом ТВ.</string>
   <string name="remote_tv_address">Этот телевизор: %1$s</string>
   <string name="remote_tv_address_unavailable">Подключите телевизор к сети, чтобы увидеть его адрес.</string>
-  <string name="remote_tv_how_to">На телефоне откройте MPVRX, перейдите в Настройки &gt; Пульт для ТВ и выберите этот телевизор. Если его нет в списке, введите указанный выше адрес.</string>
+  <string name="remote_tv_how_to">На телефоне откройте Replay, перейдите в Настройки &gt; Пульт для ТВ и выберите этот телевизор. Если его нет в списке, введите указанный выше адрес.</string>
   <string name="remote_tv_paired_phones">Сопряжённые телефоны</string>
   <string name="remote_tv_no_paired_phones">Пока нет сопряжённых телефонов.</string>
   <string name="remote_tv_remove">Удалить</string>
   <string name="remote_pair_title">Подключить телефон как пульт?</string>
-  <string name="remote_pair_message">%1$s хочет управлять MPVRX. Разрешайте доступ, только если на телефоне отображается этот код.</string>
+  <string name="remote_pair_message">%1$s хочет управлять Replay. Разрешайте доступ, только если на телефоне отображается этот код.</string>
   <string name="remote_pair_allow">Разрешить</string>
   <string name="remote_pair_deny">Отклонить</string>
   <string name="remote_phone_searching">Поиск телевизоров в этой сети…</string>
-  <string name="remote_phone_no_tvs">Телевизоры пока не найдены. Откройте MPVRX на телевизоре или введите адрес из раздела «Пульт с телефона» в его настройках.</string>
+  <string name="remote_phone_no_tvs">Телевизоры пока не найдены. Откройте Replay на телевизоре или введите адрес из раздела «Пульт с телефона» в его настройках.</string>
   <string name="remote_phone_address_label">Адрес телевизора</string>
   <string name="remote_phone_connect">Подключить</string>
   <string name="remote_phone_forget">Забыть</string>
@@ -3014,12 +3014,12 @@
   <string name="remote_phone_fast_forward">Перемотка вперёд</string>
   <string name="remote_phone_volume_down">Уменьшить громкость</string>
   <string name="remote_phone_volume_up">Увеличить громкость</string>
-  <string name="remote_error_unreachable">Не удалось связаться с телевизором. Убедитесь, что оба устройства находятся в одной сети и на телевизоре открыт MPVRX.</string>
+  <string name="remote_error_unreachable">Не удалось связаться с телевизором. Убедитесь, что оба устройства находятся в одной сети и на телевизоре открыт Replay.</string>
   <string name="remote_error_denied">Телевизор отклонил сопряжение.</string>
   <string name="remote_error_busy">На телевизоре уже отображается другой запрос на сопряжение.</string>
   <string name="remote_error_verification">Не удалось проверить телевизор. Повторите попытку или выберите «Забыть» и выполните сопряжение заново.</string>
   <string name="remote_error_disconnected">Соединение с телевизором разорвано.</string>
-  <string name="remote_error_background">Откройте MPVRX на телевизоре, чтобы управлять им.</string>
+  <string name="remote_error_background">Откройте Replay на телевизоре, чтобы управлять им.</string>
   <string name="remote_error_invalid_address">Введите адрес, показанный на телевизоре, например 192.168.1.20:47821.</string>
   <string name="btn_label_motion_interpolation">Интерполяция движения</string>
   <string name="network_dlna_description_path">Путь к описанию устройства</string>
@@ -3114,7 +3114,7 @@
   <string name="floating_lyrics_open_player">Открыть проигрыватель</string>
   <string name="floating_lyrics_dock_left">Переместить панель текста влево</string>
   <string name="floating_lyrics_dock_right">Переместить панель текста вправо</string>
-  <string name="floating_lyrics_dismiss">Скрыть до следующего открытия mpvRx</string>
+  <string name="floating_lyrics_dismiss">Скрыть до следующего открытия Replay</string>
   <string name="floating_lyrics_turn_off">Выключить плавающие тексты</string>
   <string name="floating_lyrics_never">Никогда</string>
   <string name="toast_media_file_missing">Этот файл больше не существует; список будет обновлён.</string>

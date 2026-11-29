@@ -171,13 +171,13 @@ internal fun SliderItemHeader(
     Text(
       text = label,
       modifier = Modifier.align(Alignment.CenterVertically),
-      style = MaterialTheme.typography.bodyMedium,
+      style = if (LocalCompactSheetContent.current) MaterialTheme.typography.bodySmall else MaterialTheme.typography.bodyMedium,
     )
     Text(
       text = valueText,
       modifier = Modifier.weight(1f).align(Alignment.CenterVertically),
       color = MaterialTheme.colorScheme.onSurfaceVariant,
-      style = MaterialTheme.typography.labelLargeEmphasized,
+      style = if (LocalCompactSheetContent.current) MaterialTheme.typography.labelMedium else MaterialTheme.typography.labelLargeEmphasized,
       textAlign = TextAlign.End,
     )
   }
