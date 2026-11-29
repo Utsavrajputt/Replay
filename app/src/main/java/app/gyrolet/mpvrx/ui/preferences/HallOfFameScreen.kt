@@ -1069,14 +1069,29 @@ private fun HallOfFameSpotlightCard(
       verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
       AvatarWithRing(avatarUrl, size = 60.dp)
+      // Shrink the name until no word is split mid-word (e.g. "MarlboroAdvance" must stay on one line).
+      // Multi-word names still wrap at spaces over two lines at the normal size.
+      val baseNameFontSize = MaterialTheme.typography.titleSmall.fontSize
+      var nameFontSize by remember(name) { mutableStateOf(baseNameFontSize) }
       Box(modifier = Modifier.heightIn(min = 40.dp), contentAlignment = Alignment.Center) {
         Text(
           text = name,
           style = MaterialTheme.typography.titleSmall,
+          fontSize = nameFontSize,
           fontWeight = FontWeight.Bold,
           textAlign = TextAlign.Center,
           maxLines = 2,
           overflow = TextOverflow.Ellipsis,
+          onTextLayout = { layout ->
+            val splitsWord =
+              (0 until layout.lineCount - 1).any { line ->
+                val end = layout.getLineEnd(line, visibleEnd = false)
+                end in 1 until name.length && !name[end - 1].isWhitespace() && !name[end].isWhitespace()
+              }
+            if ((splitsWord || layout.hasVisualOverflow) && nameFontSize.value > 9f) {
+              nameFontSize = (nameFontSize.value * 0.92f).coerceAtLeast(9f).sp
+            }
+          },
         )
       }
       Text(

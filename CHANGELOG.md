@@ -2,15 +2,35 @@
 
 These notes are written in plain English and focus on what changed for real use.
 
-## 3.2.0 — Playback
+## 3.1.0 — Vision
 
-**Release date:** November 29, 2026 · [Compare every change since 3.1.1 →](https://github.com/Riteshp2001/mpvRx/compare/v3.1.1...v3.2.0)
+**Release date:** November 29, 2026 · includes everything from 3.1.1 (November 23, 2026) · [Compare every change since 3.0.2 →](https://github.com/Utsavrajputt/Replay/compare/v3.0.2...v3.2.0)
 
-<p align="center"><strong>Your player, your layout. Better listening, wherever you go.</strong><br />New app icon · Redesigned player sheets · Player layout switching · Sharper album art · Background playback · Music sleep timer · LAN discovery · Watched threshold</p>
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Utsavrajputt/Replay/master/website/public/images/replay-icon.png" width="200" height="200" alt="The new Replay app icon: a glowing blue play ribbon with a detached tip on a deep black background" />
+</p>
 
-Switch between the **video and music player layouts**, enjoy the new Replay blue app icon and redesigned player sheets with celestial UI effects, sharper covers and more animated artwork, and choose how video behaves when you leave the player. This update also makes seeking smoother, finds more servers on your network, improves sheets across the app, and gives you control over when videos are marked watched.
+<p align="center"><strong>A new face. Smoother motion. Sharper sound. Your player.</strong><br />New Replay icon · Motion interpolation · Dolby Vision · Player layout switching · Torrent downloads · Music sleep timer</p>
+
+**Vision brings the player into focus.** This release combines everything from 3.1.1 (Motion) and 3.2.0 into one story: a new **Replay icon** on your home screen, **GPU motion interpolation** and **Dolby Vision passthrough** on the FongMi build, **media format badges** and a rebuilt **Media Info**, **torrent downloads**, **floating lyrics**, and a player that can **switch between video and music layouts** without interrupting what is playing. Sheets are redesigned, covers are sharper, and hundreds of smaller improvements and fixes are listed below.
 
 > **ℹ️ Build tags used below:** `FongMi` = FongMi APK only · `Sideload` = every build except Google Play · no tag = every build.
+
+---
+
+### 💙 Meet the new Replay icon
+
+**A glowing blue play mark. A deep black canvas. Made to stand out.**
+
+The new icon keeps the rounded, ribbon-like play symbol with its detached tip, now finished in a bright blue gradient on a pure black background. It is the first thing you see on your home screen and the visual centerpiece of **Vision**. The launcher also gets a matching single-color version, so the icon follows your wallpaper colors when Android's themed icons are turned on.
+
+Your earlier ribbon styles are still there. Pick any of them under **Settings → App icon** if you prefer the previous look.
+
+### 🚀 Three things to try first
+
+1. **Change the face.** Check the new icon on your home screen, then open **Settings → App icon** to compare it with the other styles.
+2. **Switch the player.** While something plays, tap **Switch to audio player** (or **Switch to video player**) and keep listening without a break.
+3. **See it move.** On the FongMi build, turn on **Motion interpolation** in **Settings → Decoder** and watch 24 and 30 fps video turn fluid.
 
 ---
 
@@ -18,140 +38,25 @@ Switch between the **video and music player layouts**, enjoy the new Replay blue
 
 | | Feature | Where to find it | Build |
 | :-: | --- | --- | :-: |
+| 💙 | **New Replay app icon** with a themed version | App launcher / Settings → App icon | All |
+| 🎞️ | **Motion interpolation** up to your display's refresh rate | Settings → Decoder, or the **Motion Interpolation** player button | `FongMi` |
+| 🌈 | **Dolby Vision passthrough** and **MediaCodec embed** | Settings → Decoder | `FongMi` |
 | 🔀 | **Switch player layouts** without changing the playing file | Player → Switch to audio / video player | All |
-| 🎨 | **New Replay app icon** and brand identity | App launcher / Settings | All |
 | 📱 | **Redesigned player sheets** with celestial UI effects | Player panels & sheets | All |
+| 🏷️ | **Media format badges** and a rebuilt **Media Info** | Settings → Player Layout → Media format badges | All |
 | 🖼️ | **High-quality covers** and more motion artwork | Settings → Audio → Artwork | All |
 | 🌙 | **Music sleep timer**, including end of song | Music player → Playlist → Sleep timer | All |
 | 🎧 | **Simpler background playback** and Back controls | Settings → Player → Background playback / Auto Picture-in-Picture | All |
-| 📡 | **Find more local network servers** | Network → Find nearby servers | All |
-| ✅ | **Choose the watched threshold** | Settings → Player → Watched threshold | All |
-| 📺 | **Adjust TV remote seeking** | Settings → Player → Seeking | All |
-| 🌈 | **Linear Passthrough** HDR mode | HDR Screen Output | All |
-
----
-
-### ✨ Release highlights
-
-#### 🎨 New Replay app icon and visual identity
-
-Refresh your home screen with the new **Replay blue app icon** and updated branding assets across the app. The fresh iconography provides a clean, modern look that matches the player's updated visual identity.
-
-#### 📱 Redesigned player sheets and celestial UI
-
-Player panels and bottom sheets have been completely redesigned with cleaner headers, improved sizing and dragging behavior across phones, tablets, and landscape screens, alongside new **celestial UI effects**.
-
-#### 🔀 Switch between music and video layouts
-
-Choose the player presentation that suits what you're playing. The video player has a **Switch to audio player** button, and the music player has a **Switch to video player** button. Playback continues as you switch. Audio shown in the video layout uses the same high-quality cover as the music player when available. With video-based orientation selected, audio follows its audio orientation setting instead of being forced to portrait by square artwork. The player follows the selected layout for system bars, volume and brightness feedback, and picture-in-picture.
-
-On tablets, **Dual-pane music player on tablets** lets you choose whether the queue and lyrics appear beside the music player (#1028).
-
-#### 🖼️ Sharper covers and more motion artwork
-
-**High-quality artwork** is on by default. It looks for a matching Apple Music cover up to 3000 px, then a TIDAL cover, even when the file has embedded art. Downloaded covers are cached for later playback; the existing artwork remains the fallback.
-
-- **TIDAL video covers** no longer need developer credentials. **Spotify Canvas** can be used as a final motion-art source with your Spotify session cookie. · `Sideload` for Spotify Canvas
-- Motion clips are cached while they loop and fade in when ready. Immersive artwork fills the screen, and swiping the cover changes tracks as soon as you release it.
-- Embedded covers in Matroska audio files are found more reliably, including in the mini player.
-
-#### 🎧 Background playback that is easier to control
-
-Music and audiobooks keep playing in the background. For video, one **Video Player Background Playback** switch covers Home, app switching, and screen-off. Long-press the player's background button to keep the current video playing once, even when the switch is off.
-
-- **Back keeps the video playing** lets Back return to the list while a video continues with notification controls, or close the video instead. **Back enters picture-in-picture** separately controls whether Back enters PiP when auto-PiP is enabled. Android TV keeps its Back-to-close behavior.
-- The system media notification appears while playback is in the background and works without notification permission. Playback ends and its position is saved when you clear mpvRx from Recents.
-- The **video mini player** and swipe-down-to-minimize gesture have been removed; the audio mini player remains. The old audio background switch, per-video background choice, screen-off-only option, and notification-style selector have also been removed (#1027).
-- Read-ahead cache is preserved when the video surface is lost, so returning from the background need not download the same buffered data again. Audio focus is reacquired when playback starts, unless **Ignore audio focus** is enabled.
-
-#### 🌙 A sleep timer for music
-
-Open the timer from the music player's playlist. Choose 5, 15, 30, or 60 minutes, enter a custom time, or stop at the **end of the current song**. The timer survives collapsing the music player.
-
-#### 📡 Find more servers on your network
-
-**Find nearby servers** now checks the local subnet for SMB, FTP, SFTP, and WebDAV services as well as advertised servers, helping find shares that do not announce themselves. DLNA discovery and connections are more reliable; live tuner streams can play without a known length, and available artwork, artist, and duration are carried into playback (#1017, #1033).
-
----
-
-### 🆕 What's new
-
-#### 🎬 Playback and picture
-
-- **Watched threshold:** choose the percentage at which a video is marked watched, or turn automatic marking off. The default remains 95%. Music is no longer treated as watched video or offered video watched actions.
-- **Linear Passthrough** adds an hdr-toys BT.2100 PQ output mode for compatible HDR displays. HDR screen output remains off by default; when enabled, Linear Passthrough is the default mode, with a compatible fallback where needed.
-- **Choose the TV seek step:** select a preset or a custom 1–120 seconds. Holding the remote button still accelerates the seek; the default is 10 seconds.
-- **Audio output sheet:** see the current media output, change the output through Android's picker, and adjust media volume where Android allows it.
-- **Swipe settings:** choose whether swipes switch main pages, independently of inner tabs, and use separate swipe actions and zones for audio and video items (#717).
-
-#### 📚 Library and files
-
-- **Hidden folders** show an eye-off badge. Granted `.nomedia` folders also appear in Library and Tree views where supported, including Play Store Tree mode.
-- **Sharper thumbnails:** thumbnails are generated at the size needed for their cards using up to eight cores, without the old quality cap. The thumbnail quality and processing-core settings have been removed; older cached thumbnails regenerate.
-- Recently Played and Recently Added shelves show watched checkmarks and honor grayscale watched thumbnails. Resolution chips use the dimensions known to MediaStore, and subtitle chips better distinguish ASS, SSA, and PGS.
-
-#### 🎨 Sheets and controls
-
-- Bottom sheets and player panels have been refreshed across the app, with clearer headers and more consistent sizing and dragging on phones, tablets, and landscape screens.
-- Player panels retain their Liquid Glass backdrop and opacity, while native HDR uses its compatible translucent treatment. The video controls keep a stable bottom safe area when system bars appear or disappear.
-- The audio button highlights active audio filters. On the first and last queue items, unavailable previous and next buttons are dimmed unless repeat-all wraps the queue.
-
----
-
-### 🔧 Improvements and fixes
-
-#### 🎮 Player and statistics
-
-- Swipe and seekbar scrubbing no longer block the UI while mpv processes seeks; the seek thumb stays at the requested position until playback catches up. Seeking within the cache no longer shows a misleading network buffering spinner.
-- Videos without a saved position start without waiting for a resume-state restore. Network playback and pinch zoom avoid unnecessary work on the main thread.
-- Open panels and sheets are better protected from accidental dismissal, and closing them keeps previously hidden player controls hidden.
-- Statistics can remain visible with Ambient. On `FongMi`, mpv's OSD is layered above Ambient and album art, including in picture-in-picture. The music layout turns statistics off; switching to the video layout makes them available again. Sync statistics now respect window inset padding.
-- Subtitle window scaling was removed. The bundled mpvlib update fixes decomposed Korean Hangul in subtitles across all builds (#1026, #1037).
-
-#### 🎵 Music, library, and network
-
-- Media notifications and system or Bluetooth controls handle player returns, background transitions, and playback state more reliably. Optional microphone and notification permissions are requested in response to relevant actions instead of repeatedly on return to the app.
-- Opening a deleted file no longer crashes the app, and refreshing the library picks up newly downloaded media more reliably (#1032).
-- TV stream entry is placed below saved connections and bookmarks and no longer opens the keyboard merely on focus (#1035). Jellyfin credits wrap instead of overflowing.
-- Video and subtitle metadata are refreshed more reliably; ASS/SSA and PGS tracks are labeled more accurately.
-
-#### 🧹 Changes to previous features
-
-- Automatic black-bar detection and cropping for Ambient have been removed. Fit, Stretch, Crop, and manual zoom remain available.
-- The automatic missing-subtitle-font downloader and its setting have been removed; subtitle font handling now relies on mpvlib.
-- Preview builds and the preview update channel have been retired. Updates now follow stable GitHub releases.
-- The native playback backend has been updated to **mpvlib 1.1.8.9**.
-
----
-
-## 3.1.1 — Motion
-
-**Release date:** November 23, 2026 · [Compare every change since 3.0.2 →](https://github.com/Riteshp2001/mpvRx/compare/v3.0.2...v3.1.1)
-
-<p align="center"><strong>Smoother motion. Richer detail. More ways to play.</strong><br />Motion interpolation · Dolby Vision passthrough · Media format badges · Torrent downloads · Floating lyrics · TV file picker</p>
-
-This is the biggest mpvRx update since 3.0.0. The **FongMi** build adds **GPU motion interpolation** and **Dolby Vision passthrough**. All builds get **media format badges** and a rebuilt **Media Info** screen. You can also **download torrents** to watch offline, let **Ambient trim baked-in black bars**, browse files with the **Android TV remote**, keep **floating lyrics** visible over other apps, and sync lyrics yourself in the new **lyrics editor**. Hundreds of smaller improvements and fixes are listed below.
-
-> **ℹ️ Build tags used below:** `FongMi` = FongMi APK only · `Sideload` = every build except Google Play · no tag = every build.
-
----
-
-### 🧭 At a glance
-
-| | Feature | Where to find it | Build |
-| :-: | --- | --- | :-: |
-| 🎞️ | **Motion interpolation** up to your display's refresh rate | Settings → Decoder, or the **Motion Interpolation** player button | `FongMi` |
-| 🌈 | **Dolby Vision passthrough** and **MediaCodec embed** | Settings → Decoder | `FongMi` |
-| 🏷️ | **Media format badges** and a rebuilt **Media Info** | Settings → Player Layout → Media format badges | All |
 | 📥 | **Torrent downloads** for offline viewing | Torrent file picker → Download | `Sideload` |
-| 💡 | **Ambient black-bar trimming** | Aspect → Fit Screen, then turn on Ambient | All |
-| 📺 | **Remote-friendly file picker** | Open File on Android TV | All |
+| 📡 | **Find more local network servers** and DLNA / UPnP browsing | Network → Find nearby servers | All |
+| ✅ | **Choose the watched threshold** | Settings → Player → Watched threshold | All |
+| 📺 | **Remote-friendly file picker** and adjustable TV seeking | Open File on Android TV / Settings → Player → Seeking | All |
 | 🎵 | **Floating lyrics** over other apps | Settings → Audio → Floating lyrics | All |
 | ✍️ | **Lyrics editor** with tap-to-sync timing | Music player → Lyrics → Edit lyrics | All |
 | 🎛️ | **Live player settings** with search and favorites | Player → More → Player settings | All |
 | 🔈 | **Audio output** choice and **surround passthrough** | Settings → Audio | All |
-| 🌐 | **DLNA / UPnP** server browsing | Network | All |
 | 🎨 | **Light, dark, and AMOLED palettes** | Settings → Appearance → Custom theme | All |
+| 🌈 | **Linear Passthrough** HDR mode | HDR Screen Output | All |
 
 ---
 
@@ -175,6 +80,16 @@ Watch 24 and 30 fps video with fluid motion. **Motion interpolation** generates 
 - **Hold last frame between videos** removes the black flash when the next file starts.
 - **Video Quality** shows Dolby Vision details, and tracks derived from Dolby Vision are labeled with their DV profile.
 
+#### 🔀 Switch between music and video layouts
+
+Choose the player presentation that suits what you're playing. The video player has a **Switch to audio player** button, and the music player has a **Switch to video player** button. Playback continues as you switch. Audio shown in the video layout uses the same high-quality cover as the music player when available. With video-based orientation selected, audio follows its audio orientation setting instead of being forced to portrait by square artwork. The player follows the selected layout for system bars, volume and brightness feedback, and picture-in-picture.
+
+On tablets, **Dual-pane music player on tablets** lets you choose whether the queue and lyrics appear beside the music player (#1028).
+
+#### 📱 Redesigned player sheets and celestial UI
+
+Player panels and bottom sheets have been completely redesigned with cleaner headers, improved sizing and dragging behavior across phones, tablets, and landscape screens, alongside new **celestial UI effects**.
+
 #### 🏷️ Media format badges and a rebuilt Media Info
 
 See what you're playing at a glance. Badges below the video title show resolution, video codec, bit depth, and HDR format (**HDR10**, **HDR10+**, **Dolby Vision**). They also cover **IMAX** and **3D**, audio formats such as **Dolby Atmos**, **TrueHD**, **Dolby Digital Plus**, **DTS:X**, and **DTS-HD MA**, the channel layout, and the release source (Remux, WEB-DL, Blu-ray, …). Badges appear on phones, tablets, and Android TV.
@@ -182,28 +97,47 @@ See what you're playing at a glance. Badges below the video title show resolutio
 - Toggle them in **Settings → Player Layout → Media format badges**. **Colorize media format badges** switches between brand colors and theme-colored symbols with grayscale logos.
 - **Media Info** opens from the new ⓘ button beside the player title. It is now a structured overview that uses the same badges, plus subtitle format badges for SRT, ASS/SSA, WebVTT, TTML, PGS, VobSub, SBV, and STL. For network streams, it shows everything the player can read from the stream. The Thumbnail tab was removed.
 
+#### 🖼️ Sharper covers and more motion artwork
+
+**High-quality artwork** is on by default. It looks for a matching Apple Music cover up to 3000 px, then a TIDAL cover, even when the file has embedded art. Downloaded covers are cached for later playback; the existing artwork remains the fallback.
+
+- **TIDAL video covers** no longer need developer credentials. **Spotify Canvas** can be used as a final motion-art source with your Spotify session cookie. · `Sideload` for Spotify Canvas
+- Motion clips are cached while they loop and fade in when ready. Immersive artwork fills the screen, and swiping the cover changes tracks as soon as you release it.
+- Embedded covers in Matroska audio files are found more reliably, including in the mini player.
+
+#### 🎧 Background playback that is easier to control
+
+Music and audiobooks keep playing in the background. For video, one **Video Player Background Playback** switch covers Home, app switching, and screen-off. Long-press the player's background button to keep the current video playing once, even when the switch is off.
+
+- **Back keeps the video playing** lets Back return to the list while a video continues with notification controls, or close the video instead. **Back enters picture-in-picture** separately controls whether Back enters PiP when auto-PiP is enabled. Android TV keeps its Back-to-close behavior.
+- The system media notification appears while playback is in the background and works without notification permission. Playback ends and its position is saved when you clear Replay from Recents.
+- The **video mini player** and swipe-down-to-minimize gesture have been removed; the audio mini player remains. The old audio background switch, per-video background choice, screen-off-only option, and notification-style selector have also been removed (#1027).
+- Read-ahead cache is preserved when the video surface is lost, so returning from the background need not download the same buffered data again. Audio focus is reacquired when playback starts, unless **Ignore audio focus** is enabled.
+
+#### 🌙 A sleep timer for music
+
+Open the timer from the music player's playlist. Choose 5, 15, 30, or 60 minutes, enter a custom time, or stop at the **end of the current song**. The timer survives collapsing the music player.
+
 #### 📥 Download torrents to watch offline · `Sideload`
 
 Open a magnet link or `.torrent` file and choose **Download** instead of Play. For a torrent with several media files, use the download button next to the file you want. The picker shows whether each file is queued, downloading, ready to retry, or downloaded.
 
 Track or cancel the transfer in **Downloads**. Finished files are verified before they appear in the `Torrents` subfolder of your download location. Closing the picker or starting playback does not stop a queued download.
 
-#### 💡 Let Ambient trim baked-in black bars
+#### 📡 Find more servers on your network
 
-Choose **Fit Screen** and turn on **Ambient**. mpvRx checks several frames for black bars baked into any of the four edges, trims the bars it can confirm, and lights the space around the picture. If it cannot confirm a bar, it leaves the frame alone. Turning Ambient off restores the original framing.
-
-The regular aspect modes remain **Fit Screen → Stretch → Crop**. Stretch, Crop, and custom ratios do not auto-trim. The scan does not run continuously. For a film that changes aspect ratio during playback, use Fit Screen with Ambient off to keep every frame intact.
+**Find nearby servers** now checks the local subnet for SMB, FTP, SFTP, and WebDAV services as well as advertised servers, helping find shares that do not announce themselves. DLNA discovery and connections are more reliable; live tuner streams can play without a known length, and available artwork, artist, and duration are carried into playback (#1017, #1033).
 
 #### 📺 Browse files with the Android TV remote
 
-**Open File** now uses mpvRx's full-screen picker for internal storage and readable USB drives. Larger rows and a clear focus outline make it easier to see what the remote will select. **Back** returns focus to the folder you just left, even when that folder has scrolled off-screen.
+**Open File** now uses Replay's full-screen picker for internal storage and readable USB drives. Larger rows and a clear focus outline make it easier to see what the remote will select. **Back** returns focus to the folder you just left, even when that folder has scrolled off-screen.
 
 Choose **Search** to filter the current folder. If a location is inaccessible, use **Grant access**, or switch to the system picker if the TV has one.
 
 #### 🎵 Floating lyrics and a built-in lyrics editor
 
-- **Floating lyrics:** enable it with audio background playback and grant Android's **Display over other apps** permission. The lyrics pill docks on either side of the screen, reopens the player, and can be hidden until you reopen mpvRx.
-- **Edit and sync lyrics yourself:** select a line and tap **Set time** as the song plays; the editor advances to the next line. You can nudge timing by ±0.1 s, insert or delete lines, paste plain text or LRC, or clear all timestamps to keep plain lyrics. Edits are stored only in mpvRx and never change your audio file. **Restore original lyrics** reloads the embedded, local, or online version.
+- **Floating lyrics:** enable it with audio background playback and grant Android's **Display over other apps** permission. The lyrics pill docks on either side of the screen, reopens the player, and can be hidden until you reopen Replay.
+- **Edit and sync lyrics yourself:** select a line and tap **Set time** as the song plays; the editor advances to the next line. You can nudge timing by ±0.1 s, insert or delete lines, paste plain text or LRC, or clear all timestamps to keep plain lyrics. Edits are stored only in Replay and never change your audio file. **Restore original lyrics** reloads the embedded, local, or online version.
 - The lyrics source list now labels timing quality: **Word-synced**, **Partly word-synced**, **Line-synced**, or **Plain text**.
 
 #### 🎛️ Player settings without leaving playback
@@ -216,24 +150,29 @@ Open **Player settings** from **More** while the video keeps playing. You can se
 
 #### 🎬 Video and picture
 
-- **HW+ explains what it can't run.** Mirror, vertical flip, CPU debanding, and Anime4K ArtCNN need CPU frames. Instead of skipping them silently, mpvRx shows a warning with a **Use HW** action that switches the decoder and then applies the feature.
+- **Watched threshold:** choose the percentage at which a video is marked watched, or turn automatic marking off. The default remains 95%. Music is no longer treated as watched video or offered video watched actions.
+- **Linear Passthrough** adds an hdr-toys BT.2100 PQ output mode for compatible HDR displays. HDR screen output remains off by default; when enabled, Linear Passthrough is the default mode, with a compatible fallback where needed.
+- **Linear HDR** keeps inverse tone mapping on and tone mapping set to Clip. Each of these options explains how to hand control to `mpv.conf`.
+- **Choose the TV seek step:** select a preset or a custom 1–120 seconds. Holding the remote button still accelerates the seek; the default is 10 seconds.
+- **Audio output sheet:** see the current media output, change the output through Android's picker, and adjust media volume where Android allows it.
+- **Swipe settings:** choose whether swipes switch main pages, independently of inner tabs, and use separate swipe actions and zones for audio and video items (#717).
+- **HW+ explains what it can't run.** Mirror, vertical flip, CPU debanding, and Anime4K ArtCNN need CPU frames. Instead of skipping them silently, Replay shows a warning with a **Use HW** action that switches the decoder and then applies the feature.
 - **Online video quality picker:** HLS master playlists start at the highest-quality rendition, and you can switch renditions from **Video Quality**, including on live streams. An `hls-bitrate` setting in `mpv.conf` still takes precedence.
 - **Live streams** show a **LIVE** badge in the seekbar, and audio files can show mpv-decoded album art. Compatible renderer changes apply without reopening the file. · `FongMi`
-- **Linear HDR** keeps inverse tone mapping on and tone mapping set to Clip. Each of these options explains how to hand control to `mpv.conf`.
 
 #### 🔊 Audio
 
 - **Audio output:** choose **Auto**, **AudioTrack**, **AAudio (low latency)**, or **OpenSL ES**.
-- **Surround passthrough** sends audio over HDMI or optical to a receiver: Dolby Digital; Dolby Digital and DTS; or everything, including TrueHD and DTS-HD. If the output can't take a format, mpvRx decodes it instead.
+- **Surround passthrough** sends audio over HDMI or optical to a receiver: Dolby Digital; Dolby Digital and DTS; or everything, including TrueHD and DTS-HD. If the output can't take a format, Replay decodes it instead.
 - **Ignore audio focus** keeps playback going alongside other apps without pausing or lowering the volume.
 - **Spatial audio** widens stereo tracks for a more immersive sound.
 - **AutoEq headphone correction:** search for your headphones and apply a measured preset. The equalizer now has separate **Tone**, **Bands**, and **AutoEq** tabs, with Harman reference curves (In-ear 2019, Over-ear 2018).
-- **External audio discovery:** mpvRx finds matching audio files next to the video and restores your pick on the next open.
+- **External audio discovery:** Replay finds matching audio files next to the video and restores your pick on the next open.
 - **Audio Properties** shows title, artist, album, album artist, genre, composer, date, track and disc numbers, ISRC, label, copyright, codec, and channels.
 
 #### 🎵 Music player
 
-- **Animated album covers** can also come from **TIDAL** (with your developer credentials) when Apple Music has none. Apple Music matching needs no account, and a still cover remains the fallback.
+- **Animated album covers** can also come from **TIDAL** when Apple Music has none. Apple Music matching needs no account, and a still cover remains the fallback.
 - **Immersive artwork:** edge-to-edge album art in portrait and landscape.
 - The **mini player** has previous, play/pause, and next buttons, and choosing another song can keep it minimized.
 - **Format badges** on now-playing artwork get a gold finish and a soft glow that respects reduced motion.
@@ -241,7 +180,6 @@ Open **Player settings** from **More** while the video keeps playing. You can se
 
 #### 💬 Subtitles
 
-- **Download missing fonts:** when subtitles use a script, emoji, math, music, or symbol characters that no system font covers, mpvRx downloads a matching Noto font and redraws the current line. Find it under Subtitles → Fonts (on by default).
 - **Pinch to resize** a held subtitle with a second finger. When you lift that finger, the remaining finger keeps dragging without a jump.
 - **Nested discovery** finds matching subtitles up to two subfolders below the video, including on saved network sources.
 - **Box corner radius** rounds the subtitle background box.
@@ -260,6 +198,9 @@ Open **Player settings** from **More** while the video keeps playing. You can se
 - **Continue Watching** is an optional, collapsible shelf above the folder list. It shows playback progress, time remaining, and a **See all** action.
 - **Profile layout:** reorder or hide Profile cards, sections, and individual statistics. Resetting the layout keeps your history. Profile adds a **Recently added** shelf, and mixed audio and video rankings now use **Most played** (#993).
 - **Space check before copying or moving:** the folder picker shows how much space is needed and how much is free, and blocks destinations without room. Moves within the same storage are renames and need no extra space (#980).
+- **Hidden folders** show an eye-off badge. Granted `.nomedia` folders also appear in Library and Tree views where supported, including Play Store Tree mode.
+- **Sharper thumbnails:** thumbnails are generated at the size needed for their cards using up to eight cores, without the old quality cap. The thumbnail quality and processing-core settings have been removed; older cached thumbnails regenerate.
+- Recently Played and Recently Added shelves show watched checkmarks and honor grayscale watched thumbnails. Resolution chips use the dimensions known to MediaStore, and subtitle chips better distinguish ASS, SSA, and PGS.
 - Folder deletion can remove nested media. **Grayscale watched thumbnails** is now a toggle in Sort & View.
 
 #### 🎨 Look and feel
@@ -269,13 +210,15 @@ Open **Player settings** from **More** while the video keeps playing. You can se
 - **Connected dock:** the mini player and navigation bar join into a single stacked dock. A switch under **Appearance → Navigation actions** restores the classic separate panels.
 - **New toasts:** in-app messages come in normal, success, info, warning, error, and loading styles. They stack, can be swiped away, and can be turned off with **App toasts** under **Gesture and Action Overlays**.
 - **Festival icons:** a date-based seasonal icon appears beside the title, and tapping it shows a greeting.
+- **Refreshed sheets and controls:** bottom sheets and player panels have clearer headers and more consistent sizing and dragging on phones, tablets, and landscape screens. Player panels retain their Liquid Glass backdrop and opacity, while native HDR uses its compatible translucent treatment. The video controls keep a stable bottom safe area when system bars appear or disappear.
+- The audio button highlights active audio filters. On the first and last queue items, unavailable previous and next buttons are dimmed unless repeat-all wraps the queue.
 - New installs start with the **Lavender** theme and centered landscape playback controls. Existing choices are kept.
 
 #### 📺 Android TV
 
 - The TV control bar shows the active decoder (**HW+**, **HW**, **SW**, or **Auto**) and opens the decoder chooser.
 - **Press Back twice to exit** asks again before leaving the player or closing the app.
-- Subtitle, audio, and folder pickers open the system picker when the TV has one, and fall back to mpvRx's own lists when it doesn't.
+- Subtitle, audio, and folder pickers open the system picker when the TV has one, and fall back to Replay's own lists when it doesn't.
 
 #### 📊 Statistics and developer tools
 
@@ -293,29 +236,36 @@ Open **Player settings** from **More** while the video keeps playing. You can se
 
 - **Choose where playback controls go:** **Center of screen**, **With button row**, **Above seekbar**, or **Below seekbar**, set separately for portrait and landscape. The layout preview follows your choice, and side groups fade at the edge when they overflow.
 - **Faster seeking:** seeks snap to keyframes by default. Exact seeks stay on with **Use precise seeking**, for videos under 2 minutes, and for A–B loops. Scrubbing shows frames while you drag, network streams avoid unnecessary precise seeks, and releasing the seekbar no longer causes a second seek that froze the picture.
+- **Smoother scrubbing:** swipe and seekbar scrubbing no longer block the UI while mpv processes seeks; the seek thumb stays at the requested position until playback catches up. Seeking within the cache no longer shows a misleading network buffering spinner.
 - **Taps that feel like YouTube:** the seek animation matches YouTube on the web, and repeated taps on the same side add to one running total. **Require double tap for every seek** makes every jump need a fresh double tap. **Single tap on left** and **Single tap on right** run the side action with one tap.
-- **Zoom snaps** near Fit, screen fill, and the detected black-bar edge. Keep pinching to pass a stop. Picking Fit, Stretch, Crop, or a ratio resets manual zoom and pan.
-- **Bottom sheets adapt to the screen:** long content can expand in portrait, landscape sheets use up to 85% of the screen height, and settings pages get compact draggable headers.
+- **Zoom snaps** near Fit and screen fill. Keep pinching to pass a stop. Picking Fit, Stretch, Crop, or a ratio resets manual zoom and pan.
+- **Bottom sheets adapt to the screen:** long content can expand in portrait, landscape sheets use up to 85% of the screen height, and settings pages get compact draggable headers. Open panels and sheets are better protected from accidental dismissal, and closing them keeps previously hidden player controls hidden.
 - **More** uses larger, fully tappable Statistics and Anime4K chips with a prominent selected state. Both rows still scroll horizontally and show TV focus.
 - Buttons and player titles are slightly larger. Zoom and speed values are shown large and centered, and compact controls show the current speed next to its icon.
 - The thin playback-progress line is back in the persistent status display. Long titles scroll when they don't fit.
 - **Skip chips** now name what they skip (intro, recap, outro, credits, or preview), and skip markers are recognized in more languages.
 - A **manual rotation** lasts until the next media launch, across next and previous videos, PiP, and the mini player (#949). Tablets and foldables follow the system orientation.
 - Queue reordering is steadier and no longer jumps rows on release (#717). Speed presets fill the sheet width, and the Playlist and Lyrics Translate sheets match the other frosted player sheets.
+- Videos without a saved position start without waiting for a resume-state restore. Network playback and pinch zoom avoid unnecessary work on the main thread.
+- Statistics can remain visible with Ambient. On `FongMi`, mpv's OSD is layered above Ambient and album art, including in picture-in-picture. The music layout turns statistics off; switching to the video layout makes them available again. Sync statistics now respect window inset padding.
+- The bundled mpvlib update fixes decomposed Korean Hangul in subtitles across all builds (#1026, #1037).
 
 #### 🎵 Music, audio tracks, and subtitles
 
 - **Audio track choice you can trust:** a track you picked yourself, including **Audio Off**, is restored before any automatic choice, even when loading in the background. Otherwise, preferred languages are tried in order, with regular tracks favored over commentary or description tracks. If `mpv.conf` sets the audio language, mpv stays in charge.
-- **Subtitle preferences** are checked in order, support regional tags and two- or three-letter language codes, and respect a saved **Subtitles Off**. Picking a matching sidecar file no longer overrides your preferred language.
+- **Subtitle preferences** are checked in order, support regional tags and two- or three-letter language codes, and respect a saved **Subtitles Off**. Picking a matching sidecar file no longer overrides your preferred language. ASS/SSA and PGS tracks are labeled more accurately, and video and subtitle metadata are refreshed more reliably.
 - Embedded covers are kept at full resolution, with better folder-artwork fallbacks (#717).
 - The tablet landscape music player always uses two panes. Album transitions, lyric edges, and lyric spacing are smoother.
 - The **particles** visualizer has denser, sharper particles with beat-driven highlights. Particles and the blob respond to touch and to mouse or stylus hover.
 - Online caption language matching is improved, and web streams reload when caption settings need to take effect.
+- Media notifications and system or Bluetooth controls handle player returns, background transitions, and playback state more reliably. Optional microphone and notification permissions are requested in response to relevant actions instead of repeatedly on return to the app.
 
-#### 📚 Library and appearance
+#### 📚 Library, network, and appearance
 
 - Tree, list, grid, and search highlight the title you played most recently. New thumbnails fade in from a soft blur.
 - ZIP archives show thumbnails for stored entries, and ZIP playback progress appears in playlists and ZIP folders. Added playlists appear before the built-in favorites.
+- Opening a deleted file no longer crashes the app, and refreshing the library picks up newly downloaded media more reliably (#1032).
+- TV stream entry is placed below saved connections and bookmarks and no longer opens the keyboard merely on focus (#1035). Jellyfin credits wrap instead of overflowing.
 - Jellyfin featured cards adapt to tablet widths, and titles, ratings, and artwork fit their cards without clipping or double outlines.
 - **Liquid Glass** uses a lighter overlay and vignette so subtitles are easier to read. Labels stay readable even without button backgrounds, and slider and switch handles blend in your dynamic colors.
 - Your app wallpaper stays in place while the music player expands or collapses.
@@ -362,15 +312,20 @@ Open **Player settings** from **More** while the video keeps playing. You can se
 
 - **Google Play is now a separate package.** It uses `com.gyrolet.mpvrx`, while sideload builds keep `app.gyrolet.mpvrx`. Direct media links work on Play, but yt-dlp, torrents, and the sideload updater are not included. Microphone and Wi-Fi hardware are now optional, so more devices can install it. Play builds show a **Tester** badge.
 - **FongMi direct output has trade-offs.** GPU effects are limited with MediaCodec embed, and Dolby Vision passthrough is unavailable while Liquid Glass draws the video.
-- **Android 8 is still supported.** Android 8–11 can use the system installer fallback again. Stable and Preview update channels remain; the separate Experimental channel was removed.
-- **Replaced:** the standalone **Auto crop black bars** toggle is replaced by Ambient's automatic trimming. The **Switch songs in mini player** setting was removed because the mini player now always has previous and next buttons.
-- **Removed:** the two-finger playback-speed swipe, the PaxSenix lyrics provider, the player button background-hiding option, and the Media Info Thumbnail tab. Spotify Canvas covers and KU100/SOFA headphone processing, briefly available in preview builds, were also removed. Apple Music and TIDAL motion covers, other lyrics providers, and stereo widening remain.
+- **Android 8 is still supported.** Android 8–11 can use the system installer fallback again.
+- **Updates follow stable releases.** Preview builds and the preview update channel have been retired; updates now follow stable GitHub releases.
+- **Removed:** the video mini player and swipe-down-to-minimize gesture, the old audio background switch, the per-video background choice, the screen-off-only option, the notification-style selector, the two-finger playback-speed swipe, the PaxSenix lyrics provider, the player button background-hiding option, the Media Info Thumbnail tab, the thumbnail quality and processing-core settings, and KU100/SOFA headphone processing (briefly available in preview builds). Apple Music and TIDAL motion covers, other lyrics providers, and stereo widening remain.
+- **Also removed:** the standalone **Auto crop black bars** toggle, the **Switch songs in mini player** setting (the mini player now always has previous and next buttons), and subtitle window scaling. Fit, Stretch, Crop, and manual zoom remain available.
+
+#### Updating from 3.1.1?
+
+Three things changed since 3.1.1: automatic black-bar detection and cropping for Ambient was removed, the automatic missing-subtitle-font downloader and its setting were removed (subtitle font handling now relies on mpvlib), and Spotify Canvas is available as a final motion-art source on sideload builds.
 
 ---
 
 ### 🧰 Under the hood
 
-- **mpvlib 1.1.8.8** across the Standard, Non-Vulkan, FongMi, and Play Store builds.
+- **mpvlib 1.1.8.9** across the Standard, Non-Vulkan, FongMi, and Play Store builds.
 - Built against Android SDK 37.2, with Gradle 9.8.2 and refreshed dependencies. The minimum and target SDK levels are unchanged.
 - Google Play builds now use full R8 optimization, with mapping files archived for crash reports.
 - Manual audio choices are stored separately from automatic ones. Existing libraries are migrated automatically.
