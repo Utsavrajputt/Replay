@@ -84,7 +84,6 @@ fun PlaybackSpeedSheet(
     onDismissRequest = onDismissRequest,
     title = stringResource(R.string.btn_label_speed),
     leadingIcon = Icons.RoundedFilled.Speed,
-    customMaxWidth = 520.dp,
     showDragHandle = false,
     actions = {
       // Highlighted when the current speed is already the saved default.
@@ -261,7 +260,7 @@ fun PlaybackSpeedSheet(
   }
 }
 
-private val DEFAULT_SPEED_PRESETS = listOf(0.5f, 1.0f, 1.25f, 1.5f, 2.0f)
+private val DEFAULT_SPEED_PRESETS = listOf(0.5f, 0.75f, 1.0f, 1.25f, 1.5f, 2.0f)
 
 fun Float.toFixed(precision: Int = 1): Float {
   val factor = 10.0f.pow(precision)

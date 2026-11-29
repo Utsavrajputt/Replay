@@ -1081,10 +1081,14 @@ private fun HallOfFameSpotlightCard(
       }
       Text(
         text = subtitle,
-        style = MaterialTheme.typography.bodySmall,
+        style =
+          MaterialTheme.typography.bodySmall.let {
+            if (subtitle.length > 14) it.copy(fontSize = 11.sp) else it
+          },
         color = colors.onSurfaceVariant,
         textAlign = TextAlign.Center,
-        maxLines = 2,
+        maxLines = 1,
+        softWrap = false,
         overflow = TextOverflow.Ellipsis,
       )
       Spacer(Modifier.weight(1f))

@@ -447,7 +447,7 @@ internal fun compactSheetMaxWidth(
 ): Dp {
   if (window.television) return window.maxWidth(customMaxWidth)
   val portrait = window.height > window.width
-  val limit = if (portrait) 392.dp else 420.dp
+  val limit = if (portrait) 420.dp else 450.dp
   val screenCap = if (portrait) (window.width - 16.dp) else window.width * 0.92f
   return (customMaxWidth ?: limit).coerceAtMost(screenCap).coerceAtLeast(0.dp)
 }
