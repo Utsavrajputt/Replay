@@ -1,7 +1,7 @@
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.svg">
-    <img src=".github/readme/hero-light.svg" width="840" alt="Replay — video and music. Blue ribbon play logo followed by the sticker-style wordmark.">
+    <source media="(prefers-color-scheme: dark)" srcset=".github/readme/hero-dark.png">
+    <img src=".github/readme/hero-light.png" width="840" alt="Replay — video and music. Blue ribbon play logo followed by the sticker-style wordmark.">
   </picture>
 </div>
 
@@ -38,8 +38,8 @@
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/itsmpv.jpg" width="100%" alt="Video playback in Replay">
 </div>
 
-<div align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/player-controls.jpg" width="100%" alt="Replay player controls">
+<!-- <div align="center"> -->
+  <!-- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/player-controls.jpg" width="100%" alt="Replay player controls"> -->
 </div>
 
 <div align="center">
@@ -49,7 +49,7 @@
 
 
 <div align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/jellyfin.jpg" width="32%" alt="Replay Jellyfin library home">
+  <!-- <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/jellyfin.jpg" width="32%" alt="Replay Jellyfin library home"> -->
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/music-player.jpg" width="32%" alt="Replay music player">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/about-screen.jpg" width="32%" alt="Replay About screen">
 </div>
