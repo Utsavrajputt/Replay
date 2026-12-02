@@ -146,7 +146,7 @@ enum class MPVProfile(
   override fun toString(): String = displayName
 
   companion object {
-    fun fromValue(value: String): MPVProfile = entries.firstOrNull { it.value == value } ?: Fast
+    fun fromValue(value: String): MPVProfile = entries.firstOrNull { it.value == value } ?: Default
   }
 }
 

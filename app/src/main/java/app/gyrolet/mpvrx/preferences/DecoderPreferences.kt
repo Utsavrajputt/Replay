@@ -20,12 +20,12 @@ import app.gyrolet.mpvrx.ui.player.HdrScreenMode
 class DecoderPreferences(
   preferenceStore: PreferenceStore,
 ) {
-  val profile = preferenceStore.getString("mpv_profile", "fast")
+  val profile = preferenceStore.getString("mpv_profile", "default")
   val tryHWDecoding = preferenceStore.getBoolean("try_hw_dec", true)
 
   /** vo=mediacodec_embed: MediaCodec draws every video straight to the screen, without mpv's renderer. */
   val mediaCodecEmbed = preferenceStore.getBoolean("mediacodec_embed", false)
-  val gpuNext = preferenceStore.getBoolean("gpu_next")
+  val gpuNext = preferenceStore.getBoolean("gpu_next", true)
   val useVulkan = preferenceStore.getBoolean("use_vulkan", false)
   val hdrScreenOutput = preferenceStore.getBoolean("hdr_screen_output", false)
   val hdrScreenMode = preferenceStore.getEnum("hdr_screen_mode", HdrScreenMode.defaultMode)

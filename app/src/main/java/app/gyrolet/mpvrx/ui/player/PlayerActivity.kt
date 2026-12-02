@@ -2412,6 +2412,14 @@ class PlayerActivity :
               ?.stableId,
           )
         }
+        // A plain close: hand the Surface back to mpv now, while the window is still visible.
+        // Left for onStop, mpv keeps rendering into a hidden window until the BufferQueue times
+        // out (dequeueBuffer -110, about 4 s) and the UI thread waits on it, which showed up as
+        // a lag after Back with heavy 10-bit video.
+        if (!handsOffToMiniPlayer && !isBackgroundPlaybackSessionActive && !isInPictureInPictureMode) {
+          runCatching { player.releaseSurface() }
+            .onFailure { Log.e(TAG, "Could not release playback surface on finish", it) }
+        }
         completeFinish(sheetArrived = false)
       }
     }
