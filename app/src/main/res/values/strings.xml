@@ -761,6 +761,9 @@
   <string name="notification_add_to_favorites">Add to Favorites</string>
   <string name="notification_saved_to_favorites">Saved to Favorites</string>
   <string name="notification_close">Close</string>
+  <string name="notification_repeat_off">Repeat off</string>
+  <string name="notification_repeat_all">Repeat all</string>
+  <string name="notification_repeat_one">Repeat one</string>
   <string name="notification_playback_progress">%1$s elapsed - %2$s remaining</string>
   <!-- Media Info Activity -->
   <string name="pref_player_use_precise_seeking">Use precise seeking</string>
@@ -855,7 +858,7 @@
   <string name="pref_section_animations">Animations</string>
   <string name="pref_anim_controls_style_title">Controls animation style</string>
   <string name="pref_anim_video_open_title">Video opening animation</string>
-  <string name="pref_anim_screen_nav_style_title">Screen transition style</string>
+  <string name="pref_anim_back_style_title">Back animation style</string>
   <string name="pref_anim_speed_title">Animation speed</string>
   <string name="pref_anim_speed_very_fast">Very fast (%.1f×)</string>
   <string name="pref_anim_speed_fast">Fast (%.1f×)</string>
@@ -3034,6 +3037,10 @@
   <string name="update_checking_download">Checking downloaded APK…</string>
   <string name="update_check_failed">Could not check for updates. Check your connection or try again later.</string>
   <string name="update_auto_install">Automatically download and install</string>
+  <string name="update_use_ci_builds">Beta Update</string>
+  <string name="update_use_ci_builds_summary">Get notified about new CI builds. Tap Download in the notification to download and start installation. Beta builds may contain bugs.</string>
+  <string name="update_beta_available">Beta Update available</string>
+  <string name="update_ci_rollback_warning">This build restores older app code. Review the release notes and back up your settings before installing.</string>
   <string name="update_download_and_install">Download and install</string>
   <string name="update_background_downloading">Downloading app update…</string>
   <string name="update_installing">Installing update…</string>

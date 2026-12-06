@@ -120,7 +120,8 @@ data class ConfigEditorScreen(
       }
     }
 
-    BackHandler { requestClose() }
+    // Without unsaved changes, leaving is the navigation host's Back, which the gesture previews.
+    BackHandler(enabled = hasUnsavedChanges) { requestClose() }
 
     LaunchedEffect(configText, hasUnsavedChanges) {
       if (hasUnsavedChanges) {
@@ -153,22 +154,23 @@ data class ConfigEditorScreen(
     LaunchedEffect(mpvConfStorageLocation) {
       if (mpvConfStorageLocation.isBlank()) return@LaunchedEffect
       withContext(Dispatchers.IO) {
-        runCatching {
-          val tree = DocumentFile.fromTreeUri(context, mpvConfStorageLocation.toUri())
-          val configFile = tree?.findFile(fileName)
-          if (configFile != null && configFile.exists()) {
-            val content =
-              context.contentResolver.openInputStream(configFile.uri)?.bufferedReader()?.use { reader ->
-                reader.readText()
-              }
-            if (content != null) {
-              withContext(Dispatchers.Main) {
-                // Never let a slow SAF read overwrite edits made while it was loading.
-                if (!hasUnsavedChanges) configText = content
+        val _ =
+          runCatching {
+            val tree = DocumentFile.fromTreeUri(context, mpvConfStorageLocation.toUri())
+            val configFile = tree?.findFile(fileName)
+            if (configFile != null && configFile.exists()) {
+              val content =
+                context.contentResolver.openInputStream(configFile.uri)?.bufferedReader()?.use { reader ->
+                  reader.readText()
+                }
+              if (content != null) {
+                withContext(Dispatchers.Main) {
+                  // Never let a slow SAF read overwrite edits made while it was loading.
+                  if (!hasUnsavedChanges) configText = content
+                }
               }
             }
           }
-        }
       }
     }
 

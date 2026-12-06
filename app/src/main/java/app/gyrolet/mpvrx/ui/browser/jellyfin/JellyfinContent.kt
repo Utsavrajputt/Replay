@@ -81,12 +81,13 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -114,8 +115,11 @@ import app.gyrolet.mpvrx.presentation.components.pullrefresh.PullRefreshBox
 import app.gyrolet.mpvrx.ui.browser.LocalNavigationBarHeight
 import app.gyrolet.mpvrx.ui.browser.cards.MediaSelectionGridGap
 import app.gyrolet.mpvrx.ui.browser.cards.mediaSelectionNeighbors
+import app.gyrolet.mpvrx.ui.browser.components.BrowserHeaderCornerRadius
+import app.gyrolet.mpvrx.ui.browser.components.BrowserHeaderShape
 import app.gyrolet.mpvrx.ui.browser.components.BrowserTopBar
 import app.gyrolet.mpvrx.ui.browser.components.ExpressiveScrollBar
+import app.gyrolet.mpvrx.ui.browser.components.browserHeaderColor
 import app.gyrolet.mpvrx.ui.browser.components.fastScrollGlyph
 import app.gyrolet.mpvrx.ui.browser.dialogs.JellyfinSortDialog
 import app.gyrolet.mpvrx.ui.browser.dialogs.MusicSortDialog
@@ -424,14 +428,7 @@ fun JellyfinContent(
       MaterialTheme.colorScheme.surface
     }
 
-  val headerContainerColor =
-    if (isWallpaperActive) {
-      Color.Transparent
-    } else if (MaterialTheme.colorScheme.background == Color.Black) {
-      Color.Black
-    } else {
-      MaterialTheme.colorScheme.surfaceContainer
-    }
+  val headerContainerColor = browserHeaderColor()
 
   val headerGradient =
     remember(isWallpaperActive, scrimBaseColor) {
@@ -914,6 +911,7 @@ fun JellyfinContent(
                     targetValue = if (hasEnoughItems) 1f else 0f,
                     label = "scrollbarAlpha",
                   )
+                  val scrollbarShown by remember { derivedStateOf { scrollbarAlpha > 0.01f } }
 
                   val shouldLoadMore =
                     remember {
@@ -949,7 +947,11 @@ fun JellyfinContent(
                           if (allEpisodes) 4.dp else JellyfinSpacing.ListItemGap,
                         ),
                     ) {
-                      itemsIndexed(items, key = { _, item -> item.id }) { index, item ->
+                      itemsIndexed(
+                        items,
+                        key = { _, item -> item.id },
+                        contentType = { _, item -> if (allEpisodes || item.type == "Episode") "episode" else "item" },
+                      ) { index, item ->
                         uiState.activeServer?.let { server ->
                           if (allEpisodes || item.type == "Episode") {
                             JellyfinEpisodeCard(
@@ -1018,7 +1020,7 @@ fun JellyfinContent(
                       }
                     }
 
-                    if (hasEnoughItems && scrollbarAlpha > 0.01f) {
+                    if (hasEnoughItems && scrollbarShown) {
                       ExpressiveScrollBar(
                         listState = listState,
                         dragLabelProvider = { index ->
@@ -1042,6 +1044,7 @@ fun JellyfinContent(
                     targetValue = if (hasEnoughItems) 1f else 0f,
                     label = "scrollbarAlpha",
                   )
+                  val scrollbarShown by remember { derivedStateOf { scrollbarAlpha > 0.01f } }
 
                   val shouldLoadMore =
                     remember {
@@ -1076,7 +1079,11 @@ fun JellyfinContent(
                       verticalArrangement = Arrangement.spacedBy(MediaSelectionGridGap),
                       horizontalArrangement = Arrangement.spacedBy(MediaSelectionGridGap),
                     ) {
-                      items(count = items.size, key = { index -> items[index].id }) { index ->
+                      items(
+                        count = items.size,
+                        key = { index -> items[index].id },
+                        contentType = { "poster" },
+                      ) { index ->
                         val item = items[index]
                         uiState.activeServer?.let { server ->
                           JellyfinPosterCard(
@@ -1119,7 +1126,7 @@ fun JellyfinContent(
                       }
                     }
 
-                    if (hasEnoughItems && scrollbarAlpha > 0.01f) {
+                    if (hasEnoughItems && scrollbarShown) {
                       ExpressiveScrollBar(
                         gridState = gridState,
                         dragLabelProvider = { index ->
@@ -1147,14 +1154,17 @@ fun JellyfinContent(
         Modifier
           .fillMaxWidth()
           .align(Alignment.TopCenter)
-          .drawBehind {
-            if (!isWallpaperActive) {
-              val alpha = getSolidAlpha()
-              if (alpha < 1f) {
-                drawRect(brush = headerGradient, alpha = 1f - alpha)
-              }
-              if (alpha > 0f) {
-                drawRect(color = headerContainerColor, alpha = alpha)
+          .drawWithCache {
+            val outline = BrowserHeaderShape.createOutline(size, layoutDirection, this)
+            onDrawBehind {
+              if (!isWallpaperActive) {
+                val alpha = getSolidAlpha()
+                if (alpha < 1f) {
+                  drawOutline(outline, brush = headerGradient, alpha = 1f - alpha)
+                }
+                if (alpha > 0f) {
+                  drawOutline(outline, color = headerContainerColor, alpha = alpha)
+                }
               }
             }
           }.onGloballyPositioned { coordinates ->
@@ -1358,7 +1368,7 @@ fun JellyfinContent(
             )
           }
         }
-        HorizontalDivider()
+        HorizontalDivider(Modifier.padding(horizontal = BrowserHeaderCornerRadius))
       }
     }
 

@@ -13,7 +13,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ActivityInfo
-import android.content.res.Configuration
 import android.media.AudioManager
 import android.media.MediaMetadataRetriever
 import android.net.Uri
@@ -2441,7 +2440,7 @@ class PlayerViewModel(
 
   fun restartFromBeginning() {
     seekTo(0)
-    runCatching { PlaybackSession.setPropertyBoolean("pause", false) }
+    val _ = runCatching { PlaybackSession.setPropertyBoolean("pause", false) }
   }
 
   val isBrightnessSliderShown = MutableStateFlow(false)
@@ -2550,7 +2549,11 @@ class PlayerViewModel(
     ) {
       AudiobookPlayback.seekInBook((chapter.start * 1000).toLong())
     } else {
+      val target = clampSeekTarget(chapter.start.toDouble()).toFloat()
+      _pendingChapterSeek.value = PendingChapterSeek(PlaybackSession.state.value.generation, chapter.start)
+      _precisePosition.value = target
       PlaybackSession.command("seek", chapter.start.toString(), "absolute+exact")
+      syncplayManager.updatePlayerState(chapter.start.toDouble(), paused ?: false, doSeek = true)
     }
   }
 
@@ -2597,8 +2600,8 @@ class PlayerViewModel(
   val isPlaylistSwipeActive = MutableStateFlow(false)
   val playlistSwipeOffset = MutableStateFlow(0f)
   val panelShown = MutableStateFlow(Panels.None)
-  private val _videoOpenAnimationState = MutableStateFlow(VideoOpenAnimationState())
-  val videoOpenAnimationState: StateFlow<VideoOpenAnimationState> = _videoOpenAnimationState.asStateFlow()
+  private val _isOpeningMedia = MutableStateFlow(true)
+  val isOpeningMedia: StateFlow<Boolean> = _isOpeningMedia.asStateFlow()
 
   // Seek state — combined to allow atomic updates and reduce flow count
   data class SeekState(
@@ -2973,7 +2976,7 @@ class PlayerViewModel(
     // Clean up any stale ambient shader files left in cacheDir from previous abnormal exits
     appContext.cacheDir
       .listFiles { _, name -> name.startsWith("ambient_") && name.endsWith(".glsl") }
-      ?.forEach { runCatching { it.delete() } }
+      ?.forEach { val _ = runCatching { it.delete() } }
     // Immediately clear old lyrics when a track changes, even without a foreground Activity.
     // Allow mpv to finish publishing the next song's tags before the fallback lookup.
     viewModelScope.launch {
@@ -3067,6 +3070,12 @@ class PlayerViewModel(
           if (isActive) {
             Log.w(TAG, "Playback position polling failed", error)
           }
+        }
+        if (paused == true && !app.gyrolet.mpvrx.App.isInForeground) {
+          PlaybackSession.state.first {
+            !it.paused || it.phase !in setOf(PlaybackPhase.READY, PlaybackPhase.BACKGROUND)
+          }
+          continue
         }
         val intervalMs =
           when {
@@ -3264,7 +3273,7 @@ class PlayerViewModel(
           .distinctUntilChanged()
           .drop(1)
           .collect {
-            if (mpvCoreReadyState.value && !MpvConfigOverridePolicy.isOwnedByMpvConf("ytdl-raw-options")) {
+            if (mpvCoreReadyState.value) {
               host?.reloadCurrentYtdlSubtitles()
             }
           }
@@ -3405,7 +3414,7 @@ class PlayerViewModel(
     disableAmbientShader()
     mpvCoreReadyState.value = false
     isMpvReadyForCustomButtons = false
-    runCatching { syncplayManager.clearPlayerBindings() }
+    val _ = runCatching { syncplayManager.clearPlayerBindings() }
     mpvStateCollectorsJob?.cancel()
     mpvStateCollectorsJob = null
     androidSystemInfoBridgeJob?.cancel()
@@ -3415,6 +3424,7 @@ class PlayerViewModel(
     _pos.value = null
     _duration.value = null
     volumeBoostCapState.value = null
+    _pendingChapterSeek.value = null
     _precisePosition.value = 0f
     _preciseDuration.value = 0f
   }
@@ -3650,6 +3660,7 @@ class PlayerViewModel(
     // reset 00:00 duration while mpv is still opening it.
     _pos.value = null
     _duration.value = null
+    _pendingChapterSeek.value = null
     _precisePosition.value = 0f
     _preciseDuration.value = 0f
     chapterDerivedSegments = emptyList()
@@ -3660,22 +3671,11 @@ class PlayerViewModel(
     _showSkipChipAuto.value = false
     skippedSegments.clear()
     pendingIntroLookupTitle = currentMediaTitle.takeIf { it.isNotBlank() }
-    _videoOpenAnimationState.update {
-      it.copy(
-        loadToken = it.loadToken + 1,
-        isWaitingForVideo = true,
-      )
-    }
+    _isOpeningMedia.value = true
   }
 
   fun onVideoLoadCompleted() {
-    _videoOpenAnimationState.update { current ->
-      if (current.isWaitingForVideo) {
-        current.copy(isWaitingForVideo = false)
-      } else {
-        current
-      }
-    }
+    _isOpeningMedia.value = false
     syncplayManager.updateFileInfo(currentSyncplayFileInfo())
     applyEqualizerMpvFilters()
     if (isAudioOnly.value) loadLyricsForCurrentTrack()
@@ -3920,7 +3920,7 @@ class PlayerViewModel(
     ) {
       return true
     }
-    runCatching { PlaybackSession.setPropertyString(target.loadedFlagProperty, "0") }
+    val _ = runCatching { PlaybackSession.setPropertyString(target.loadedFlagProperty, "0") }
 
     return runCatching {
       PlaybackSession.command("load-script", file.absolutePath)
@@ -3935,30 +3935,33 @@ class PlayerViewModel(
   }
 
   private fun deactivateCustomButtonsScript(target: CustomButtonScriptTarget) {
-    runCatching {
-      PlaybackSession.setPropertyString(target.loadedFlagProperty, "0")
-      PlaybackSession.setPropertyString(target.versionProperty, "")
-    }
+    val _ =
+      runCatching {
+        PlaybackSession.setPropertyString(target.loadedFlagProperty, "0")
+        PlaybackSession.setPropertyString(target.versionProperty, "")
+      }
   }
 
   private fun deactivateLegacyCustomButtonsScript() {
-    runCatching {
-      PlaybackSession.setPropertyString(legacyCustomButtonsLoadedFlagProperty, "0")
-      PlaybackSession.setPropertyString(legacyCustomButtonsVersionProperty, "")
-    }
+    val _ =
+      runCatching {
+        PlaybackSession.setPropertyString(legacyCustomButtonsLoadedFlagProperty, "0")
+        PlaybackSession.setPropertyString(legacyCustomButtonsVersionProperty, "")
+      }
   }
 
   private fun deleteCustomButtonsScriptFiles(activePaths: Set<String> = emptySet()) {
-    runCatching {
-      val activeNames = activePaths.map { File(it).name }.toSet()
-      val scriptsDir = MpvScriptAssets.generatedDirectory(appContext.filesDir)
-      customButtonScriptTargets.forEach { target ->
-        val file = File(scriptsDir, target.fileName)
-        if (file.exists() && file.name !in activeNames) {
-          file.delete()
+    val _ =
+      runCatching {
+        val activeNames = activePaths.map { File(it).name }.toSet()
+        val scriptsDir = MpvScriptAssets.generatedDirectory(appContext.filesDir)
+        customButtonScriptTargets.forEach { target ->
+          val file = File(scriptsDir, target.fileName)
+          if (file.exists() && file.name !in activeNames) {
+            file.delete()
+          }
         }
       }
-    }
   }
 
   private fun buildCustomButtonsScript(
@@ -4133,6 +4136,32 @@ class PlayerViewModel(
   // Bumped by seeks from other paths. A scrub seek from an older epoch must never reach mpv after them.
   private val scrubEpoch = AtomicLong()
 
+  data class PendingChapterSeek(
+    val generation: Long,
+    val targetSeconds: Float,
+  )
+
+  private val _pendingChapterSeek = MutableStateFlow<PendingChapterSeek?>(null)
+  val pendingChapterSeek: StateFlow<PendingChapterSeek?> = _pendingChapterSeek.asStateFlow()
+
+  fun resolveChapterIndex(
+    chapters: List<dev.vivvvek.seeker.Segment>,
+    positionSeconds: Float,
+    pendingSeek: PendingChapterSeek? = _pendingChapterSeek.value,
+  ): Int {
+    val activePending =
+      pendingSeek?.takeIf {
+        it.generation == PlaybackSession.state.value.generation &&
+          positionSeconds >= it.targetSeconds - CHAPTER_SEEK_LANDING_TOLERANCE_SECONDS &&
+          positionSeconds <= it.targetSeconds
+      }
+    if (activePending != null) {
+      val targetIndex = chapters.indexOfFirst { it.start == activePending.targetSeconds }
+      if (targetIndex >= 0) return targetIndex
+    }
+    return chapters.indexOfLast { it.start <= positionSeconds }
+  }
+
   // Serial of the final request whose target the thumb holds until mpv lands there, or 0.
   private val settlingScrubSerial = AtomicLong()
   private val scrubSeekWorker: Job by lazy { launchScrubSeekWorker() }
@@ -4143,6 +4172,16 @@ class PlayerViewModel(
 
   private fun publishPrecisePosition(time: Double) {
     val posFloat = time.toFloat()
+    val pending = _pendingChapterSeek.value
+    if (pending != null &&
+      (
+        pending.generation != PlaybackSession.state.value.generation ||
+          posFloat >= pending.targetSeconds ||
+          posFloat < pending.targetSeconds - CHAPTER_SEEK_LANDING_TOLERANCE_SECONDS
+      )
+    ) {
+      _pendingChapterSeek.value = null
+    }
     if (isScrubHoldingPosition() || _precisePosition.value == posFloat) return
     _precisePosition.value = posFloat
     updateLyricsActiveLine()
@@ -4151,6 +4190,7 @@ class PlayerViewModel(
   private companion object {
     const val TAG = "PlayerViewModel"
     const val AUTO_SHOW_SKIP_CHIP_DURATION = 10.0
+    const val CHAPTER_SEEK_LANDING_TOLERANCE_SECONDS = 0.25f
 
     // mpv-android's seekbar step (SEEK_BAR_PRECISION = 2). Finer moves only re-decode the same frame.
     const val SCRUB_SEEK_STEP_SECONDS = 0.5
@@ -4841,7 +4881,7 @@ class PlayerViewModel(
     realtimeSubtitleService.stop()
     if (realtimePlaybackGeneration == PlaybackSession.state.value.generation) {
       (realtimeSubtitleTrackId ?: subtitlePath?.let(::findRealtimeSubtitleTrackId))?.let { trackId ->
-        runCatching { PlaybackSession.command("sub-remove", trackId.toString()) }
+        val _ = runCatching { PlaybackSession.command("sub-remove", trackId.toString()) }
       }
     }
     _isRealtimeSubsActive.value = false
@@ -4976,7 +5016,7 @@ class PlayerViewModel(
           if (activeSid == 0) {
             val firstExternal = subtitleTracks.value.firstOrNull { it.external == true }
             if (firstExternal != null) {
-              runCatching { setTrackSelectionId("sid", firstExternal.id) }
+              val _ = runCatching { setTrackSelectionId("sid", firstExternal.id) }
             }
           }
         }
@@ -6034,6 +6074,7 @@ class PlayerViewModel(
   /** Ends a seekbar drag or tap. The thumb stays on [position] until mpv has landed there. */
   fun seekFromScrub(position: Float) {
     if (!position.isFinite()) return
+    _pendingChapterSeek.value = null
     val target = clampSeekTarget(position.toDouble())
     cancelFrameSeek()
     lastScrubTarget = Double.NaN
@@ -6048,6 +6089,7 @@ class PlayerViewModel(
    */
   fun gestureSeekTo(position: Float) {
     if (!position.isFinite()) return
+    _pendingChapterSeek.value = null
     val target = clampSeekTarget(position.toDouble())
     isGestureSeeking = true
     _precisePosition.value = target.toFloat()
@@ -6119,6 +6161,7 @@ class PlayerViewModel(
 
   /** Drops scrub seeks that have not reached mpv yet, so they can never land after a newer seek. */
   private fun cancelScrubSeeks() {
+    _pendingChapterSeek.value = null
     scrubEpoch.incrementAndGet()
     scrubSerial.incrementAndGet()
     settlingScrubSerial.set(0L)
@@ -6313,12 +6356,13 @@ class PlayerViewModel(
       }.getOrNull() ?: 0f
     currentBrightness.value = systemBrightness
     val currentHost = host ?: return
-    runCatching {
-      currentHost.hostWindow.attributes =
-        currentHost.hostWindow.attributes.apply {
-          screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-        }
-    }
+    val _ =
+      runCatching {
+        currentHost.hostWindow.attributes =
+          currentHost.hostWindow.attributes.apply {
+            screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+          }
+      }
   }
 
   fun changeVolumeBy(
@@ -7186,12 +7230,13 @@ class PlayerViewModel(
       _isSnapshotLoading.value = true
       try {
         val includeSubtitles = playerPreferences.includeSubtitlesInSnapshot.get()
-        ScreenshotSaver
-          .save(
-            context = context,
-            settings = ScreenshotSettings.fromPreferences(playerPreferences),
-            includeSubtitles = includeSubtitles,
-          ).getOrThrow()
+        val _ =
+          ScreenshotSaver
+            .save(
+              context = context,
+              settings = ScreenshotSettings.fromPreferences(playerPreferences),
+              includeSubtitles = includeSubtitles,
+            ).getOrThrow()
         withContext(Dispatchers.Main) {
           Toast
             .makeText(
@@ -7426,7 +7471,7 @@ class PlayerViewModel(
             .w("PlayerViewModel", "Failed to get network video metadata", e)
           "" to ""
         } finally {
-          runCatching { retriever.release() }
+          val _ = runCatching { retriever.release() }
           proxy.unregisterStream(streamId)
         }
       }
@@ -7758,12 +7803,12 @@ class PlayerViewModel(
   }
 
   fun cycleRepeatMode() {
-    val hasPlaylist = PlaybackSession.queue.value.isExplicitQueue
+    val queue = PlaybackSession.queue.value
 
     _repeatMode.value =
-      when (_repeatMode.value) {
+      when (queue.repeatMode) {
         RepeatMode.OFF -> RepeatMode.ONE
-        RepeatMode.ONE -> if (hasPlaylist) RepeatMode.ALL else RepeatMode.OFF
+        RepeatMode.ONE -> if (queue.isExplicitQueue) RepeatMode.ALL else RepeatMode.OFF
         RepeatMode.ALL -> RepeatMode.OFF
       }
 
@@ -7776,7 +7821,7 @@ class PlayerViewModel(
   }
 
   fun toggleShuffle() {
-    _shuffleEnabled.value = !_shuffleEnabled.value
+    _shuffleEnabled.value = !PlaybackSession.queue.value.shuffleEnabled
 
     // Persist the shuffle state
     playerPreferences.shuffleEnabled.set(_shuffleEnabled.value)
@@ -8829,7 +8874,7 @@ class PlayerViewModel(
     }
     synchronized(ppRenderLock) {
       ppShaderFiles.forEach { file ->
-        runCatching { PlaybackSession.command("change-list", "glsl-shaders", "remove", file.absolutePath) }
+        val _ = runCatching { PlaybackSession.command("change-list", "glsl-shaders", "remove", file.absolutePath) }
         file.delete()
       }
       ppShaderFiles = emptyList()
@@ -8908,7 +8953,7 @@ class PlayerViewModel(
           return@synchronized
         }
         ppShaderFiles.forEach { oldFile ->
-          runCatching { PlaybackSession.command("change-list", "glsl-shaders", "remove", oldFile.absolutePath) }
+          val _ = runCatching { PlaybackSession.command("change-list", "glsl-shaders", "remove", oldFile.absolutePath) }
           oldFile.delete()
         }
         writtenFiles.forEach { newFile ->
@@ -9091,7 +9136,7 @@ class PlayerViewModel(
     releaseLyricsPublisher()
     if (hostedInBrowser) {
       // The core, its shaders, subtitle styling and Syncplay bindings belong to the playback owner.
-      runCatching { metadataCache.evictAll() }
+      val _ = runCatching { metadataCache.evictAll() }
       super.onCleared()
       return
     }
@@ -9105,17 +9150,17 @@ class PlayerViewModel(
     // Stop the realtime subtitle service and delete its temp .srt file.
     // Without this the file lingers in cacheDir until the system reclaims
     // it, and the service may keep an active session open.
-    runCatching { stopRealtimeSubtitles(showToastMessage = false) }
+    val _ = runCatching { stopRealtimeSubtitles(showToastMessage = false) }
 
     // The metadataCache (Pair<String, String> entries) is small and
     // bounded at 100 entries, so it is not urgent to clear, but clearing
     // here keeps the working set fresh for the next session.
-    runCatching { metadataCache.evictAll() }
+    val _ = runCatching { metadataCache.evictAll() }
 
-    runCatching { syncplayManager.clearPlayerBindings() }
+    val _ = runCatching { syncplayManager.clearPlayerBindings() }
     _isAmbientLifecycleActive.value = false
-    runCatching { disableAmbientShader() }
-    runCatching { clearPostProcessingShaders() }
+    val _ = runCatching { disableAmbientShader() }
+    val _ = runCatching { clearPostProcessingShaders() }
 
     super.onCleared()
   }

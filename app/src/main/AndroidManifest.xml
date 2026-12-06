@@ -71,7 +71,7 @@
         android:name=".App"
         android:appCategory="video"
         android:banner="@drawable/tv_banner_solid_purple"
-        android:enableOnBackInvokedCallback="false"
+        android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher_solid_purple"
         android:label="@string/app_name"
         android:requestLegacyExternalStorage="true"
@@ -1307,7 +1307,7 @@
         <activity
             android:name=".ui.player.PlayerActivity"
             android:windowSoftInputMode="adjustResize"
-            android:enableOnBackInvokedCallback="false"
+            android:enableOnBackInvokedCallback="true"
             android:autoRemoveFromRecents="true"
             android:noHistory="false"
             android:excludeFromRecents="false"
@@ -1503,11 +1503,22 @@
             <!-- Extractor-site handlers are declared only by the sideload manifest. -->
         </activity>
 
+        <!-- singleTop, not singleTask: a launch must never finish a player opened above it. -->
         <activity
             android:name=".ui.cast.CastRemoteControllerActivity"
             android:exported="false"
-            android:launchMode="singleTask"
+            android:launchMode="singleTop"
             android:theme="@style/Theme.mpvrx" />
+        <!-- What the Cast notification and media controls open. The Cast SDK clears its notification
+             target's task, so this one must not share the player's task; it forwards to
+             CastRemoteControllerActivity. -->
+        <activity
+            android:name=".ui.cast.CastNotificationActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:noHistory="true"
+            android:taskAffinity=""
+            android:theme="@android:style/Theme.NoDisplay" />
         <activity
             android:name=".ui.cast.CastExpandedControlsActivity"
             android:exported="false"

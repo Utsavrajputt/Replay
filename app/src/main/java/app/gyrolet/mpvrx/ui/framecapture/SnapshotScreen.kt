@@ -61,9 +61,9 @@ import app.gyrolet.mpvrx.preferences.SnapshotFolderSortType
 import app.gyrolet.mpvrx.preferences.SnapshotSortType
 import app.gyrolet.mpvrx.preferences.SortOrder
 import app.gyrolet.mpvrx.preferences.preference.collectAsState
-import app.gyrolet.mpvrx.presentation.Screen
 import app.gyrolet.mpvrx.ui.browser.LocalNavigationBarHeight
 import app.gyrolet.mpvrx.ui.browser.components.BrowserTopBar
+import app.gyrolet.mpvrx.ui.browser.fab.FabPlacement
 import app.gyrolet.mpvrx.ui.browser.selection.SelectionState
 import app.gyrolet.mpvrx.ui.browser.states.EmptyState
 import app.gyrolet.mpvrx.ui.components.InlineSearchBar
@@ -75,6 +75,7 @@ import app.gyrolet.mpvrx.ui.framecapture.dialogs.SnapshotSortDialog
 import app.gyrolet.mpvrx.ui.icons.Icon
 import app.gyrolet.mpvrx.ui.icons.Icons
 import app.gyrolet.mpvrx.ui.theme.wallpaperAwareBackgroundColor
+import app.gyrolet.mpvrx.ui.utils.BottomOverlayAwareScreen
 import app.gyrolet.mpvrx.ui.utils.LocalBackStack
 import app.gyrolet.mpvrx.ui.utils.navigateTo
 import app.gyrolet.mpvrx.ui.utils.popSafely
@@ -89,7 +90,7 @@ import org.koin.compose.koinInject
  * convention of listing loose pictures below the albums.
  */
 @Serializable
-object SnapshotScreen : Screen {
+object SnapshotScreen : BottomOverlayAwareScreen {
   @Composable
   override fun Content() {
     val context = LocalContext.current
@@ -287,6 +288,7 @@ object SnapshotScreen : Screen {
     }
 
     Scaffold(
+      contentWindowInsets = FabPlacement.scaffoldInsets(),
       containerColor = wallpaperAwareBackgroundColor(),
       topBar = {
         when {
@@ -515,9 +517,11 @@ private fun SnapshotLibraryContent(
     ) {
       if (folders.isNotEmpty()) {
         if (showSectionLabels) {
-          item(key = "foldersHeader") { SectionHeader(foldersLabel, Modifier.padding(top = 8.dp, bottom = 4.dp)) }
+          item(key = "foldersHeader", contentType = "header") {
+            SectionHeader(foldersLabel, Modifier.padding(top = 8.dp, bottom = 4.dp))
+          }
         }
-        items(folders, key = { "folder_${it.id}" }) { folder ->
+        items(folders, key = { "folder_${it.id}" }, contentType = { "folder" }) { folder ->
           SnapshotFolderListItem(
             name = folder.name,
             isSelected = isFolderSelected(folder.id),
@@ -525,12 +529,14 @@ private fun SnapshotLibraryContent(
             onLongClick = { onFolderLongClick(folder) },
           )
         }
-        item(key = "foldersGap") { Spacer(Modifier.height(12.dp)) }
+        item(key = "foldersGap", contentType = "gap") { Spacer(Modifier.height(12.dp)) }
       }
       if (showSectionLabels && captures.isNotEmpty()) {
-        item(key = "snapshotsHeader") { SectionHeader(snapshotsLabel, Modifier.padding(bottom = 4.dp)) }
+        item(key = "snapshotsHeader", contentType = "header") {
+          SectionHeader(snapshotsLabel, Modifier.padding(bottom = 4.dp))
+        }
       }
-      items(captures, key = { "capture_${it.id}" }) { capture ->
+      items(captures, key = { "capture_${it.id}" }, contentType = { "capture" }) { capture ->
         val thumbnail = rememberSnapshotThumbnail(capture, thumbnails, onLoadThumbnail)
         SnapshotListItem(
           capture = capture,
@@ -567,12 +573,12 @@ private fun SnapshotLibraryContent(
     ) {
       if (folders.isNotEmpty()) {
         if (showSectionLabels) {
-          item(key = "foldersHeader", span = { GridItemSpan(maxLineSpan) }) {
+          item(key = "foldersHeader", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
             SectionHeader(foldersLabel, Modifier.padding(top = 8.dp, bottom = 4.dp))
           }
         }
         folders.chunked(columns).forEach { row ->
-          item(key = "folderRow_${row.first().id}", span = { GridItemSpan(maxLineSpan) }) {
+          item(key = "folderRow_${row.first().id}", span = { GridItemSpan(maxLineSpan) }, contentType = "folderRow") {
             Row(
               modifier = Modifier.fillMaxWidth(),
               horizontalArrangement = Arrangement.spacedBy(SNAPSHOT_GRID_SPACING),
@@ -591,16 +597,18 @@ private fun SnapshotLibraryContent(
             }
           }
         }
-        item(key = "foldersGap", span = { GridItemSpan(maxLineSpan) }) { Spacer(Modifier.height(12.dp)) }
+        item(key = "foldersGap", span = { GridItemSpan(maxLineSpan) }, contentType = "gap") {
+          Spacer(Modifier.height(12.dp))
+        }
       }
 
       if (showSectionLabels && captures.isNotEmpty()) {
-        item(key = "snapshotsHeader", span = { GridItemSpan(maxLineSpan) }) {
+        item(key = "snapshotsHeader", span = { GridItemSpan(maxLineSpan) }, contentType = "header") {
           SectionHeader(snapshotsLabel, Modifier.padding(bottom = 4.dp))
         }
       }
 
-      items(captures, key = { "capture_${it.id}" }) { capture ->
+      items(captures, key = { "capture_${it.id}" }, contentType = { "capture" }) { capture ->
         val thumbnail = rememberSnapshotThumbnail(capture, thumbnails, onLoadThumbnail)
         SnapshotGridItem(
           capture = capture,

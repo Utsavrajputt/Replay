@@ -678,19 +678,7 @@ fun VideoCard(
                 SourceChip(label = sourceLabel, color = sourceColor ?: MaterialTheme.colorScheme.surfaceContainerHigh)
               }
               if (hasSubtitleChips) {
-                subtitleCodecs.forEach { codec ->
-                  Text(
-                    text = codec,
-                    style = MaterialTheme.typography.labelSmall,
-                    modifier =
-                      Modifier
-                        .background(
-                          MaterialTheme.colorScheme.primary,
-                          AppShapeScale.small,
-                        ).padding(horizontal = 8.dp, vertical = 4.dp),
-                    color = MaterialTheme.colorScheme.onPrimary,
-                  )
-                }
+                SubtitleMetadataChips(subtitleCodecs)
               }
               if (hasSizeChip) {
                 Text(
@@ -708,10 +696,8 @@ fun VideoCard(
 
               if (!isGridMode && showResolutionChip && !video.isAudio) {
                 if (hasResolution) {
-                  val displayResolution = resolutionText
-
                   Text(
-                    displayResolution,
+                    resolutionText,
                     style = MaterialTheme.typography.labelSmall,
                     modifier =
                       Modifier
@@ -1012,19 +998,7 @@ fun VideoCard(
                   CodecSupportIndicator(video = video)
                 }
                 if (hasSubtitleChips) {
-                  subtitleCodecs.forEach { codec ->
-                    Text(
-                      text = codec,
-                      style = MaterialTheme.typography.labelSmall,
-                      modifier =
-                        Modifier
-                          .background(
-                            MaterialTheme.colorScheme.primary,
-                            AppShapeScale.small,
-                          ).padding(horizontal = 8.dp, vertical = 4.dp),
-                      color = MaterialTheme.colorScheme.onPrimary,
-                    )
-                  }
+                  SubtitleMetadataChips(subtitleCodecs)
                 }
                 if (hasSizeChip) {
                   Text(
@@ -1042,10 +1016,8 @@ fun VideoCard(
                 // Resolution and Framerate logic (List view)
                 if (showResolutionChip && !video.isAudio) {
                   if (hasResolution) {
-                    val displayResolution = resolutionText
-
                     Text(
-                      displayResolution,
+                      resolutionText,
                       style = MaterialTheme.typography.labelSmall,
                       modifier =
                         Modifier
@@ -1103,6 +1075,21 @@ fun VideoCard(
 }
 
 @Composable
+private fun SubtitleMetadataChips(codecs: List<String>) {
+  codecs.forEach { codec ->
+    Text(
+      text = codec,
+      modifier =
+        Modifier
+          .background(MaterialTheme.colorScheme.primary, AppShapeScale.small)
+          .padding(horizontal = 8.dp, vertical = 4.dp),
+      style = MaterialTheme.typography.labelSmall,
+      color = MaterialTheme.colorScheme.onPrimary,
+    )
+  }
+}
+
+@Composable
 private fun CodecSupportIndicator(
   video: Video,
   modifier: Modifier = Modifier,
@@ -1125,24 +1112,20 @@ private fun CodecSupportIndicator(
       app.gyrolet.mpvrx.utils.media.VideoDecodeSupport.UNSUPPORTED -> if (compact) "NO" else "Unsupported"
       app.gyrolet.mpvrx.utils.media.VideoDecodeSupport.UNKNOWN -> "Unknown"
     }
-  Row(
+  Text(
+    text = "${support.codecLabel} · $statusLabel",
     modifier =
       modifier
         .cardOverlay(
           shape = AppShapeScale.small,
           containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
         ).padding(horizontal = if (compact) 6.dp else 8.dp, vertical = if (compact) 3.dp else 4.dp),
-    verticalAlignment = Alignment.CenterVertically,
-  ) {
-    Text(
-      text = "${support.codecLabel} · $statusLabel",
-      style = MaterialTheme.typography.labelSmall,
-      fontWeight = FontWeight.Bold,
-      color = MaterialTheme.colorScheme.onSurface,
-      maxLines = 1,
-      overflow = TextOverflow.Ellipsis,
-    )
-  }
+    style = MaterialTheme.typography.labelSmall,
+    fontWeight = FontWeight.Bold,
+    color = MaterialTheme.colorScheme.onSurface,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+  )
 }
 
 // Hoisted because a card formats a date on every recomposition and SimpleDateFormat construction

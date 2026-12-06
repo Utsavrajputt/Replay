@@ -143,6 +143,7 @@ import app.gyrolet.mpvrx.ui.liquidglass.LiquidPillButton
 import app.gyrolet.mpvrx.ui.liquidglass.LocalKyantPlayerBackdrop
 import app.gyrolet.mpvrx.ui.liquidglass.LocalPlayerHdrOutputEnabled
 import app.gyrolet.mpvrx.ui.liquidglass.LocalPlayerLiquidGlassActive
+import app.gyrolet.mpvrx.ui.player.ControlsAnimationStyle
 import app.gyrolet.mpvrx.ui.player.DeclaredPlaybackMediaKind
 import app.gyrolet.mpvrx.ui.player.Decoder.Companion.getDecoderFromValue
 import app.gyrolet.mpvrx.ui.player.InAppMusicSheetState
@@ -152,14 +153,11 @@ import app.gyrolet.mpvrx.ui.player.Panels
 import app.gyrolet.mpvrx.ui.player.PlaybackPhase
 import app.gyrolet.mpvrx.ui.player.PlaybackSession
 import app.gyrolet.mpvrx.ui.player.PlayerActivity
+import app.gyrolet.mpvrx.ui.player.PlayerControlsMotion
 import app.gyrolet.mpvrx.ui.player.PlayerUpdates
 import app.gyrolet.mpvrx.ui.player.PlayerViewModel
 import app.gyrolet.mpvrx.ui.player.Sheets
 import app.gyrolet.mpvrx.ui.player.VideoOpenAnimationOverlay
-import app.gyrolet.mpvrx.ui.player.buildControlsEnterH
-import app.gyrolet.mpvrx.ui.player.buildControlsEnterV
-import app.gyrolet.mpvrx.ui.player.buildControlsExitH
-import app.gyrolet.mpvrx.ui.player.buildControlsExitV
 import app.gyrolet.mpvrx.ui.player.components.VideoGlassBackdropSource
 import app.gyrolet.mpvrx.ui.player.components.rememberVideoGlassSource
 import app.gyrolet.mpvrx.ui.player.components.rememberViewGlassSource
@@ -187,6 +185,7 @@ import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusHighlight
 import app.gyrolet.mpvrx.ui.player.controls.components.tvInitialFocus
 import app.gyrolet.mpvrx.ui.player.declaredMediaKind
 import app.gyrolet.mpvrx.ui.player.shouldUseTextureRendering
+import app.gyrolet.mpvrx.ui.theme.AppMotion
 import app.gyrolet.mpvrx.ui.theme.playerRippleConfiguration
 import app.gyrolet.mpvrx.ui.theme.spacing
 import app.gyrolet.mpvrx.utils.device.DeviceFormFactor
@@ -265,6 +264,7 @@ internal fun AudioPlayerScreen(
   val audioBook by app.gyrolet.mpvrx.ui.player.AudiobookPlayback.book
     .collectAsState()
   val audioPositionState = viewModel.precisePosition.collectAsStateWithLifecycle()
+  val audioPendingChapterSeekState = viewModel.pendingChapterSeek.collectAsStateWithLifecycle()
   // Only the chapter index is needed here. Reading the position clock directly re-ran this whole
   // screen every polling tick; a derived index recomposes only when the chapter changes.
   val audioChapterIndex by remember(chapters, currentPlaybackItem, audioBook) {
@@ -278,9 +278,7 @@ internal fun AudioPlayerScreen(
             }?.positionInBook(info.trackId, (audioPosition * 1000).toLong())
             ?.div(1000f)
         } ?: audioPosition
-      chapters.indexOfLast {
-        it.start <= audioTimelinePosition
-      }
+      viewModel.resolveChapterIndex(chapters, audioTimelinePosition, audioPendingChapterSeekState.value)
     }
   }
   val rawMediaTitle by PlaybackSession.propString["media-title"].collectAsStateWithLifecycle()
@@ -338,13 +336,14 @@ internal fun AudioPlayerScreen(
       onOpenPanel = onOpenPanel,
       onSwitchToVideo = {
         if (inAppSheet != null && activity != null) {
-          val intent = Intent(activity, PlayerActivity::class.java).apply {
-            action = MediaPlaybackService.ACTION_OPEN_PLAYER
-            putExtra("is_audio", true)
-            putExtra("internal_launch", true)
-            putExtra(PlayerActivity.EXTRA_PLAYER_PRESENTATION_VIDEO, true)
-            flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
-          }
+          val intent =
+            Intent(activity, PlayerActivity::class.java).apply {
+              action = MediaPlaybackService.ACTION_OPEN_PLAYER
+              putExtra("is_audio", true)
+              putExtra("internal_launch", true)
+              putExtra(PlayerActivity.EXTRA_PLAYER_PRESENTATION_VIDEO, true)
+              flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
           activity.startActivity(intent)
         } else {
           viewModel.setAudioPlayerPresentation(false)
@@ -496,7 +495,7 @@ fun PlayerControls(
   val showChapterIndicators by playerPreferences.showChapterIndicators.collectAsState()
   // The buffering pill reads torrent details itself, so stats ticks do not re-run the controls tree.
   val torrentStateHolder = viewModel.torrentState.collectAsState()
-  val videoOpenAnimState by viewModel.videoOpenAnimationState.collectAsState()
+  val isOpeningMedia by viewModel.isOpeningMedia.collectAsState()
   val showLoadingCircle by playerPreferences.showLoadingCircle.collectAsState()
 
   var isSeeking by remember { mutableStateOf(false) }
@@ -508,7 +507,7 @@ fun PlayerControls(
   }
   // Opening a network item (including link resolution before mpv starts) waits on the network too.
   val openingNetworkStream =
-    videoOpenAnimState.isWaitingForVideo &&
+    isOpeningMedia &&
       playbackSessionState.error == null &&
       playbackSessionState.phase != app.gyrolet.mpvrx.ui.player.PlaybackPhase.ERROR &&
       currentQueueItem?.let { item ->
@@ -535,10 +534,9 @@ fun PlayerControls(
   // The bottom safe area is reserved whether or not the navigation bar is showing. Following its
   // visibility lifted the whole bottom cluster while Home or Recents revealed the bar and dropped
   // it again on return.
-  val navigationBarBottomInsetModifier =
-    Modifier.windowInsetsPadding(
-      WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom),
-    )
+  val bottomSafeAreaInsets =
+    WindowInsets.systemBarsIgnoringVisibility.union(WindowInsets.displayCutout).only(WindowInsetsSides.Bottom)
+  val navigationBarBottomInsetModifier = Modifier.windowInsetsPadding(bottomSafeAreaInsets)
   // mpv toggles `seeking` for every seek of a scrub, so only the seekbar that needs it reads it.
   val mpvSeekingState = PlaybackSession.propBoolean["seeking"].collectAsStateWithLifecycle()
   // mpv can remain "seeking" until its cache refills. Only active scrubbing suppresses the spinner;
@@ -558,12 +556,12 @@ fun PlayerControls(
   val playerTimeToDisappear by playerPreferences.playerTimeToDisappear.collectAsState()
   val chapters by viewModel.playbackChapters.collectAsStateWithLifecycle(persistentListOf())
   val chapterPositionState = viewModel.precisePosition.collectAsStateWithLifecycle()
+  val pendingChapterSeekState = viewModel.pendingChapterSeek.collectAsStateWithLifecycle()
   val currentChapter by remember(chapters) {
     androidx.compose.runtime.derivedStateOf {
-      chapters.indexOfLast { it.start <= chapterPositionState.value }.takeIf {
-        it >=
-          0
-      }
+      viewModel
+        .resolveChapterIndex(chapters, chapterPositionState.value, pendingChapterSeekState.value)
+        .takeIf { it >= 0 }
     }
   }
   val skipSegments by viewModel.skipSegments.collectAsState(persistentListOf())
@@ -809,16 +807,43 @@ fun PlayerControls(
 
   val videoOpenAnim by playerPreferences.videoOpenAnimation.collectAsState()
   val animSpeed by playerPreferences.animationSpeed.collectAsState()
+  val controlsAnimStyle by playerPreferences.controlsAnimStyle.collectAsState()
+  val playbackReady =
+    playbackSessionState.phase == PlaybackPhase.READY || playbackSessionState.phase == PlaybackPhase.BACKGROUND
+  val videoStarting =
+    !defaultAudioPlayer &&
+      (
+        isOpeningMedia ||
+          playbackSessionState.phase == PlaybackPhase.LOADING ||
+          (playbackReady && playbackSessionState.playbackStartedAtMs == null)
+      )
+  // Keep the controls usable without animating layouts while the renderer is starting.
+  val controlsStyle =
+    if (videoStarting ||
+      reduceMotion ||
+      AppMotion.shouldReduceMotion()
+    ) {
+      ControlsAnimationStyle.None
+    } else {
+      controlsAnimStyle
+    }
+  val controlsMotion = remember(controlsStyle, animSpeed) { PlayerControlsMotion(controlsStyle, animSpeed) }
+  val videoOpenedAtMs =
+    playbackSessionState.playbackStartedAtMs.takeIf {
+      playbackReady &&
+        !videoStarting &&
+        !defaultAudioPlayer
+    }
 
   val transparentOverlay by animateFloatAsState(
     if (controlsShown && !areControlsLocked && !areSlidersShown) .8f else 0f,
     animationSpec =
-      if (reduceMotion) {
+      if (controlsStyle == ControlsAnimationStyle.None) {
         snap()
       } else if (controlsShown && !areControlsLocked && !areSlidersShown) {
-        playerControlsEnterAnimationSpec((100 * animSpeed).toInt().coerceAtLeast(30))
+        playerControlsEnterAnimationSpec(controlsMotion.enterMs)
       } else {
-        playerControlsExitAnimationSpec((300 * animSpeed).toInt().coerceAtLeast(50))
+        playerControlsExitAnimationSpec(controlsMotion.exitMs)
       },
     label = "controls_transparent_overlay",
   )
@@ -832,12 +857,12 @@ fun PlayerControls(
       0f
     },
     animationSpec =
-      if (reduceMotion) {
+      if (controlsStyle == ControlsAnimationStyle.None) {
         snap()
       } else if (controlsShown && !areControlsLocked && !areSlidersShown) {
-        playerControlsEnterAnimationSpec((100 * animSpeed).toInt().coerceAtLeast(30))
+        playerControlsEnterAnimationSpec(controlsMotion.enterMs)
       } else {
-        playerControlsExitAnimationSpec((300 * animSpeed).toInt().coerceAtLeast(50))
+        playerControlsExitAnimationSpec(controlsMotion.exitMs)
       },
     label = "controls_edge_vignette",
   )
@@ -887,7 +912,7 @@ fun PlayerControls(
     val tvVolumePercent by viewModel.currentVolumePercent.collectAsState()
     val tvMpvVolume by PlaybackSession.propInt["volume"].collectAsStateWithLifecycle()
     val tvSwapVolumeAndBrightness by playerPreferences.swapVolumeAndBrightness.collectAsState()
-    val tvControlsAnimStyle by playerPreferences.controlsAnimStyle.collectAsState()
+    val tvVolumeMotion = if (tvSwapVolumeAndBrightness) controlsMotion.right else controlsMotion.left
     val tvVolumeBoostCap by audioPreferences.volumeBoostCap.collectAsState()
     val tvDisplayVolumeAsPercentage by playerPreferences.displayVolumeAsPercentage.collectAsState()
     // Some TV remotes send volume keys to Android instead of to this Activity.
@@ -938,7 +963,7 @@ fun PlayerControls(
           VideoOpenAnimationOverlay(
             style = videoOpenAnim,
             speedMultiplier = animSpeed,
-            animationState = videoOpenAnimState,
+            playbackStartedAtMs = videoOpenedAtMs,
           )
           key(playbackSessionState.generation) {
             DoubleTapToSeekOvals(
@@ -1025,18 +1050,8 @@ fun PlayerControls(
           )
           AnimatedVisibility(
             visible = tvVolumeVisible && tvShowVolumeOverlay,
-            enter =
-              buildControlsEnterH(
-                tvControlsAnimStyle,
-                reduceMotion,
-                (100 * animSpeed).toInt().coerceAtLeast(30),
-              ) { if (tvSwapVolumeAndBrightness) it else -it },
-            exit =
-              buildControlsExitH(
-                tvControlsAnimStyle,
-                reduceMotion,
-                (300 * animSpeed).toInt().coerceAtLeast(50),
-              ) { if (tvSwapVolumeAndBrightness) it else -it },
+            enter = tvVolumeMotion.enter,
+            exit = tvVolumeMotion.exit,
             modifier =
               Modifier
                 .align(if (tvSwapVolumeAndBrightness) Alignment.CenterEnd else Alignment.CenterStart)
@@ -1119,7 +1134,7 @@ fun PlayerControls(
         VideoOpenAnimationOverlay(
           style = videoOpenAnim,
           speedMultiplier = animSpeed,
-          animationState = videoOpenAnimState,
+          playbackStartedAtMs = videoOpenedAtMs,
         )
         if (enableLiquidGlass && playerKyantBackdrop != null) {
           VideoGlassBackdropSource(activeGlassSource, playerKyantBackdrop)
@@ -1272,14 +1287,36 @@ fun PlayerControls(
 
               // The lowest visible surface rests on the bottom safe area, with no extra gap below it.
               // Its transparent glass shadow room may extend into the inset.
+              val lowestBand = bottomStack.firstOrNull { bandHeight(it) > 0.dp }
+              val topmostBand = bottomStack.lastOrNull { bandHeight(it) > 0.dp }
+              val restingEdge = -portraitInset(lowestBand)
+              // A thin or missing safe area (no navigation bar, or a hidden gesture bar that reports no
+              // height) left that surface on the screen edge. It keeps a minimum gap instead: the top
+              // bar's margin in landscape, so both edges match, and the section gap in portrait, where
+              // the top bar sits lower to clear the cutout.
+              val lowestBandShadowRoom =
+                when {
+                  isPortrait -> portraitInset(lowestBand)
+                  lowestBand == BottomSlot.Playback -> playbackShadowRoom
+                  else -> 0.dp
+                }
+              // The landscape seekbar centres its track and timers in its touch row, which already
+              // keeps them that far off the edge; lifting the row as well floated it above the top bar.
+              val lowestBandClearsEdge = !isPortrait && lowestBand == BottomSlot.Seekbar
+              val bottomSafeArea = with(density) { bottomSafeAreaInsets.getBottom(density).toDp() }
+              val minimumBottomGap = if (isPortrait) PortraitSectionGap else spacing.small
+              val visibleBottomGap = bottomSafeArea + restingEdge + lowestBandShadowRoom
               val clusterEdge =
-                if (isPortrait) {
-                  -portraitInset(bottomStack.firstOrNull { bandHeight(it) > 0.dp })
+                if (lowestBandClearsEdge) {
+                  restingEdge
                 } else {
-                  0.dp
+                  restingEdge + (minimumBottomGap - visibleBottomGap).coerceAtLeast(0.dp)
                 }
               val clusterGap = if (isPortrait) PortraitSectionGap else spacing.extraSmall
-              val customButtonsGap = spacing.smaller * 2
+              // Above a landscape seekbar the custom buttons keep the same gap as the buttons below it:
+              // the track sits mid-row, so the row's own room is already on both sides of it.
+              val customButtonsGap =
+                if (!isPortrait && topmostBand == BottomSlot.Seekbar) clusterGap else spacing.smaller * 2
               val bandCenters = HashMap<BottomSlot, Dp>()
               var nextBandBottom = clusterEdge
               var bottomClusterTop = clusterEdge
@@ -1316,10 +1353,8 @@ fun PlayerControls(
               val volumePercent by viewModel.currentVolumePercent.collectAsState()
               val mpvVolume by PlaybackSession.propInt["volume"].collectAsStateWithLifecycle()
               val swapVolumeAndBrightness by playerPreferences.swapVolumeAndBrightness.collectAsState()
-              // Overlay visibility — Group 1
-              val controlsAnimStyle by playerPreferences.controlsAnimStyle.collectAsState()
-              val enterMs = (100 * animSpeed).toInt().coerceAtLeast(30)
-              val exitMs = (300 * animSpeed).toInt().coerceAtLeast(50)
+              val brightnessMotion = if (swapVolumeAndBrightness) controlsMotion.left else controlsMotion.right
+              val volumeMotion = if (swapVolumeAndBrightness) controlsMotion.right else controlsMotion.left
 
               // Slider display duration: 1000ms shown + 300ms exit animation = 1300ms total
               val sliderDisplayDuration = 1000L
@@ -1370,18 +1405,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 isBrightnessSliderShown && showBrightnessGestureOverlay,
-                enter =
-                  buildControlsEnterH(
-                    controlsAnimStyle,
-                    reduceMotion,
-                    enterMs,
-                  ) { if (swapVolumeAndBrightness) -it else it },
-                exit =
-                  buildControlsExitH(
-                    controlsAnimStyle,
-                    reduceMotion,
-                    exitMs,
-                  ) { if (swapVolumeAndBrightness) -it else it },
+                enter = brightnessMotion.enter,
+                exit = brightnessMotion.exit,
                 modifier =
                   Modifier
                     .clickable {
@@ -1400,18 +1425,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 isVolumeSliderShown && showVolumeGestureOverlay,
-                enter =
-                  buildControlsEnterH(
-                    controlsAnimStyle,
-                    reduceMotion,
-                    enterMs,
-                  ) { if (swapVolumeAndBrightness) it else -it },
-                exit =
-                  buildControlsExitH(
-                    controlsAnimStyle,
-                    reduceMotion,
-                    exitMs,
-                  ) { if (swapVolumeAndBrightness) it else -it },
+                enter = volumeMotion.enter,
+                exit = volumeMotion.exit,
                 modifier =
                   Modifier
                     .clickable {
@@ -1576,8 +1591,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 shouldShowPlayerUpdate,
-                enter = buildControlsEnterV(controlsAnimStyle, reduceMotion, enterMs) { -it },
-                exit = buildControlsExitV(controlsAnimStyle, reduceMotion, exitMs) { -it },
+                enter = controlsMotion.top.enter,
+                exit = controlsMotion.top.exit,
                 modifier =
                   Modifier
                     .then(
@@ -1773,8 +1788,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 visible = showLandscapeLeftCustomButtons,
-                enter = buildControlsEnterH(controlsAnimStyle, reduceMotion, enterMs) { -it },
-                exit = buildControlsExitH(controlsAnimStyle, reduceMotion, exitMs) { -it },
+                enter = controlsMotion.left.enter,
+                exit = controlsMotion.left.exit,
                 modifier =
                   navigationStartPaddingModifier
                     .constrainAs(customLeftButtonsRef) {
@@ -1813,8 +1828,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 visible = showLandscapeRightCustomButtons,
-                enter = buildControlsEnterH(controlsAnimStyle, reduceMotion, enterMs) { it },
-                exit = buildControlsExitH(controlsAnimStyle, reduceMotion, exitMs) { it },
+                enter = controlsMotion.right.enter,
+                exit = controlsMotion.right.exit,
                 modifier =
                   navigationEndPaddingModifier
                     .constrainAs(customRightButtonsRef) {
@@ -1853,8 +1868,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 visible = showPortraitCustomButtons,
-                enter = buildControlsEnterV(controlsAnimStyle, reduceMotion, enterMs) { it },
-                exit = buildControlsExitV(controlsAnimStyle, reduceMotion, exitMs) { it },
+                enter = controlsMotion.bottom.enter,
+                exit = controlsMotion.bottom.exit,
                 modifier =
                   navigationHorizontalPaddingModifier
                     .constrainAs(customButtonsPortraitRef) {
@@ -1894,8 +1909,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 visible = controlsShown && areControlsLocked,
-                enter = buildControlsEnterV(controlsAnimStyle, reduceMotion, enterMs) { it },
-                exit = buildControlsExitV(controlsAnimStyle, reduceMotion, exitMs) { it },
+                enter = controlsMotion.bottom.enter,
+                exit = controlsMotion.bottom.exit,
                 modifier =
                   Modifier
                     .then(
@@ -1937,8 +1952,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 visible = skipChipVisible,
-                enter = buildControlsEnterH(controlsAnimStyle, reduceMotion, enterMs) { it },
-                exit = buildControlsExitH(controlsAnimStyle, reduceMotion, exitMs) { it },
+                enter = controlsMotion.right.enter,
+                exit = controlsMotion.right.exit,
                 modifier =
                   navigationEndPaddingModifier
                     .constrainAs(skipSegmentChip) {
@@ -2237,8 +2252,8 @@ fun PlayerControls(
                     !areControlsLocked &&
                     !areSlidersShown &&
                     (sharedLandscapeRow || !showBufferingIndicator),
-                enter = buildControlsEnterV(controlsAnimStyle, reduceMotion, enterMs) { 0 },
-                exit = buildControlsExitV(controlsAnimStyle, reduceMotion, exitMs) { 0 },
+                enter = controlsMotion.center.enter,
+                exit = controlsMotion.center.exit,
                 modifier =
                   navigationHorizontalPaddingModifier.constrainAs(playerPauseButton) {
                     val horizontalMargin = if (isPortrait) spacing.large else spacing.medium
@@ -2282,8 +2297,8 @@ fun PlayerControls(
               AnimatedVisibility(
                 visible =
                 seekbarVisible,
-                enter = buildControlsEnterV(controlsAnimStyle, reduceMotion, enterMs) { it },
-                exit = buildControlsExitV(controlsAnimStyle, reduceMotion, exitMs) { it },
+                enter = controlsMotion.bottom.enter,
+                exit = controlsMotion.bottom.exit,
                 modifier =
                   Modifier
                     .then(
@@ -2408,8 +2423,8 @@ fun PlayerControls(
                 val titleControls: @Composable () -> Unit = {
                   AnimatedVisibility(
                     visible = controlsShown && !areControlsLocked && !areSlidersShown,
-                    enter = buildControlsEnterH(controlsAnimStyle, reduceMotion, enterMs) { -it },
-                    exit = buildControlsExitH(controlsAnimStyle, reduceMotion, exitMs) { -it },
+                    enter = controlsMotion.left.enter,
+                    exit = controlsMotion.left.exit,
                   ) {
                     val showAiIndicators = aiEnabled
                     val showRealtimeSubs = aiEnabled && realtimeSubsEnabled
@@ -2451,8 +2466,8 @@ fun PlayerControls(
                       actions = {
                         AnimatedVisibility(
                           visible = controlsShown && !areControlsLocked && !areSlidersShown,
-                          enter = buildControlsEnterH(controlsAnimStyle, reduceMotion, enterMs) { it },
-                          exit = buildControlsExitH(controlsAnimStyle, reduceMotion, exitMs) { it },
+                          enter = controlsMotion.right.enter,
+                          exit = controlsMotion.right.exit,
                         ) {
                           PlayerButtonTheme {
                             LandscapeActionGroup(
@@ -2468,8 +2483,8 @@ fun PlayerControls(
                   }
                   AnimatedVisibility(
                     visible = controlsShown && !areControlsLocked && !areSlidersShown,
-                    enter = buildControlsEnterH(controlsAnimStyle, reduceMotion, enterMs) { -it },
-                    exit = buildControlsExitH(controlsAnimStyle, reduceMotion, exitMs) { -it },
+                    enter = controlsMotion.left.enter,
+                    exit = controlsMotion.left.exit,
                   ) {
                     PlaybackFormatBadgeRow(Modifier.padding(top = 5.dp))
                   }
@@ -2478,8 +2493,8 @@ fun PlayerControls(
 
               AnimatedVisibility(
                 visible = separateBottomActions && controlsShown && !areControlsLocked && !areSlidersShown,
-                enter = buildControlsEnterH(controlsAnimStyle, reduceMotion, enterMs) { it },
-                exit = buildControlsExitH(controlsAnimStyle, reduceMotion, exitMs) { it },
+                enter = controlsMotion.right.enter,
+                exit = controlsMotion.right.exit,
                 modifier =
                   Modifier
                     .then(

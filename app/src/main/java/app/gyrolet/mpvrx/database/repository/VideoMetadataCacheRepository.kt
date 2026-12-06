@@ -87,23 +87,58 @@ class VideoMetadataCacheRepository(
       subtitleCodec = subtitleCodec,
     )
 
-  /** Read known durations without opening any document or consulting the filesystem. */
-  suspend fun getCachedContentMetadata(videos: List<Video>): Map<String, MediaInfoOps.VideoMetadata> =
+  /** Reuse metadata matching the size and modification time observed by the listing. */
+  suspend fun getCachedListingMetadata(
+    videos: List<Video>,
+    includeLocalFiles: Boolean = false,
+  ): Map<String, MediaInfoOps.VideoMetadata> =
     withContext(Dispatchers.IO) {
       ensureMetadataVersion()
-      val sources = videos.filter { it.uri.scheme == "content" }
-      val keys = sources.associateWith { contentKey(it.path, it.uri) }
-      val cached =
-        keys.values
-          .distinct()
-          .chunked(900)
-          .flatMap { dao.getMetadataBatch(it) }
-          .associateBy { it.path }
+      val keys =
+        buildMap {
+          for (video in videos) {
+            when (video.uri.scheme) {
+              "content" -> put(video, contentKey(video.path, video.uri))
+              "file" -> if (includeLocalFiles) put(video, video.path)
+            }
+          }
+        }
+      val cached = readMetadataByKeys(keys.values)
       buildMap {
         for ((video, key) in keys) {
           val entry = cached[key] ?: continue
           if (entry.size == video.size && entry.dateModified == video.dateModified && entry.duration > 0L) {
             put(video.path, entry.toMetadata())
+          }
+        }
+      }
+    }
+
+  private suspend fun readMetadataByKeys(keys: Collection<String>): Map<String, VideoMetadataEntity> =
+    keys
+      .distinct()
+      .chunked(900)
+      .flatMap { dao.getMetadataBatch(it) }
+      .associateBy { it.path }
+
+  /** A local file as a filesystem walk saw it; [modifiedSeconds] matches how the cache stores dates. */
+  data class FileStamp(
+    val path: String,
+    val size: Long,
+    val modifiedSeconds: Long,
+  )
+
+  /** Durations probed earlier for unchanged local files, by path. Nothing is extracted here. */
+  suspend fun getCachedDurations(files: Collection<FileStamp>): Map<String, Long> =
+    withContext(Dispatchers.IO) {
+      if (files.isEmpty()) return@withContext emptyMap()
+      ensureMetadataVersion()
+      val cached = readMetadataByKeys(files.map { it.path })
+      buildMap {
+        for (file in files) {
+          val entry = cached[file.path] ?: continue
+          if (entry.size == file.size && entry.dateModified == file.modifiedSeconds && entry.duration > 0L) {
+            put(file.path, entry.duration)
           }
         }
       }
@@ -250,8 +285,7 @@ class VideoMetadataCacheRepository(
 
       // Batch lookup from cache
       val paths = files.map { it.first.absolutePath }
-      val cachedEntries = dao.getMetadataBatch(paths)
-      val cachedMap = cachedEntries.associateBy { it.path }
+      val cachedMap = readMetadataByKeys(paths)
 
       // Separate cached and uncached files
       val cachedFiles = mutableListOf<Triple<String, File, VideoMetadataEntity>>()
@@ -327,7 +361,6 @@ class VideoMetadataCacheRepository(
                             )
                           }
                         }
-                        path to metadata
                       }.onFailure { error ->
                         Log.w(TAG, "Failed to extract metadata for $displayName: ${error.message}")
                       }

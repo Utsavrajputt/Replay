@@ -527,8 +527,11 @@ private fun MiniPlayerContent(
     if (isTelevision) {
       Modifier
         .tvFocusHighlight(RoundedCornerShape(12.dp))
-        .clickable { if (!tossed) launchPlayer() }
-        .padding(horizontal = 8.dp, vertical = 4.dp)
+        .clickable {
+          if (!tossed) {
+            val _ = launchPlayer()
+          }
+        }.padding(horizontal = 8.dp, vertical = 4.dp)
     } else {
       Modifier
     }
@@ -618,7 +621,11 @@ private fun MiniPlayerContent(
             // A clickable card is a single focus stop that hides its own buttons from the D-pad.
             Modifier.tvFocusHighlight(miniPlayerShape, clipToShape = false).focusGroup()
           } else {
-            Modifier.clickable { if (!tossed) launchPlayer() }
+            Modifier.clickable {
+              if (!tossed) {
+                val _ = launchPlayer()
+              }
+            }
           },
         ),
     shape = miniPlayerShape,
@@ -713,17 +720,6 @@ private fun MiniPlayerContent(
             modifier = if (reduceMotion) Modifier else Modifier.basicMarquee(),
           )
         }
-        val statusText =
-          when {
-            audiobook != null -> {
-              val author = audiobook.book.author.takeIf { it.isNotBlank() }
-              val durText = DateUtils.formatElapsedTime(audiobook.durationMs / 1000)
-              val posText = DateUtils.formatElapsedTime(totalPosSec().toLong())
-              val timeInfo = "$posText / $durText"
-              if (author != null) "$author • $timeInfo" else timeInfo
-            }
-            else -> stringResource(if (isPlaying) R.string.notification_playing else R.string.downloads_paused)
-          }
         Row(
           verticalAlignment = Alignment.CenterVertically,
           horizontalArrangement = Arrangement.spacedBy(4.dp),
@@ -737,14 +733,19 @@ private fun MiniPlayerContent(
               isBSet = isLoopBSet,
             )
           }
-          Text(
-            text = statusText,
-            style = MaterialTheme.typography.labelSmall,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            modifier = Modifier.weight(1f),
-          )
+          if (audiobook != null) {
+            MiniPlayerBookProgress(
+              author = audiobook.book.author.takeIf { it.isNotBlank() },
+              durationMs = audiobook.durationMs,
+              positionSeconds = { totalPosSec() },
+              modifier = Modifier.weight(1f),
+            )
+          } else {
+            MiniPlayerStatusText(
+              text = stringResource(if (isPlaying) R.string.notification_playing else R.string.downloads_paused),
+              modifier = Modifier.weight(1f),
+            )
+          }
         }
       }
 
@@ -832,6 +833,34 @@ private data class MiniPlayerArtwork(
   val motionArtwork: ByteArray? = null,
 )
 
+/** An audiobook's elapsed time ticks every second; reading it here keeps that off the whole card. */
+@Composable
+private fun MiniPlayerBookProgress(
+  author: String?,
+  durationMs: Long,
+  positionSeconds: () -> Float,
+  modifier: Modifier = Modifier,
+) {
+  val timeInfo =
+    "${DateUtils.formatElapsedTime(positionSeconds().toLong())} / ${DateUtils.formatElapsedTime(durationMs / 1000)}"
+  MiniPlayerStatusText(if (author != null) "$author • $timeInfo" else timeInfo, modifier)
+}
+
+@Composable
+private fun MiniPlayerStatusText(
+  text: String,
+  modifier: Modifier = Modifier,
+) {
+  Text(
+    text = text,
+    style = MaterialTheme.typography.labelSmall,
+    color = MaterialTheme.colorScheme.onSurfaceVariant,
+    maxLines = 1,
+    overflow = TextOverflow.Ellipsis,
+    modifier = modifier,
+  )
+}
+
 /** Only the current audio mini-player decodes motion frames; notifications remain static. */
 @Composable
 private fun rememberMiniPlayerArtwork(
@@ -890,11 +919,12 @@ private fun rememberMiniPlayerArtwork(
               motionArtwork = EmbeddedMotionArtwork.animatedBytes(pictureBytes),
             )
           } finally {
-            runCatching { retriever.release() }
+            val _ = runCatching { retriever.release() }
           }
         }.onFailure { error ->
           if (error is kotlinx.coroutines.CancellationException) throw error
-          app.gyrolet.mpvrx.utils.logging.Log.w("MiniPlayerArtwork", "Could not read audio artwork", error)
+          app.gyrolet.mpvrx.utils.logging.Log
+            .w("MiniPlayerArtwork", "Could not read audio artwork", error)
         }.getOrNull()
           ?: if (isLocalArtworkSource(pathOrUri)) {
             MiniPlayerArtwork(bitmap = repository.getArtwork(pathOrUri))

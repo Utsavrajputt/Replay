@@ -36,6 +36,18 @@ class AudioFeatures {
 
   @Volatile var centroid: Float = 0.35f
 
+  /** 0..1 confidence that a voice, sung or spoken, is present; held through gaps between words. */
+  @Volatile var voice: Float = 0f
+
+  /** 0..1 vocal activity that jumps with each syllable and fades within a few frames. */
+  @Volatile var vocal: Float = 0f
+
+  /** 1 for the capture in which a syllable or word starts, otherwise 0: the voice's [beat]. */
+  @Volatile var syllable: Float = 0f
+
+  /** 0..1 brightness of the latest syllable: dark vowels low, bright vowels and sibilants high. */
+  @Volatile var vocalTone: Float = 0.5f
+
   @Volatile var active: Boolean = false
 
   @Volatile var lastCaptureNanos: Long = 0L
@@ -138,6 +150,10 @@ class AudioFeatures {
     beat = 0f
     spectralFlux = 0f
     centroid = 0.35f
+    voice = 0f
+    vocal = 0f
+    syllable = 0f
+    vocalTone = 0.5f
     active = false
     lastCaptureNanos = 0L
     volumeScale = 1f
@@ -158,7 +174,10 @@ class AudioFeatures {
     treble *= factor
     energy *= factor
     spectralFlux *= factor
+    voice *= factor
+    vocal *= factor
     beat *= beatFactor
+    syllable *= beatFactor
     active = false
   }
 }

@@ -230,12 +230,13 @@ fun MediaLibraryContent(forceAudio: Boolean = false) {
       contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
       uri?.let {
-        runCatching {
-          context.contentResolver.takePersistableUriPermission(
-            it,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
-          )
-        }
+        val _ =
+          runCatching {
+            context.contentResolver.takePersistableUriPermission(
+              it,
+              Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+          }
         MediaUtils.playFile(it.toString(), context, "open_file")
       }
     }
@@ -292,12 +293,13 @@ fun MediaLibraryContent(forceAudio: Boolean = false) {
         return@rememberLauncherForActivityResult
       }
 
-      runCatching {
-        context.contentResolver.takePersistableUriPermission(
-          uri,
-          Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-        )
-      }
+      val _ =
+        runCatching {
+          context.contentResolver.takePersistableUriPermission(
+            uri,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+          )
+        }
 
       when {
         operationType.value != null -> {
@@ -813,6 +815,7 @@ fun MediaLibraryContent(forceAudio: Boolean = false) {
       itemCount = selectionManager.selectedCount,
       isOpen = deleteDialogOpen.value,
       itemType = if (mediaType == MediaLibraryType.Audio) "audio file" else "video",
+      itemNames = selectionManager.getSelectedItems().map { it.displayName },
       itemPaths = selectionManager.getSelectedItems().map { it.uri.toString() },
       totalSizeBytes = selectionManager.getSelectedItems().sumOf { it.size.coerceAtLeast(0L) }.takeIf { it > 0L },
     )

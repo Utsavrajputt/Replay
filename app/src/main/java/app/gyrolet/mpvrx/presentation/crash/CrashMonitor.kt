@@ -140,7 +140,7 @@ internal object CrashMonitor {
 
   /** A crash this process has already reported must not also count as an unexplained death. */
   fun clearSessionMarker(context: Context) {
-    runCatching { sessionMarker(context).delete() }
+    val _ = runCatching { sessionMarker(context).delete() }
   }
 
   // Android 10 and older keep no exit history. This marker exists only while the app is on screen,
@@ -155,14 +155,15 @@ internal object CrashMonitor {
   ) {
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) return
     worker.execute {
-      runCatching {
-        val marker = sessionMarker(context)
-        if (visible) {
-          marker.writeText("${Process.myPid()} ${bootCount(context)} ${System.currentTimeMillis()}")
-        } else {
-          marker.delete()
+      val _ =
+        runCatching {
+          val marker = sessionMarker(context)
+          if (visible) {
+            marker.writeText("${Process.myPid()} ${bootCount(context)} ${System.currentTimeMillis()}")
+          } else {
+            marker.delete()
+          }
         }
-      }
     }
   }
 
@@ -311,8 +312,10 @@ internal object CrashMonitor {
       ApplicationExitInfo.REASON_CRASH_NATIVE,
       ApplicationExitInfo.REASON_ANR,
       ApplicationExitInfo.REASON_INITIALIZATION_FAILURE,
-      ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE,
       -> true
+      // Cached-process kills for background resource limits do not reflect a user-facing crash.
+      ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE,
+      -> exit.importance < ActivityManager.RunningAppProcessInfo.IMPORTANCE_CACHED
       // Low memory or signal kills only matter when the user was looking at the app.
       ApplicationExitInfo.REASON_LOW_MEMORY,
       ApplicationExitInfo.REASON_SIGNALED,

@@ -82,14 +82,16 @@ import app.gyrolet.mpvrx.domain.thumbnail.ThumbnailRepository
 import app.gyrolet.mpvrx.domain.thumbnail.getArtwork
 import app.gyrolet.mpvrx.preferences.DownloadPreferences
 import app.gyrolet.mpvrx.preferences.preference.collectAsState
-import app.gyrolet.mpvrx.presentation.Screen
 import app.gyrolet.mpvrx.presentation.components.RemoteImage
+import app.gyrolet.mpvrx.ui.browser.LocalNavigationBarHeight
+import app.gyrolet.mpvrx.ui.browser.fab.FabPlacement
 import app.gyrolet.mpvrx.ui.browser.states.EmptyState
 import app.gyrolet.mpvrx.ui.icons.Icon
 import app.gyrolet.mpvrx.ui.icons.Icons
 import app.gyrolet.mpvrx.ui.theme.AppConnectedShapeTokens
 import app.gyrolet.mpvrx.ui.theme.ConnectedLayout
 import app.gyrolet.mpvrx.ui.theme.rememberConnectedShape
+import app.gyrolet.mpvrx.ui.utils.BottomOverlayAwareScreen
 import app.gyrolet.mpvrx.ui.utils.LocalBackStack
 import app.gyrolet.mpvrx.ui.utils.popSafely
 import app.gyrolet.mpvrx.utils.media.MediaUtils
@@ -103,7 +105,7 @@ import app.gyrolet.mpvrx.presentation.components.AppTextField as OutlinedTextFie
 import app.gyrolet.mpvrx.ui.components.AppToast as Toast
 
 @Serializable
-object DownloadsScreen : Screen {
+object DownloadsScreen : BottomOverlayAwareScreen {
   @OptIn(ExperimentalMaterial3Api::class)
   @Composable
   override fun Content() {
@@ -124,12 +126,13 @@ object DownloadsScreen : Screen {
     val locationPicker =
       rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri: Uri? ->
         if (uri == null) return@rememberLauncherForActivityResult
-        runCatching {
-          context.contentResolver.takePersistableUriPermission(
-            uri,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-          )
-        }
+        val _ =
+          runCatching {
+            context.contentResolver.takePersistableUriPermission(
+              uri,
+              Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+            )
+          }
         val resolved = downloadManager.locations.setLocationFromTree(uri)
         if (resolved == null) {
           Toast.makeText(context, R.string.downloads_location_invalid, Toast.LENGTH_LONG).show()
@@ -153,6 +156,7 @@ object DownloadsScreen : Screen {
       }
 
     Scaffold(
+      contentWindowInsets = FabPlacement.scaffoldInsets(),
       topBar = {
         TopAppBar(
           title = {
@@ -173,7 +177,8 @@ object DownloadsScreen : Screen {
     ) { padding ->
       LazyColumn(
         modifier = Modifier.fillMaxSize().padding(padding),
-        contentPadding = PaddingValues(horizontal = 16.dp, vertical = 12.dp),
+        contentPadding =
+          PaddingValues(start = 16.dp, top = 12.dp, end = 16.dp, bottom = LocalNavigationBarHeight.current + 12.dp),
         verticalArrangement = Arrangement.spacedBy(AppConnectedShapeTokens.spacing),
       ) {
         item(key = "overview") {
@@ -240,8 +245,14 @@ object DownloadsScreen : Screen {
           val activeYtdlp = matchingYtdlp.filter { category.matches(it) }
           val count = activeDownloads.size + activeYtdlp.size
           if (count == 0) continue
-          item(key = "header_$category") { SectionHeader(stringResource(category.label), count) }
-          itemsIndexed(activeYtdlp, key = { _, job -> "ytdlp_${job.id}" }) { index, job ->
+          item(key = "header_$category", contentType = "section_header") {
+            SectionHeader(stringResource(category.label), count)
+          }
+          itemsIndexed(
+            activeYtdlp,
+            key = { _, job -> "ytdlp_${job.id}" },
+            contentType = { _, _ -> "ytdlp_job" },
+          ) { index, job ->
             YtdlpJobRow(
               job = job,
               shape = rememberConnectedShape(index, count, ConnectedLayout.Vertical),
@@ -250,7 +261,11 @@ object DownloadsScreen : Screen {
               onRemove = { ytdlpEngine.remove(job.id) },
             )
           }
-          itemsIndexed(activeDownloads, key = { _, download -> "dl_${download.id}" }) { index, download ->
+          itemsIndexed(
+            activeDownloads,
+            key = { _, download -> "dl_${download.id}" },
+            contentType = { _, _ -> "active_download" },
+          ) { index, download ->
             ActiveDownloadRow(
               download = download,
               shape = rememberConnectedShape(index + activeYtdlp.size, count, ConnectedLayout.Vertical),
@@ -267,8 +282,13 @@ object DownloadsScreen : Screen {
         if (completedDownloads.isNotEmpty() || completedYtdlp.isNotEmpty()) {
           item(
             key = "completed_header",
+            contentType = "section_header",
           ) { SectionHeader(stringResource(R.string.downloads_completed_section), completedCount) }
-          itemsIndexed(completedYtdlp, key = { _, job -> "ytdlp_done_${job.id}" }) { index, job ->
+          itemsIndexed(
+            completedYtdlp,
+            key = { _, job -> "ytdlp_done_${job.id}" },
+            contentType = { _, _ -> "completed" },
+          ) { index, job ->
             CompletedRow(
               title = job.title,
               shape = rememberConnectedShape(index, completedCount, ConnectedLayout.Vertical),
@@ -286,7 +306,11 @@ object DownloadsScreen : Screen {
               },
             )
           }
-          itemsIndexed(completedDownloads, key = { _, download -> "dl_done_${download.id}" }) { index, download ->
+          itemsIndexed(
+            completedDownloads,
+            key = { _, download -> "dl_done_${download.id}" },
+            contentType = { _, _ -> "completed" },
+          ) { index, download ->
             CompletedRow(
               title = download.displayTitle,
               shape = rememberConnectedShape(index + completedYtdlp.size, completedCount, ConnectedLayout.Vertical),

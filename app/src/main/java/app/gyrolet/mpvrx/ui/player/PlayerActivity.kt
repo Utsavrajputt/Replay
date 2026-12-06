@@ -31,12 +31,14 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.provider.DocumentsContract
 import android.provider.MediaStore
+import android.view.Choreographer
 import android.view.KeyEvent
 import android.view.View
 import android.view.WindowManager
 import android.view.animation.PathInterpolator
 import androidx.activity.BackEventCompat
 import androidx.activity.OnBackPressedCallback
+import androidx.activity.SystemBarStyle
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
@@ -46,6 +48,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -118,6 +121,7 @@ import app.gyrolet.mpvrx.ui.player.ytdlp.YouTubeAuthenticationRecovery
 import app.gyrolet.mpvrx.ui.player.ytdlp.YtdlpManager
 import app.gyrolet.mpvrx.ui.remote.RemotePairingPrompt
 import app.gyrolet.mpvrx.ui.theme.AppMotion
+import app.gyrolet.mpvrx.ui.theme.DarkMode
 import app.gyrolet.mpvrx.ui.theme.MpvrxTheme
 import app.gyrolet.mpvrx.ui.torrent.torrentSelectionActivityClass
 import app.gyrolet.mpvrx.ui.tv.startForResultOrToast
@@ -162,6 +166,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
 import org.koin.android.ext.android.inject
@@ -170,6 +175,29 @@ import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
 import app.gyrolet.mpvrx.preferences.preference.collectAsState as collectPreferenceAsState
 import app.gyrolet.mpvrx.ui.components.AppToast as Toast
+
+/**
+ * Supplies Compose animations started from Activity lifecycle coroutines with a frame clock.
+ *
+ * lifecycleScope has a Main dispatcher but is not a composition scope, so Compose animation
+ * APIs that call withFrameNanos otherwise fail when predictive Back is cancelled.
+ */
+private object PlayerMonotonicFrameClock : MonotonicFrameClock {
+  override suspend fun <R> withFrameNanos(onFrame: (Long) -> R): R =
+    suspendCancellableCoroutine { continuation ->
+      val choreographer = Choreographer.getInstance()
+      val callback =
+        Choreographer.FrameCallback { frameTimeNanos ->
+          if (continuation.isActive) {
+            continuation.resumeWith(Result.success(onFrame(frameTimeNanos)))
+          }
+        }
+      choreographer.postFrameCallback(callback)
+      continuation.invokeOnCancellation {
+        choreographer.removeFrameCallback(callback)
+      }
+    }
+}
 
 /**
  * Main player activity that handles video playback using the MPV library.
@@ -454,6 +482,9 @@ class PlayerActivity :
   private var predictivePlayerSheetDrag: PlayerSheetDrag? = null
   private var predictivePlayerSheetRestoreJob: Job? = null
 
+  // The controls' opacity when a back gesture started previewing the player leaving; NaN otherwise.
+  private var predictiveBackControlsAlpha = Float.NaN
+
   // The player shrinks itself into the mini player before finishing; see PlayerSheetTransitions.
   private var sheetCollapse = SheetCollapse.NONE
   private var finishAfterSheetCollapse = false
@@ -611,6 +642,7 @@ class PlayerActivity :
               // Focus callbacks must not use the ordinary pause action: it abandons focus and can
               // erase the resume intent while Android is still dispatching a transient focus cycle.
               PlaybackSession.setPropertyBoolean("pause", true)
+              abandonAudioFocus()
             }
           }
 
@@ -676,10 +708,19 @@ class PlayerActivity :
     if (intent.action == MediaPlaybackService.ACTION_OPEN_PLAYER) {
       applyLiveSessionOrientation(isAudioHint = intent.getBooleanExtra("is_audio", false))
     }
-    enableEdgeToEdge()
+    val initialAudio =
+      isKnownAudioLaunch(intent) ||
+        (intent.action == MediaPlaybackService.ACTION_OPEN_PLAYER && intent.getBooleanExtra("is_audio", false))
+    val initialLightBars = initialAudio && !isAppDarkMode()
+    applyEdgeToEdge(isDarkBars = !initialLightBars, isAudio = initialAudio)
     super.onCreate(savedInstanceState)
-    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R && !isKnownAudioLaunch(intent)) {
-      applyLegacySystemBars(showStatus = false, showNavigation = false, isAudio = false)
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+      applyLegacySystemBars(
+        showStatus = initialAudio,
+        showNavigation = initialAudio,
+        isAudio = initialAudio,
+        lightBars = initialLightBars,
+      )
     }
     // Kick the multi-MB asset copy and the user mpv.conf SAF walk off the main thread first, so
     // they run concurrently with everything below instead of being joined inside setupMPV().
@@ -884,6 +925,13 @@ class PlayerActivity :
     if (attachedToCurrentSession && intent.getBooleanExtra(EXTRA_PLAYER_PRESENTATION_VIDEO, false)) {
       viewModel.setAudioPlayerPresentation(false)
       intent.removeExtra(EXTRA_PLAYER_PRESENTATION_VIDEO)
+    } else if (
+      attachedToCurrentSession &&
+      intent.action == MediaPlaybackService.ACTION_OPEN_PLAYER &&
+      intent.getBooleanExtra("is_audio", false) &&
+      !isCurrentMediaKnownAudio()
+    ) {
+      viewModel.setAudioPlayerPresentation(true)
     }
     if (!attachedToCurrentSession && !restoredSavedPlaylistItem && playlist.isNotEmpty()) {
       pendingSavedPlaylistSelection = null
@@ -975,8 +1023,10 @@ class PlayerActivity :
     lifecycleScope.launch {
       audioPreferences.audioOrientation.changes().drop(1).collect {
         if (isAudioLayoutShown() ||
-          (playerPreferences.orientation.get() == PlayerOrientation.Video &&
-            (viewModel.isAudioOnly.value || isCurrentMediaKnownAudio()))
+          (
+            playerPreferences.orientation.get() == PlayerOrientation.Video &&
+              (viewModel.isAudioOnly.value || isCurrentMediaKnownAudio())
+          )
         ) {
           setOrientation()
         }
@@ -1063,7 +1113,7 @@ class PlayerActivity :
           handleBackPress()
           if (sheetDrag != null && PlayerSheetTransitions.drag === sheetDrag) {
             predictivePlayerSheetRestoreJob =
-              lifecycleScope.launch {
+              lifecycleScope.launch(PlayerMonotonicFrameClock) {
                 if (pendingBackNavigationBackgroundTransition) delay(1_000L)
                 if (PlayerSheetTransitions.drag === sheetDrag) {
                   PlayerSheetTransitions.restoreDrag(sheetDrag, PlayerSheetTransitions.reducedMotion)
@@ -1107,6 +1157,9 @@ class PlayerActivity :
         return
       }
     }
+    // Only preview leaving when this Back leaves: not while it closes a panel, unlocks controls,
+    // or only asks to be pressed again.
+    if (predictiveBackControlsAlpha.isNaN() && !backLeavesPlayer()) return
     val root = binding.root
     val width = root.width
     val height = root.height
@@ -1119,12 +1172,23 @@ class PlayerActivity :
 
     root.animate().cancel()
     binding.controls.animate().cancel()
+    if (predictiveBackControlsAlpha.isNaN()) predictiveBackControlsAlpha = binding.controls.alpha
     root.pivotX = if (fromRightEdge) width.toFloat() else 0f
     root.pivotY = backEvent.touchY.coerceIn(0f, height.toFloat())
     root.scaleX = scale
     root.scaleY = scale
     root.translationX = direction * width * 0.04f * progress
-    binding.controls.alpha = 1f - (0.2f * progress)
+    binding.controls.alpha = predictiveBackControlsAlpha * (1f - (0.2f * progress))
+  }
+
+  /** Whether Back now leaves the player rather than changing something inside it. */
+  private fun backLeavesPlayer(): Boolean {
+    if (pendingBackNavigationBackgroundTransition) return false
+    if (viewModel.sheetShown.value != Sheets.None || viewModel.panelShown.value != Panels.None) return false
+    if (viewModel.areControlsLocked.value || (isTelevision && viewModel.controlsShown.value)) return false
+    if (!isReady || !gesturePreferences.confirmBackToExit.get()) return true
+    val previousPress = lastExitBackPressAtMs ?: return false
+    return android.os.SystemClock.elapsedRealtime() - previousPress in 0L..2_000L
   }
 
   private fun resetPredictiveBackProgress(animate: Boolean = true) {
@@ -1133,20 +1197,24 @@ class PlayerActivity :
       predictivePlayerSheetDrag = null
       if (animate && !PlayerSheetTransitions.reducedMotion && ValueAnimator.areAnimatorsEnabled()) {
         predictivePlayerSheetRestoreJob =
-          lifecycleScope.launch {
+          lifecycleScope.launch(PlayerMonotonicFrameClock) {
             PlayerSheetTransitions.restoreDrag(active, reduceMotion = false)
           }
       } else {
         PlayerSheetTransitions.cancelDrag(active)
       }
     }
+    // Back presses without a preview (keys, TV remotes, Android 13 and older) leave the views alone.
+    val controlsAlpha = predictiveBackControlsAlpha
+    if (controlsAlpha.isNaN()) return
+    predictiveBackControlsAlpha = Float.NaN
     binding.root.animate().cancel()
     binding.controls.animate().cancel()
     if (!animate || !ValueAnimator.areAnimatorsEnabled()) {
       binding.root.scaleX = 1f
       binding.root.scaleY = 1f
       binding.root.translationX = 0f
-      binding.controls.alpha = 1f
+      binding.controls.alpha = controlsAlpha
       return
     }
 
@@ -1159,7 +1227,7 @@ class PlayerActivity :
       .start()
     binding.controls
       .animate()
-      .alpha(1f)
+      .alpha(controlsAlpha)
       .setDuration(140L)
       .start()
   }
@@ -1177,14 +1245,15 @@ class PlayerActivity :
     }
     if (viewModel.sheetShown.value != Sheets.None || viewModel.panelShown.value != Panels.None) return false
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      runCatching {
-        setPictureInPictureParams(
-          android.app.PictureInPictureParams
-            .Builder()
-            .setAutoEnterEnabled(false)
-            .build(),
-        )
-      }
+      val _ =
+        runCatching {
+          setPictureInPictureParams(
+            android.app.PictureInPictureParams
+              .Builder()
+              .setAutoEnterEnabled(false)
+              .build(),
+          )
+        }
     }
     returnToBrowserAfterMinimize = true
     pendingBackNavigationBackgroundTransition = true
@@ -1243,7 +1312,7 @@ class PlayerActivity :
       !isTelevision &&
         !isMiniPlayerEnabled() &&
         isReady &&
-        playerPreferences.videoBackgroundPlayback.get() &&
+        (playerPreferences.videoBackgroundPlayback.get() || isAudioPresentationActive()) &&
         playerPreferences.videoBackgroundOnBack.get()
 
     if (!videoContinuesInBackground && isReady && gesturePreferences.confirmBackToExit.get()) {
@@ -1258,14 +1327,15 @@ class PlayerActivity :
     lastExitBackPressAtMs = null
 
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      runCatching {
-        setPictureInPictureParams(
-          android.app.PictureInPictureParams
-            .Builder()
-            .setAutoEnterEnabled(false)
-            .build(),
-        )
-      }
+      val _ =
+        runCatching {
+          setPictureInPictureParams(
+            android.app.PictureInPictureParams
+              .Builder()
+              .setAutoEnterEnabled(false)
+              .build(),
+          )
+        }
     }
 
     // Audio hands the live session to the mini player; a video with background playback on keeps
@@ -1806,7 +1876,10 @@ class PlayerActivity :
    */
   private fun isAudioLayoutShown(): Boolean =
     viewModel.playerPresentation.value
-      ?: when (PlaybackSession.queue.value.currentItem?.declaredMediaKind()) {
+      ?: when (
+        PlaybackSession.queue.value.currentItem
+          ?.declaredMediaKind()
+      ) {
         null -> isCurrentMediaKnownAudio()
         DeclaredPlaybackMediaKind.VIDEO -> false
         DeclaredPlaybackMediaKind.AUDIO -> true
@@ -1836,9 +1909,8 @@ class PlayerActivity :
   }
 
   private fun setupCastPlayback() {
-    // Use WeakReferences for all ViewModel-capturing lambdas to prevent
-    // CastPlaybackController.instance (static) from keeping PlayerViewModel alive
-    // after onCleared() — fixes a 21.5 kB retained chain.
+    // The Cast framework holds the session listener until release(); weak references keep a
+    // late callback from pinning PlayerViewModel after onCleared().
     val vmRef = java.lang.ref.WeakReference(viewModel)
     castPlaybackController =
       CastPlaybackController(
@@ -2179,20 +2251,21 @@ class PlayerActivity :
     }
 
     if (!keepBackgroundPlaybackAlive) {
-      // Start the terminal stop while the Surface is still valid. This closes the window where a
-      // late seek/video-reconfig could construct MediaCodec with a null native window.
+      // Detach the Surface before stopping asynchronously so MediaCodec/demuxer teardown does
+      // not block the main thread during Activity exit while the file browser resumes.
       viewModel.onMpvCoreStopping()
       MediaPlaybackService.prepareForMpvShutdown()
+      runCatching { player.releaseSurface() }
+        .onFailure { e -> Log.e(TAG, "Error releasing MPV surface", e) }
       if (!pipDismissalCommitted) {
         endBackgroundPlayback()
-        PlaybackSession.stop(clearQueue = true)
+        PlaybackSession.stopAsync(clearQueue = true)
       }
     } else {
       PlaybackSession.markBackground()
+      runCatching { player.releaseSurface() }
+        .onFailure { e -> Log.e(TAG, "Error releasing MPV surface", e) }
     }
-
-    runCatching { player.releaseSurface() }
-      .onFailure { e -> Log.e(TAG, "Error releasing MPV surface", e) }
   }
 
   private fun observePlaybackSessionQueue() {
@@ -2278,7 +2351,7 @@ class PlayerActivity :
     playbackDelayedForAudioFocus = false
     restoreDuckedAudioVolume()
     if (audioFocusRequestActive) {
-      audioFocusRequest?.let { req -> runCatching { audioManager.abandonAudioFocusRequest(req) } }
+      audioFocusRequest?.let { req -> val _ = runCatching { audioManager.abandonAudioFocusRequest(req) } }
     }
     audioFocusRequestActive = false
     holdsAudioFocus = false
@@ -2312,17 +2385,19 @@ class PlayerActivity :
 
   private fun cleanupReceivers() {
     if (noisyReceiverRegistered) {
-      runCatching {
-        unregisterReceiver(noisyReceiver)
-        noisyReceiverRegistered = false
-      }
+      val _ =
+        runCatching {
+          unregisterReceiver(noisyReceiver)
+          noisyReceiverRegistered = false
+        }
     }
 
     if (screenStateReceiverRegistered) {
-      runCatching {
-        unregisterReceiver(screenStateReceiver)
-        screenStateReceiverRegistered = false
-      }
+      val _ =
+        runCatching {
+          unregisterReceiver(screenStateReceiver)
+          screenStateReceiverRegistered = false
+        }
     }
   }
 
@@ -2387,6 +2462,7 @@ class PlayerActivity :
 
         // Clean up service when finishing
         if (!isBackgroundPlaybackSessionActive) {
+          player.isExiting = true
           endBackgroundPlayback()
         }
       }
@@ -2527,6 +2603,7 @@ class PlayerActivity :
 
         // Clean up service when finishing
         if (!isBackgroundPlaybackSessionActive) {
+          player.isExiting = true
           endBackgroundPlayback()
         }
       }
@@ -2551,7 +2628,9 @@ class PlayerActivity :
     if (viewModelHostAttached) viewModel.setAmbientLifecycleActive(false)
     if (!ownsPlaybackSession() || isChangingConfigurations) {
       cleanupReceivers()
-      if (::pipHelper.isInitialized) runCatching { pipHelper.onStop() }
+      if (::pipHelper.isInitialized) {
+        val _ = runCatching { pipHelper.onStop() }
+      }
       super.onStop()
       return
     }
@@ -2840,15 +2919,21 @@ class PlayerActivity :
     lifecycleScope.launch {
       repeatOnLifecycle(Lifecycle.State.STARTED) {
         combine(
-          viewModel.controlsShown,
-          viewModel.isAudioOnly,
-          playerPreferences.showSystemStatusBar.changes(),
-          playerPreferences.showSystemNavigationBar.changes(),
-        ) { controlsShown, isAudio, showStatus, showNavigation ->
-          listOf(controlsShown, isAudio, showStatus, showNavigation)
-        }.distinctUntilChanged().collect {
-          applySystemBarsForPlayback()
-        }
+          combine(
+            viewModel.controlsShown,
+            viewModel.isAudioOnly,
+            viewModel.playerPresentation,
+          ) { controlsShown, isAudio, presentation -> Triple(controlsShown, isAudio, presentation) },
+          combine(
+            playerPreferences.showSystemStatusBar.changes(),
+            playerPreferences.showSystemNavigationBar.changes(),
+            appearancePreferences.darkMode.changes(),
+          ) { showStatus, showNavigation, darkMode -> Triple(showStatus, showNavigation, darkMode) },
+        ) { playback, prefs -> playback to prefs }
+          .distinctUntilChanged()
+          .collect {
+            applySystemBarsForPlayback()
+          }
       }
     }
     binding.root.post { ViewCompat.requestApplyInsets(binding.root) }
@@ -2857,14 +2942,22 @@ class PlayerActivity :
   private fun handleSystemBarsVisibility(insets: WindowInsetsCompat) {
     val isAudio = isAudioLayoutShown()
     if (isAudio) {
+      val lightBars = !isAppDarkMode()
       cancelSystemBarsAutoHide()
       try {
-        windowInsetsController.apply {
-          systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
-          show(WindowInsetsCompat.Type.statusBars())
-          show(WindowInsetsCompat.Type.navigationBars())
-          isAppearanceLightStatusBars = false
-          isAppearanceLightNavigationBars = false
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          window.isNavigationBarContrastEnforced = true
+        }
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
+          applyLegacySystemBars(showStatus = true, showNavigation = true, isAudio = true, lightBars = lightBars)
+        } else {
+          windowInsetsController.apply {
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_DEFAULT
+            show(WindowInsetsCompat.Type.statusBars())
+            show(WindowInsetsCompat.Type.navigationBars())
+            isAppearanceLightStatusBars = lightBars
+            isAppearanceLightNavigationBars = lightBars
+          }
         }
       } catch (_: Exception) {
       }
@@ -2912,18 +3005,48 @@ class PlayerActivity :
     systemBarsAutoHideJob = null
   }
 
+  private fun isAppDarkMode(): Boolean =
+    when (appearancePreferences.darkMode.get()) {
+      DarkMode.Dark -> true
+      DarkMode.Light -> false
+      DarkMode.System ->
+        (resources.configuration.uiMode and Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+    }
+
+  private fun applyEdgeToEdge(
+    isDarkBars: Boolean,
+    isAudio: Boolean,
+  ) {
+    val barStyle =
+      SystemBarStyle.auto(
+        lightScrim = android.graphics.Color.TRANSPARENT,
+        darkScrim = android.graphics.Color.TRANSPARENT,
+      ) { isDarkBars }
+    enableEdgeToEdge(
+      statusBarStyle = barStyle,
+      navigationBarStyle = barStyle,
+    )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+      window.isNavigationBarContrastEnforced = isAudio
+    }
+  }
+
   private fun applySystemBarsForPlayback() {
     cancelSystemBarsAutoHide()
     if (isInPictureInPictureMode) return
 
     val isAudio = isAudioLayoutShown()
+    val lightBars = isAudio && !isAppDarkMode()
     val controlsVisible = viewModel.controlsShown.value
     val showStatus = isAudio || (controlsVisible && playerPreferences.showSystemStatusBar.get())
     val showNavigation = isAudio || (controlsVisible && playerPreferences.showSystemNavigationBar.get())
 
     try {
+      if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        window.isNavigationBarContrastEnforced = isAudio
+      }
       if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) {
-        applyLegacySystemBars(showStatus, showNavigation, isAudio)
+        applyLegacySystemBars(showStatus, showNavigation, isAudio, lightBars)
       } else {
         windowInsetsController.apply {
           systemBarsBehavior =
@@ -2945,8 +3068,8 @@ class PlayerActivity :
             hide(WindowInsetsCompat.Type.navigationBars())
           }
 
-          isAppearanceLightStatusBars = false
-          isAppearanceLightNavigationBars = false
+          isAppearanceLightStatusBars = lightBars
+          isAppearanceLightNavigationBars = lightBars
         }
       }
     } catch (e: Exception) {
@@ -2960,6 +3083,7 @@ class PlayerActivity :
     showStatus: Boolean,
     showNavigation: Boolean,
     isAudio: Boolean,
+    lightBars: Boolean = false,
   ) {
     val layoutFlags =
       View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN or
@@ -2972,6 +3096,10 @@ class PlayerActivity :
     if (!showStatus) requestedFlags = requestedFlags or View.SYSTEM_UI_FLAG_FULLSCREEN
     if (!showNavigation) requestedFlags = requestedFlags or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
     if (!isAudio) requestedFlags = requestedFlags or View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+    if (lightBars) {
+      requestedFlags =
+        requestedFlags or View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR or View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR
+    }
     window.decorView.apply {
       systemUiVisibility = (systemUiVisibility and managedFlags.inv()) or requestedFlags
     }
@@ -3265,7 +3393,7 @@ class PlayerActivity :
     // SurfaceHolder and View callbacks stay on the main thread even though the native core was
     // prepared in parallel.
     player.attachSessionSurface()
-    runCatching { PlaybackSession.setThumbnailJavaVM(applicationContext) }
+    val _ = runCatching { PlaybackSession.setThumbnailJavaVM(applicationContext) }
     mpvInitialized = true
     Log.d(TAG, "MPV initialized")
 
@@ -4244,11 +4372,14 @@ class PlayerActivity :
     if (!requestAudioFocus()) PlaybackSession.setPropertyBoolean("pause", true)
   }
 
-  /** Audio and audiobooks always keep playing in the background. */
+  private fun isAudioPresentationActive(): Boolean = viewModelHostAttached && viewModel.playerPresentation.value == true
+
+  /** Audio, audiobooks, and videos in Video-to-Audio mode always keep playing in the background. */
   private fun isAudioBackgroundPlayback(): Boolean =
     PlaybackSession.state.value.currentItem
       ?.audiobook != null ||
-      isCurrentPlaybackAudio()
+      isCurrentPlaybackAudio() ||
+      isAudioPresentationActive()
 
   /** A video keeps playing after Home, an app switch or screen-off with the switch on, or once. */
   private fun isBackgroundPlaybackEnabled(): Boolean =
@@ -4790,7 +4921,7 @@ class PlayerActivity :
   }
 
   override fun reloadCurrentYtdlSubtitles(): Boolean {
-    if (MpvConfigOverridePolicy.isOwnedByMpvConf("ytdl-raw-options")) return false
+    // Cookie import must retry YouTube even when mpv.conf owns the yt-dlp option group.
     return reloadCurrentYtdlPlayback()
   }
 
@@ -4927,6 +5058,7 @@ class PlayerActivity :
   override fun onConfigurationChanged(newConfig: Configuration) {
     super.onConfigurationChanged(newConfig)
     if (!mpvInitialized) return
+    applySystemBarsForPlayback()
     updateOrientationForWindow()
     viewModel.onOrientationChanged()
     if (isReady) {
@@ -5052,7 +5184,7 @@ class PlayerActivity :
       PlaybackSession.state.value.currentItem
         ?.audiobook != null
     if (AudiobookPlayback.handleEndOfFile()) return
-    val repeatMode = if (isAudiobook) RepeatMode.OFF else viewModel.repeatMode.value
+    val repeatMode = if (isAudiobook) RepeatMode.OFF else PlaybackSession.queue.value.repeatMode
     if (repeatMode == RepeatMode.ONE) {
       restartCurrentAtEof()
       return
@@ -5288,7 +5420,6 @@ class PlayerActivity :
         if (!isReady) {
           isReady = true
         }
-        viewModel.onVideoLoadCompleted()
       }
 
       MPVLib.MpvEvent.MPV_EVENT_END_FILE -> {
@@ -5688,12 +5819,13 @@ class PlayerActivity :
           }
 
           if (!isJellyfinLaunchSource(sourceIntent)) {
-            runCatching {
-              networkStreamEntryRepository.saveNormalEntry(
-                canonicalSourceUri = url,
-                fileName = betterFilename,
-              )
-            }
+            val _ =
+              runCatching {
+                networkStreamEntryRepository.saveNormalEntry(
+                  canonicalSourceUri = url,
+                  fileName = betterFilename,
+                )
+              }
           }
         }
       } catch (e: Exception) {
@@ -6414,7 +6546,7 @@ class PlayerActivity :
           }
           PlaybackSession.markForeground()
           isReady = PlaybackSession.state.value.phase == PlaybackPhase.READY
-          if (isReady) viewModel.onVideoLoadCompleted()
+          if (isReady && viewModel.isOpeningMedia.value) viewModel.onVideoLoadCompleted()
           applyPlaybackBrightnessPolicy(isAudio = isCurrentMediaKnownAudio())
           applyLiveSessionOrientation(isAudioHint = isCurrentMediaKnownAudio())
           setOrientation()
@@ -7665,6 +7797,7 @@ class PlayerActivity :
   private fun isKnownAudioLaunch(sourceIntent: Intent): Boolean =
     sourceIntent.getBooleanExtra("is_audio", false) ||
       sourceIntent.type?.startsWith("audio/") == true ||
+      HttpUtils.isDirectRadioUrl(sourceIntent.data) ||
       HttpUtils.isMusicStreamingUrl(sourceIntent.dataString) ||
       sequenceOf(sourceIntent.dataString, sourceIntent.getStringExtra("local_media_path"))
         .filterNotNull()
@@ -7974,7 +8107,9 @@ class PlayerActivity :
       ) {
         val binder = service as? MediaPlaybackService.MediaPlaybackBinder ?: return
         if (!serviceBound || !ownsPlaybackSession()) {
-          if (serviceBound) runCatching { unbindService(this) }
+          if (serviceBound) {
+            val _ = runCatching { unbindService(this) }
+          }
           serviceBound = false
           return
         }
@@ -8047,7 +8182,7 @@ class PlayerActivity :
           putExtra("media_uri", it.originalUri)
           putExtra("media_identifier", it.stableId)
         }
-        putExtra("audio_background_playback", isCurrentPlaybackAudio())
+        putExtra("audio_background_playback", isAudioBackgroundPlayback())
         putExtra(
           MediaPlaybackService.EXTRA_EXTERNAL_DISPLAY_ACTIVE,
           externalDisplayManager?.isActive == true,
@@ -8107,14 +8242,15 @@ class PlayerActivity :
   fun playInBackgroundOnce() {
     if (!mpvInitialized || !ownsPlaybackSession() || !isReady || isFinishing || isDestroyed) return
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
-      runCatching {
-        setPictureInPictureParams(
-          android.app.PictureInPictureParams
-            .Builder()
-            .setAutoEnterEnabled(false)
-            .build(),
-        )
-      }
+      val _ =
+        runCatching {
+          setPictureInPictureParams(
+            android.app.PictureInPictureParams
+              .Builder()
+              .setAutoEnterEnabled(false)
+              .build(),
+          )
+        }
     }
     backgroundPlaybackOnce = true
     if (!moveTaskToBack(true)) {
@@ -8427,7 +8563,7 @@ class PlayerActivity :
       identifier = notificationIdentifier,
     )
     // Mirror playlist state into the service so the notification tap-intent can restore it
-    service.setPlaylistInfo(isAudio = isCurrentPlaybackAudio())
+    service.setPlaylistInfo(isAudio = isAudioBackgroundPlayback())
 
     if (!updateThumbnail || !isReady || thumbnailKey.isBlank()) return
     if (thumbnailKey == lastBackgroundThumbnailKey || thumbnailKey == pendingBackgroundThumbnailKey) return
@@ -8630,12 +8766,13 @@ class PlayerActivity :
       if (HttpUtils.isNetworkStream(uri) && !isJellyfinLaunchSource(intent)) {
         val streamTitle = videoTitle?.takeIf { !HttpUtils.isLikelyJunkTitle(it) } ?: resolvedName
         if (!HttpUtils.isLikelyJunkTitle(streamTitle)) {
-          runCatching {
-            networkStreamEntryRepository.saveNormalEntry(
-              canonicalSourceUri = uri.toString(),
-              fileName = streamTitle,
-            )
-          }
+          val _ =
+            runCatching {
+              networkStreamEntryRepository.saveNormalEntry(
+                canonicalSourceUri = uri.toString(),
+                fileName = streamTitle,
+              )
+            }
         }
       }
 

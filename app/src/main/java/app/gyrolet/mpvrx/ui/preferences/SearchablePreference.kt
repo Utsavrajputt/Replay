@@ -1765,11 +1765,29 @@ object SearchablePreferences {
         category = "Appearance",
         screen = AppearancePreferencesScreen,
         anchorItemIndex = 9,
-        SearchEntrySpec(R.string.pref_anim_controls_style_title, listOf("animation", "controls", "fade", "slide")),
-        SearchEntrySpec(R.string.pref_anim_video_open_title, listOf("animation", "video", "opening", "launch")),
         SearchEntrySpec(
-          R.string.pref_anim_screen_nav_style_title,
-          listOf("animation", "screen", "navigation", "transition"),
+          R.string.pref_anim_controls_style_title,
+          listOf("animation", "controls", "fade", "slide", "cinematic", "bounce"),
+        ),
+        SearchEntrySpec(
+          R.string.pref_anim_video_open_title,
+          listOf("animation", "video", "opening", "launch", "cinematic", "iris", "curtain", "fade"),
+        ),
+        SearchEntrySpec(
+          R.string.pref_anim_back_style_title,
+          listOf(
+            "animation",
+            "back",
+            "gesture",
+            "predictive",
+            "screen",
+            "navigation",
+            "transition",
+            "expressive",
+            "peek",
+            "card",
+            "fade",
+          ),
         ),
         SearchEntrySpec(R.string.pref_anim_speed_title, listOf("animation", "speed", "duration", "motion")),
       )
@@ -2747,6 +2765,14 @@ object SearchablePreferences {
           anchorItemIndex = 0,
           SearchEntrySpec(R.string.ui_auto_check_for_updates, listOf("update", "automatic", "startup")),
         )
+        if (!app.gyrolet.mpvrx.BuildConfig.DEBUG) {
+          addSearchEntries(
+            category = "About",
+            screen = AboutScreen,
+            anchorItemIndex = 0,
+            SearchEntrySpec(R.string.update_use_ci_builds, listOf("update", "channel", "CI", "nightly", "rollback")),
+          )
+        }
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
           addSearchEntries(
             category = "About",

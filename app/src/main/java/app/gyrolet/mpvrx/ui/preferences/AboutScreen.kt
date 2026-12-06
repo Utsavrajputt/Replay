@@ -72,10 +72,12 @@ import app.gyrolet.mpvrx.R
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.luminance
 import app.gyrolet.mpvrx.ui.celestial.CelestialHeaderBackground
+import app.gyrolet.mpvrx.domain.update.UpdateManager
 import app.gyrolet.mpvrx.presentation.crash.CrashActivity.Companion.collectDeviceInfo
 import app.gyrolet.mpvrx.ui.components.IconSwitch
 import app.gyrolet.mpvrx.ui.icons.Icon
 import app.gyrolet.mpvrx.ui.icons.Icons
+import app.gyrolet.mpvrx.ui.preferences.components.SwitchPreference
 import app.gyrolet.mpvrx.ui.update.UpdateViewModel
 import app.gyrolet.mpvrx.ui.utils.LocalBackStack
 import app.gyrolet.mpvrx.ui.utils.navigateTo
@@ -93,9 +95,14 @@ object AboutScreen : ScrollableSettingsScreen {
   override fun Content() {
     val context = LocalContext.current
     val backstack = LocalBackStack.current
-    val packageManager: PackageManager = context.packageManager
-    val packageInfo = packageManager.getPackageInfo(context.packageName, 0)
-    val versionName = packageInfo.versionName?.substringBefore('-') ?: BuildConfig.VERSION_NAME
+    // A binder call to the package manager, and the installed version cannot change while this shows.
+    val versionName =
+      remember(context) {
+        context.packageManager
+          .getPackageInfo(context.packageName, 0)
+          .versionName
+          ?.substringBefore('-') ?: BuildConfig.VERSION_NAME
+      }
     val buildType = BuildConfig.BUILD_TYPE
     val githubRepoUrl = stringResource(R.string.github_repo_url)
     val privacyPolicyUrl = stringResource(R.string.privacy_policy_url)
@@ -554,45 +561,51 @@ object AboutScreen : ScrollableSettingsScreen {
           PreferenceCard {
             val isAutoUpdateEnabled by updateViewModel.isAutoUpdateEnabled.collectAsState()
             val isAutoInstallEnabled by updateViewModel.isAutoInstallEnabled.collectAsState()
-            Row(
-              modifier =
-                Modifier
-                  .fillMaxWidth()
-                  .settingsSearchTarget(R.string.ui_auto_check_for_updates)
-                  .clickable { updateViewModel.toggleAutoUpdate(!isAutoUpdateEnabled) }
-                  .padding(16.dp),
-              verticalAlignment = Alignment.CenterVertically,
-              horizontalArrangement = Arrangement.SpaceBetween,
-            ) {
-              Column(
-                modifier = Modifier.weight(1f),
-              ) {
-                Text(
-                  text =
-                    androidx.compose.ui.res.stringResource(
-                      app.gyrolet.mpvrx.R.string.ui_auto_check_for_updates,
-                    ),
-                  style = MaterialTheme.typography.titleMedium,
-                  fontWeight = FontWeight.SemiBold,
-                  color = cs.onSurface,
-                )
-                Spacer(modifier = Modifier.height(2.dp))
-                Text(
-                  text =
-                    androidx.compose.ui.res.stringResource(
-                      app.gyrolet.mpvrx.R.string.ui_check_on_startup,
-                    ),
-                  style = MaterialTheme.typography.bodyMedium,
-                  color = cs.outline,
-                )
-              }
-              IconSwitch(
-                checked = isAutoUpdateEnabled,
-                onCheckedChange = { updateViewModel.toggleAutoUpdate(it) },
+            val usesCiUpdates by updateViewModel.usesCiUpdates.collectAsState()
+            if (UpdateManager.supportsCiUpdates) {
+              val updateState by updateViewModel.uiState.collectAsState()
+              SwitchPreference(
+                title = { Text(stringResource(R.string.update_use_ci_builds)) },
+                summary = { Text(stringResource(R.string.update_use_ci_builds_summary)) },
+                value = usesCiUpdates,
+                onValueChange = updateViewModel::toggleCiUpdates,
+                enabled = !updateState.isDownloading && !updateState.isInstalling && !updateState.awaitingApproval,
+                modifier = Modifier.settingsSearchTarget(R.string.update_use_ci_builds),
               )
             }
+            if (!usesCiUpdates) {
+              Row(
+                modifier =
+                  Modifier
+                    .fillMaxWidth()
+                    .settingsSearchTarget(R.string.ui_auto_check_for_updates)
+                    .clickable { updateViewModel.toggleAutoUpdate(!isAutoUpdateEnabled) }
+                    .padding(16.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween,
+              ) {
+                Column(modifier = Modifier.weight(1f)) {
+                  Text(
+                    text = stringResource(R.string.ui_auto_check_for_updates),
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = cs.onSurface,
+                  )
+                  Spacer(modifier = Modifier.height(2.dp))
+                  Text(
+                    text = stringResource(R.string.ui_check_on_startup),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = cs.outline,
+                  )
+                }
+                IconSwitch(
+                  checked = isAutoUpdateEnabled,
+                  onCheckedChange = { updateViewModel.toggleAutoUpdate(it) },
+                )
+              }
+            }
 
-            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
+            if (!usesCiUpdates && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.S) {
               Row(
                 modifier =
                   Modifier

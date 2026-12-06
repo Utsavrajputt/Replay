@@ -146,8 +146,9 @@ fun PlaylistActionSheet(
       modifier =
         Modifier
           .fillMaxWidth()
-          .padding(horizontal = 16.dp, vertical = 12.dp)
-          .verticalScroll(rememberScrollState()),
+          .padding(start = 16.dp, end = 16.dp, bottom = 12.dp)
+          .verticalScroll(rememberScrollState())
+          .padding(top = 12.dp),
       verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
       Card(
@@ -390,7 +391,7 @@ fun PlaylistActionSheet(
             if (playlistName.isNotBlank()) {
               coroutineScope.launch {
                 try {
-                  onCreatePlaylist(playlistName.trim())
+                  val _ = onCreatePlaylist(playlistName.trim())
                   app.gyrolet.mpvrx.ui.components.AppToast
                     .makeText(
                       context,

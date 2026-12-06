@@ -626,66 +626,88 @@ fun SubtitleTrackRow(
       pressed = pressed,
     )
   val badges = subtitleTrackBadges(track, selectionIndicator, isExternal)
+  val toggleModifier =
+    Modifier
+      .tvFocusHighlight(shape)
+      .appPressFeedback(interactionSource, pressedScale = 0.985f)
+      .clip(shape)
+      .toggleable(
+        value = isSelected,
+        role = Role.Checkbox,
+        interactionSource = interactionSource,
+        indication = androidx.compose.material3.ripple(),
+        onValueChange = { selected ->
+          onToggle()
+          haptics.selection(selected)
+        },
+      )
   Surface(
     modifier =
       modifier
         .fillMaxWidth()
         .padding(horizontal = 10.dp, vertical = 1.dp)
-        .tvFocusHighlight(shape)
-        .appPressFeedback(interactionSource, pressedScale = 0.985f)
-        .clip(shape)
-        .toggleable(
-          value = isSelected,
-          role = Role.Checkbox,
-          interactionSource = interactionSource,
-          indication = androidx.compose.material3.ripple(),
-          onValueChange = { selected ->
-            onToggle()
-            haptics.selection(selected)
-          },
-        ),
+        .then(if (isExternal) Modifier.clip(shape) else toggleModifier),
     shape = shape,
     color = containerColor,
   ) {
     Row(
-      modifier = Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 5.dp),
+      modifier = Modifier.fillMaxWidth(),
       verticalAlignment = Alignment.CenterVertically,
-      horizontalArrangement = Arrangement.spacedBy(10.dp),
     ) {
-      if (isTelevision) {
-        RadioButton(selected = isSelected, onClick = null)
-      } else {
-        Checkbox(checked = isSelected, onCheckedChange = null)
-      }
-      Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
-        Text(
-          text = getTrackTitle(track),
-          style = if (isSelected) MaterialTheme.typography.bodyMediumEmphasized else MaterialTheme.typography.bodyMedium,
-          color =
-            if (isSelected) {
-              MaterialTheme.colorScheme.onSecondaryContainer
-            } else {
-              MaterialTheme.colorScheme.onSurface
-            },
-        )
-        TrackBadgeFlow(badges = badges, selected = isSelected)
-      }
-      if (isCurrentlyTranslating) {
-        androidx.compose.material3.CircularProgressIndicator(
-          modifier = Modifier.size(MaterialTheme.spacing.large),
-          strokeWidth = MaterialTheme.spacing.smaller,
-        )
-      }
-      if (isExternal) {
-        if (translationEnabled) {
-          PlayerSheetAction(
-            icon = Icons.RoundedFilled.Translate,
-            label = stringResource(R.string.ui_translate),
-            onClick = onTranslate,
-            enabled = !isCurrentlyTranslating,
+      Row(
+        modifier =
+          Modifier
+            .weight(1f)
+            .then(if (isExternal) toggleModifier else Modifier)
+            .padding(horizontal = 10.dp, vertical = 5.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+      ) {
+        if (isTelevision) {
+          RadioButton(selected = isSelected, onClick = null)
+        } else {
+          Checkbox(checked = isSelected, onCheckedChange = null)
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(1.dp)) {
+          Text(
+            text = getTrackTitle(track),
+            style =
+              if (isSelected) {
+                MaterialTheme.typography.bodyMediumEmphasized
+              } else {
+                MaterialTheme.typography.bodyMedium
+              },
+            color =
+              if (isSelected) {
+                MaterialTheme.colorScheme.onSecondaryContainer
+              } else {
+                MaterialTheme.colorScheme.onSurface
+              },
+          )
+          TrackBadgeFlow(badges = badges, selected = isSelected)
+        }
+        if (isCurrentlyTranslating) {
+          androidx.compose.material3.CircularProgressIndicator(
+            modifier = Modifier.size(MaterialTheme.spacing.large),
+            strokeWidth = MaterialTheme.spacing.smaller,
           )
         }
-        PlayerSheetAction(Icons.RoundedFilled.Delete, stringResource(R.string.ui_remove), onRemove)
+      }
+      if (isExternal) {
+        Row(
+          modifier = Modifier.padding(end = 8.dp),
+          verticalAlignment = Alignment.CenterVertically,
+        ) {
+          if (translationEnabled) {
+            PlayerSheetAction(
+              icon = Icons.RoundedFilled.Translate,
+              label = stringResource(R.string.ui_translate),
+              onClick = onTranslate,
+              enabled = !isCurrentlyTranslating,
+            )
+          }
+          PlayerSheetAction(Icons.RoundedFilled.Delete, stringResource(R.string.ui_remove), onRemove)
+        }
       }
     }
   }

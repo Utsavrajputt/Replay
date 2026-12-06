@@ -128,6 +128,7 @@ import app.gyrolet.mpvrx.ui.securefolder.SecureFolderGateScreen
 import app.gyrolet.mpvrx.ui.theme.AppMotion
 import app.gyrolet.mpvrx.ui.tv.focusableWhen
 import app.gyrolet.mpvrx.ui.tv.isTelevision
+import app.gyrolet.mpvrx.ui.utils.BottomOverlayAwareScreen
 import app.gyrolet.mpvrx.ui.utils.LocalBackStack
 import app.gyrolet.mpvrx.ui.utils.calculateResponsiveGridSpans
 import app.gyrolet.mpvrx.ui.utils.navigateTo
@@ -175,7 +176,7 @@ object FileSystemBrowserRootScreen : app.gyrolet.mpvrx.presentation.Screen {
 @Serializable
 data class FileSystemDirectoryScreen(
   val path: String,
-) : app.gyrolet.mpvrx.presentation.Screen {
+) : BottomOverlayAwareScreen {
   @OptIn(ExperimentalPermissionsApi::class)
   @Composable
   override fun Content() {
@@ -378,6 +379,16 @@ fun FileSystemBrowserScreen(path: String? = null) {
     )
   }
 
+  // As in Folder mode, Play Store builds can browse the folders the user granted without media access.
+  val selectedTreeUris by foldersPreferences.scopedHiddenFolderUris.collectAsState()
+  val includeSelectedFolders by foldersPreferences.includeNoMediaFolders.collectAsState()
+  val treeHiddenScanEnabled by foldersPreferences.treeHiddenScanEnabled.collectAsState()
+  val canBrowseSelectedFolders =
+    app.gyrolet.mpvrx.BuildConfig.SCOPED_STORAGE_ONLY &&
+      includeSelectedFolders &&
+      treeHiddenScanEnabled &&
+      selectedTreeUris.isNotEmpty()
+
   app.gyrolet.mpvrx.ui.browser
     .NavigationBarSelectionEffect(isInSelectionMode)
   val isActiveRoot = isAppRoot && app.gyrolet.mpvrx.ui.utils.LocalNavigationPageActive.current
@@ -404,12 +415,13 @@ fun FileSystemBrowserScreen(path: String? = null) {
       contract = ActivityResultContracts.OpenDocument(),
     ) { uri ->
       uri?.let {
-        runCatching {
-          context.contentResolver.takePersistableUriPermission(
-            it,
-            Intent.FLAG_GRANT_READ_URI_PERMISSION,
-          )
-        }
+        val _ =
+          runCatching {
+            context.contentResolver.takePersistableUriPermission(
+              it,
+              Intent.FLAG_GRANT_READ_URI_PERMISSION,
+            )
+          }
         MediaUtils.playFile(it.toString(), context, "open_file")
       }
     }
@@ -421,12 +433,13 @@ fun FileSystemBrowserScreen(path: String? = null) {
     ) { uri ->
       if (uri == null || operationType.value == null) return@rememberLauncherForActivityResult
 
-      runCatching {
-        context.contentResolver.takePersistableUriPermission(
-          uri,
-          Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
-        )
-      }
+      val _ =
+        runCatching {
+          context.contentResolver.takePersistableUriPermission(
+            uri,
+            Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION,
+          )
+        }
 
       coroutineScope.launch {
         val op = operationType.value
@@ -840,7 +853,10 @@ fun FileSystemBrowserScreen(path: String? = null) {
       },
     ) { padding ->
       Box(modifier = Modifier.padding(padding)) {
-        if (isArchiveBrowser || (isPermissionSetupCompleted && permissionState.status == PermissionStatus.Granted)) {
+        if (isArchiveBrowser ||
+          (isPermissionSetupCompleted && permissionState.status == PermissionStatus.Granted) ||
+          canBrowseSelectedFolders
+        ) {
           if (isSearching) {
             // Show search results
             FileSystemSearchContent(

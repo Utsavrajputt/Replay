@@ -445,23 +445,34 @@ fun M3UVideoCard(
                       add(formatVideoCardDate(media.dateModified))
                     }
                     if (!media.isAudio) {
-                      if (displayConfig.showResolutionChip) add(media.resolution.substringBefore('@').trim())
+                      if (displayConfig.showResolutionChip) {
+                        add(media.resolution.substringBefore('@').trim())
+                      }
                       if (displayConfig.showFramerateInResolution && media.fps.isFinite() && media.fps > 0f) {
                         add("${media.fps} FPS")
                       }
-                      if (displayConfig.showCodecSupportIndicator) add(media.videoCodec)
-                      if (showSubtitleIndicator && media.hasEmbeddedSubtitles) add(media.subtitleCodec)
+                      if (displayConfig.showCodecSupportIndicator) {
+                        add(media.videoCodec)
+                      }
+                      if (showSubtitleIndicator && media.hasEmbeddedSubtitles) {
+                        addAll(
+                          media.subtitleCodec
+                            .split(" ")
+                            .filter(String::isNotBlank)
+                            .ifEmpty { listOf("TEXT") },
+                        )
+                      }
                     }
                   }
                 }.filter { it.isNotBlank() && it != "--" && it != "0 B" }
               fields.forEach { field ->
                 Text(
                   text = field,
-                  style = MaterialTheme.typography.labelSmall,
                   modifier =
                     Modifier
                       .background(MaterialTheme.colorScheme.surfaceContainerHigh, AppShapeScale.small)
                       .padding(horizontal = 8.dp, vertical = 4.dp),
+                  style = MaterialTheme.typography.labelSmall,
                   color = MaterialTheme.colorScheme.onSurface,
                   maxLines = 1,
                 )

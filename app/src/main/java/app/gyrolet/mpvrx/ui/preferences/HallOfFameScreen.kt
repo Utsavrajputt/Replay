@@ -48,11 +48,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
-import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.pluralStringResource
@@ -354,7 +354,7 @@ object HallOfFameScreen : ScrollableSettingsScreen {
 
             item(key = "github", span = { GridItemSpan(maxLineSpan) }) {
               TextButton(
-                onClick = { runCatching { uriHandler.openUri("$githubRepoUrl/graphs/contributors") } },
+                onClick = { val _ = runCatching { uriHandler.openUri("$githubRepoUrl/graphs/contributors") } },
                 modifier = Modifier.fillMaxWidth(),
               ) {
                 Text(stringResource(R.string.hall_of_fame_view_github))
@@ -468,7 +468,7 @@ private fun <T> LazyGridScope.creditsSection(
         if (state.failed) {
           Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             TextButton(onClick = onRetry) { Text(stringResource(R.string.contributors_retry)) }
-            TextButton(onClick = { runCatching { uriHandler.openUri(activityUrl) } }) {
+            TextButton(onClick = { val _ = runCatching { uriHandler.openUri(activityUrl) } }) {
               Text(stringResource(R.string.hall_of_fame_view_github))
             }
           }
@@ -928,7 +928,7 @@ private fun CountPill(
       Icon(
         Icons.RoundedFilled.ExpandMore,
         stringResource(if (expanded) R.string.hall_of_fame_hide_section else R.string.hall_of_fame_show_section),
-        Modifier.size(18.dp).rotate(arrowRotation),
+        Modifier.size(18.dp).graphicsLayer { rotationZ = arrowRotation },
         tint = colors.onPrimaryContainer,
       )
     }
@@ -945,7 +945,7 @@ private fun Modifier.profileClickable(
   val uriHandler = LocalUriHandler.current
   val label = stringResource(R.string.hall_of_fame_view_profile, name)
   return clickable(enabled = profileUrl != null, role = Role.Button, onClickLabel = label) {
-    profileUrl?.let { runCatching { uriHandler.openUri(it) } }
+    profileUrl?.let { val _ = runCatching { uriHandler.openUri(it) } }
   }
 }
 

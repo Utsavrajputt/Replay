@@ -65,8 +65,10 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawOutline
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
@@ -93,6 +95,7 @@ import app.gyrolet.mpvrx.ui.browser.music.SharedMusicTrackListItem
 import app.gyrolet.mpvrx.ui.icons.Icon
 import app.gyrolet.mpvrx.ui.icons.Icons
 import app.gyrolet.mpvrx.ui.player.PlaybackSession
+import app.gyrolet.mpvrx.ui.player.controls.components.MediaFormatBadges
 import app.gyrolet.mpvrx.ui.player.controls.components.rememberTvInitialFocusRequester
 import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusGroup
 import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusHighlight
@@ -569,17 +572,34 @@ fun JellyfinDetailSheet(
           }
 
           // Quality Badge (4K / HDR)
-          item.qualityBadge?.let { badge ->
+          val detailQualityBadges = remember(item.videoResolution, item.videoHdrType) { item.qualityFormatBadges() }
+          if (detailQualityBadges.isNotEmpty()) {
             Surface(
               shape = RoundedCornerShape(6.dp),
               color = MaterialTheme.colorScheme.primaryContainer,
             ) {
-              Text(
-                text = badge,
-                style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                color = MaterialTheme.colorScheme.onPrimaryContainer,
+              MediaFormatBadges(
+                badges = detailQualityBadges,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                foreground = MaterialTheme.colorScheme.onPrimaryContainer,
+                background = MaterialTheme.colorScheme.primaryContainer,
+                logoHeight = 16.dp,
+                badgeSpacing = 6.dp,
               )
+            }
+          } else {
+            item.qualityBadge?.let { badge ->
+              Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = MaterialTheme.colorScheme.primaryContainer,
+              ) {
+                Text(
+                  text = badge,
+                  style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                  color = MaterialTheme.colorScheme.onPrimaryContainer,
+                  modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp),
+                )
+              }
             }
           }
         }
@@ -1310,6 +1330,18 @@ fun JellyfinDetailSheet(
             value?.trim()?.takeIf(String::isNotEmpty)?.let { label to it }
           }
         if (technicalDetails.isNotEmpty()) {
+          val technicalBadges =
+            remember(
+              item.container,
+              item.videoResolution,
+              item.videoCodec,
+              item.videoHdrType,
+              item.audioCodec,
+              item.audioCodecProfile,
+              item.audioChannels,
+            ) {
+              item.technicalFormatBadges()
+            }
           Column(modifier = Modifier.fillMaxWidth()) {
             Text(
               text = stringResource(R.string.jellyfin_technical_details),
@@ -1318,6 +1350,16 @@ fun JellyfinDetailSheet(
               fontWeight = FontWeight.SemiBold,
               color = MaterialTheme.colorScheme.onSurface,
             )
+            if (technicalBadges.isNotEmpty()) {
+              MediaFormatBadges(
+                badges = technicalBadges,
+                modifier = Modifier.padding(bottom = 8.dp),
+                foreground = MaterialTheme.colorScheme.onSurface,
+                background = MaterialTheme.colorScheme.surfaceContainerLow,
+                logoHeight = 18.dp,
+                rowSpacing = 6.dp,
+              )
+            }
             technicalDetails.forEachIndexed { index, (label, value) ->
               if (index > 0) {
                 HorizontalDivider(
@@ -1432,7 +1474,7 @@ private fun JellyfinCreditsRow(
 @Composable
 private fun GhostBlock(modifier: Modifier = Modifier) {
   val transition = rememberInfiniteTransition(label = "ghost_pulse")
-  val alpha by transition.animateFloat(
+  val pulseAlpha by transition.animateFloat(
     initialValue = 0.35f,
     targetValue = 0.8f,
     animationSpec =
@@ -1442,12 +1484,14 @@ private fun GhostBlock(modifier: Modifier = Modifier) {
       ),
     label = "ghost_alpha",
   )
+  val color = MaterialTheme.colorScheme.surfaceContainerHigh
+  // Read the pulse while drawing so each block redraws without recomposing.
   Box(
     modifier =
-      modifier.background(
-        MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = alpha),
-        RoundedCornerShape(10.dp),
-      ),
+      modifier.drawWithCache {
+        val outline = RoundedCornerShape(10.dp).createOutline(size, layoutDirection, this)
+        onDrawBehind { drawOutline(outline, color.copy(alpha = pulseAlpha)) }
+      },
   )
 }
 

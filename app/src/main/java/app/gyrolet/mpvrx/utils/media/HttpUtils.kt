@@ -22,6 +22,23 @@ object HttpUtils {
   private const val TAG = "HttpUtils"
   private const val CONNECTION_TIMEOUT = 3000
   private const val READ_TIMEOUT = 3000
+  private val shoutcastMount = Regex("/;(?:stream/[0-9]+)?/?")
+  private val fastCastProxyMount = Regex("/proxy/[a-z0-9]+/?")
+  private const val FASTCAST_HOST_SUFFIX = ".fastcast4u.com"
+
+  // SHOUTcast answers any User-Agent containing "Mozilla" with its HTML status page instead of
+  // audio, so radio mounts identify with mpv's own default rather than a browser UA.
+  internal const val DIRECT_RADIO_USER_AGENT = "libmpv"
+
+  // The native ytdl_hook matches the lowercased URL after the scheme, not just the path.
+  internal val directRadioHookExclusions =
+    listOf(
+      "^[^/?#]+/;/?",
+      "^[^/?#]+/;stream/%d+/?",
+      "^[a-z0-9.%-]+%.fastcast4u%.com/proxy/[a-z0-9]+/?",
+      "^[a-z0-9.%-]+%.fastcast4u%.com:%d+/proxy/[a-z0-9]+/?",
+    ).flatMap { prefix -> listOf("$prefix$", "$prefix[?#]") }
+
   internal val directMediaExtensions =
     setOf(
       "mp4",
@@ -395,6 +412,31 @@ object HttpUtils {
   fun isDirectMediaUrl(uri: Uri?): Boolean {
     if (uri == null || !isNetworkStream(uri)) return false
     return hasDirectMediaExtension(uri)
+  }
+
+  /** Extensionless live audio mounts that mpv's native demuxer can open without yt-dlp. */
+  internal fun isDirectRadioUrl(uri: Uri?): Boolean =
+    uri != null && isDirectRadioMount(uri.scheme, uri.host, uri.encodedPath)
+
+  /**
+   * SHOUTcast v1 mounts ("/;", "/;stream/1", "/;stream.mp3", ...) answer with the non-HTTP status
+   * line "ICY 200 OK", which FFmpeg 9 rejects as malformed, so libmpv can never open them directly.
+   * Plain-http mounts are played through IcyCompatibilityProxy, which presents that line as HTTP/1.0.
+   */
+  internal fun requiresIcyRelay(uri: Uri?): Boolean {
+    if (uri == null || !uri.scheme.equals("http", ignoreCase = true) || uri.host.isNullOrBlank()) return false
+    return uri.encodedPath.orEmpty().startsWith("/;") || isDirectRadioUrl(uri)
+  }
+
+  internal fun isDirectRadioMount(
+    scheme: String?,
+    host: String?,
+    encodedPath: String?,
+  ): Boolean {
+    if ((!scheme.equals("http", true) && !scheme.equals("https", true)) || host.isNullOrBlank()) return false
+    val path = encodedPath?.lowercase() ?: return false
+    return shoutcastMount.matches(path) ||
+      (host.endsWith(FASTCAST_HOST_SUFFIX, ignoreCase = true) && fastCastProxyMount.matches(path))
   }
 
   private fun hasDirectMediaExtension(uri: Uri): Boolean {

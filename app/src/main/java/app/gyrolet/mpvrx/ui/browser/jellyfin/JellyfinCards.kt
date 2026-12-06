@@ -81,6 +81,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -120,9 +121,17 @@ import app.gyrolet.mpvrx.ui.browser.cards.MediaSelectionNeighbors
 import app.gyrolet.mpvrx.ui.browser.cards.mediaCardClickable
 import app.gyrolet.mpvrx.ui.icons.Icon
 import app.gyrolet.mpvrx.ui.icons.Icons
+import app.gyrolet.mpvrx.ui.player.PlaybackFormatBadge
+import app.gyrolet.mpvrx.ui.player.audioChannelsBadge
+import app.gyrolet.mpvrx.ui.player.audioFormatBadges
+import app.gyrolet.mpvrx.ui.player.controls.components.MediaFormatBadges
 import app.gyrolet.mpvrx.ui.player.controls.components.tvContextMenu
 import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusGroup
 import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusHighlight
+import app.gyrolet.mpvrx.ui.player.hdrBadges
+import app.gyrolet.mpvrx.ui.player.resolutionLabelBadge
+import app.gyrolet.mpvrx.ui.player.sourceBadge
+import app.gyrolet.mpvrx.ui.player.videoCodecBadge
 import app.gyrolet.mpvrx.ui.theme.AppMotion
 import app.gyrolet.mpvrx.ui.theme.ConnectedLayout
 import app.gyrolet.mpvrx.ui.theme.ConnectedShapeTokens
@@ -136,6 +145,24 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 import app.gyrolet.mpvrx.ui.components.AppToast as Toast
+
+internal fun JellyfinItem.qualityFormatBadges(): List<PlaybackFormatBadge> =
+  buildList {
+    resolutionLabelBadge(videoResolution)?.takeIf { it.asset != null }?.let(::add)
+    videoHdrType?.takeIf(String::isNotBlank)?.let { addAll(hdrBadges(it).filter { badge -> badge.asset != null }) }
+  }.distinctBy(PlaybackFormatBadge::label)
+
+internal fun JellyfinItem.technicalFormatBadges(): List<PlaybackFormatBadge> =
+  buildList {
+    sourceBadge(container)?.takeIf { it.asset != null }?.let(::add)
+    resolutionLabelBadge(videoResolution)?.takeIf { it.asset != null }?.let(::add)
+    videoCodecBadge(videoCodec)?.takeIf { it.asset != null }?.let(::add)
+    videoHdrType?.takeIf(String::isNotBlank)?.let { addAll(hdrBadges(it).filter { badge -> badge.asset != null }) }
+    if (!audioCodec.isNullOrBlank()) {
+      addAll(audioFormatBadges(audioCodec, audioCodecProfile, null, null).filter { it.asset != null })
+    }
+    audioChannelsBadge(audioChannels, null)?.takeIf { it.asset != null }?.let(::add)
+  }.distinctBy(PlaybackFormatBadge::label)
 
 /** Watch-progress overlay drawn on top of artwork; uses the always-dark accent so the
  * fill stays visible on the black track in light mode. */
@@ -586,18 +613,35 @@ private fun CarouselItemScope.JellyfinHeroSlide(
           }
 
           // Quality Badge (4K / HDR)
-          item.qualityBadge?.let { badge ->
+          val qualityBadges = remember(item.videoResolution, item.videoHdrType) { item.qualityFormatBadges() }
+          if (qualityBadges.isNotEmpty()) {
             Surface(
               shape = RoundedCornerShape(6.dp),
               color = Color.Black.copy(alpha = 0.6f),
             ) {
-              Text(
-                text = badge,
-                style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
-                // Always-dark accent: colorScheme.primary is too dark for the black scrim in light mode.
-                color = (LocalDarkAppColorScheme.current ?: MaterialTheme.colorScheme).primary,
-                modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+              MediaFormatBadges(
+                badges = qualityBadges,
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
+                foreground = Color.White,
+                background = Color.Black,
+                logoHeight = 14.dp,
+                badgeSpacing = 5.dp,
               )
+            }
+          } else {
+            item.qualityBadge?.let { badge ->
+              Surface(
+                shape = RoundedCornerShape(6.dp),
+                color = Color.Black.copy(alpha = 0.6f),
+              ) {
+                Text(
+                  text = badge,
+                  style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.SemiBold),
+                  // Always-dark accent: colorScheme.primary is too dark for the black scrim in light mode.
+                  color = (LocalDarkAppColorScheme.current ?: MaterialTheme.colorScheme).primary,
+                  modifier = Modifier.padding(horizontal = 6.dp, vertical = 2.dp),
+                )
+              }
             }
           }
         }
@@ -1125,12 +1169,17 @@ fun JellyfinRowSkeleton(
 
   val baseColor = MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.6f)
   val shimmerColor = MaterialTheme.colorScheme.surfaceContainerHigh.copy(alpha = 0.9f)
-  val shimmerBrush =
-    Brush.linearGradient(
-      colors = listOf(baseColor, shimmerColor, baseColor),
-      start = Offset(shimmerTranslate.value - 300f, 0f),
-      end = Offset(shimmerTranslate.value, 0f),
-    )
+  // Read the sweep while drawing so the placeholders redraw each frame without recomposing the row.
+  val shimmerFill =
+    Modifier.drawBehind {
+      drawRect(
+        Brush.linearGradient(
+          colors = listOf(baseColor, shimmerColor, baseColor),
+          start = Offset(shimmerTranslate.value - 300f, 0f),
+          end = Offset(shimmerTranslate.value, 0f),
+        ),
+      )
+    }
 
   Column(
     modifier = modifier.fillMaxWidth(),
@@ -1161,7 +1210,7 @@ fun JellyfinRowSkeleton(
                 .fillMaxWidth()
                 .aspectRatio(aspectRatio)
                 .clip(RoundedCornerShape(8.dp))
-                .background(shimmerBrush),
+                .then(shimmerFill),
           )
           Spacer(Modifier.height(8.dp))
           Box(
@@ -1170,7 +1219,7 @@ fun JellyfinRowSkeleton(
                 .fillMaxWidth(0.7f)
                 .height(14.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(shimmerBrush),
+                .then(shimmerFill),
           )
           Spacer(Modifier.height(4.dp))
           Box(
@@ -1179,7 +1228,7 @@ fun JellyfinRowSkeleton(
                 .fillMaxWidth(0.4f)
                 .height(12.dp)
                 .clip(RoundedCornerShape(4.dp))
-                .background(shimmerBrush),
+                .then(shimmerFill),
           )
         }
       }
@@ -2090,7 +2139,7 @@ fun JellyfinEpisodeCard(
   val hasOwnImage = !item.primaryImageTag.isNullOrBlank()
   val fallbackSeriesImage =
     !hasOwnImage && !item.seriesId.isNullOrBlank() && !item.seriesPrimaryImageTag.isNullOrBlank()
-  val imageItemId = if (fallbackSeriesImage) item.seriesId!! else item.id
+  val imageItemId = if (fallbackSeriesImage) item.seriesId else item.id
   val imageTag = if (fallbackSeriesImage) item.seriesPrimaryImageTag else item.primaryImageTag
 
   val imageUrl =

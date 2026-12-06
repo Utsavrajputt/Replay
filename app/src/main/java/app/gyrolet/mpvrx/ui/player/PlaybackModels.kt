@@ -9,6 +9,7 @@
 
 package app.gyrolet.mpvrx.ui.player
 
+import android.net.Uri
 import app.gyrolet.mpvrx.utils.media.HttpUtils
 import app.gyrolet.mpvrx.utils.media.fileExtension
 import app.gyrolet.mpvrx.utils.storage.FileTypeUtils
@@ -118,7 +119,9 @@ internal fun PlaybackItem.declaredMediaKind(): DeclaredPlaybackMediaKind {
   if (mimeType?.startsWith("audio/", ignoreCase = true) == true) return DeclaredPlaybackMediaKind.AUDIO
   if (mimeType?.startsWith("video/", ignoreCase = true) == true) return DeclaredPlaybackMediaKind.VIDEO
   if (HttpUtils.isMusicStreamingUrl(originalUri) ||
-    HttpUtils.isMusicStreamingUrl(playableUri)
+    HttpUtils.isMusicStreamingUrl(playableUri) ||
+    HttpUtils.isDirectRadioUrl(Uri.parse(originalUri)) ||
+    (playableUri != originalUri && HttpUtils.isDirectRadioUrl(Uri.parse(playableUri)))
   ) {
     return DeclaredPlaybackMediaKind.AUDIO
   }
@@ -189,6 +192,28 @@ data class PlaybackQueueState(
 
   val hasItems: Boolean
     get() = items.isNotEmpty()
+
+  internal val playbackMode: QueuePlaybackMode
+    get() =
+      if (shuffleEnabled) {
+        QueuePlaybackMode.SHUFFLE
+      } else {
+        when (repeatMode) {
+          RepeatMode.OFF -> QueuePlaybackMode.OFF
+          RepeatMode.ALL -> QueuePlaybackMode.REPEAT_ALL
+          RepeatMode.ONE -> QueuePlaybackMode.REPEAT_ONE
+        }
+      }
+}
+
+internal enum class QueuePlaybackMode(
+  val repeatMode: RepeatMode,
+  val shuffleEnabled: Boolean = false,
+) {
+  OFF(RepeatMode.OFF),
+  REPEAT_ALL(RepeatMode.ALL),
+  REPEAT_ONE(RepeatMode.ONE),
+  SHUFFLE(RepeatMode.OFF, shuffleEnabled = true),
 }
 
 internal object PlaybackQueueReducer {
@@ -288,6 +313,20 @@ internal object PlaybackQueueReducer {
         shufflePosition = -1,
       )
     }
+
+  fun cyclePlaybackMode(previous: PlaybackQueueState): PlaybackQueueState? {
+    val item = previous.currentItem ?: return null
+    if (item.audiobook != null) return null
+    val hasPlaylist = previous.isExplicitQueue
+    val nextMode =
+      when (previous.playbackMode) {
+        QueuePlaybackMode.OFF -> if (hasPlaylist) QueuePlaybackMode.REPEAT_ALL else QueuePlaybackMode.REPEAT_ONE
+        QueuePlaybackMode.REPEAT_ALL -> QueuePlaybackMode.REPEAT_ONE
+        QueuePlaybackMode.REPEAT_ONE -> if (hasPlaylist) QueuePlaybackMode.SHUFFLE else QueuePlaybackMode.OFF
+        QueuePlaybackMode.SHUFFLE -> QueuePlaybackMode.OFF
+      }
+    return setShuffleEnabled(setRepeatMode(previous, nextMode.repeatMode), nextMode.shuffleEnabled)
+  }
 
   fun next(previous: PlaybackQueueState): PlaybackQueueState? = advance(previous, forward = true)
 

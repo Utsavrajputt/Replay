@@ -5,9 +5,15 @@
 package app.gyrolet.mpvrx.ui.player
 
 import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.ColorSpace
 import android.graphics.Rect
 import android.graphics.SurfaceTexture
+import android.os.Build
+import android.os.Handler
+import android.os.Looper
 import android.util.AttributeSet
+import android.view.PixelCopy
 import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
@@ -30,12 +36,17 @@ import androidx.compose.ui.platform.ViewCompositionStrategy
 import androidx.compose.ui.viewinterop.AndroidView
 import app.gyrolet.mpvrx.preferences.MpvConfigControlledFeatures
 import app.gyrolet.mpvrx.preferences.MpvConfigOverridePolicy
+import app.gyrolet.mpvrx.ui.player.screenshot.compositeScreenshotOverlay
 import com.kyant.backdrop.backdrops.LayerBackdrop
 import com.kyant.backdrop.backdrops.layerBackdrop
 import com.kyant.backdrop.backdrops.rememberLayerBackdrop
 import `is`.xyz.mpv.MPVNode
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
+import kotlin.coroutines.resume
 
 /**
  * HDR stays on a native SurfaceView: Android tone-maps TextureView content into the app window's
@@ -196,6 +207,82 @@ abstract class MpvSurfaceHost(
     if (measuredWidth <= 0 || measuredHeight <= 0) return null
     return rect.scaledTo(measuredWidth, measuredHeight).takeIf { it.width() > 0 && it.height() > 0 }
   }
+
+  /**
+   * mpv cannot take screenshots on vo=mediacodec_embed, so copy the frame MediaCodec last queued to
+   * the video Surface at [width]x[height] (the video's native size, so no black bars). With
+   * [includeOverlay] the subtitle/OSD layer over the picture is drawn on top.
+   */
+  internal suspend fun captureDirectVideoFrame(
+    width: Int,
+    height: Int,
+    includeOverlay: Boolean,
+    isHdr: Boolean = false,
+  ): Bitmap? {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.N || width <= 0 || height <= 0) return null
+    val surface = renderSurface?.takeIf { it.isValid } ?: return null
+    val frame =
+      suspendCancellableCoroutine<Bitmap?> { continuation ->
+        val bitmap =
+          if (!isHdr && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            Bitmap.createBitmap(
+              width,
+              height,
+              Bitmap.Config.ARGB_8888,
+              true,
+              ColorSpace.get(ColorSpace.Named.BT709),
+            )
+          } else {
+            Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+          }
+        try {
+          PixelCopy.request(
+            surface,
+            bitmap,
+            { result ->
+              if (result == PixelCopy.SUCCESS) {
+                if (!isHdr && Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                  bitmap.setColorSpace(ColorSpace.get(ColorSpace.Named.SRGB))
+                }
+                continuation.resume(bitmap) { _, undelivered, _ -> undelivered?.recycle() }
+              } else {
+                bitmap.recycle()
+                continuation.resume(null)
+              }
+            },
+            Handler(Looper.getMainLooper()),
+          )
+        } catch (_: IllegalArgumentException) {
+          bitmap.recycle()
+          continuation.resume(null)
+        }
+      } ?: return null
+    var completed = false
+    try {
+      if (includeOverlay) drawOsdOverlay(frame)
+      completed = true
+      return frame
+    } finally {
+      if (!completed) frame.recycle()
+    }
+  }
+
+  private suspend fun drawOsdOverlay(frame: Bitmap) =
+    withContext(Dispatchers.Main) {
+      val layer = osdLayer?.takeIf { it.isAvailable && it.width > 0 && it.height > 0 } ?: return@withContext
+      if (width <= 0 || height <= 0) return@withContext
+      val hostLocation = IntArray(2).also(::getLocationInWindow)
+      val layerLocation = IntArray(2).also(layer::getLocationInWindow)
+      val picture = videoBounds() ?: Rect(0, 0, width, height)
+      picture.offset(hostLocation[0] - layerLocation[0], hostLocation[1] - layerLocation[1])
+      // TextureView readback must stay on the main thread; use its view-sized copy off-thread.
+      val overlay = layer.bitmap ?: return@withContext
+      try {
+        withContext(Dispatchers.Default) { compositeScreenshotOverlay(frame, overlay, picture) }
+      } finally {
+        overlay.recycle()
+      }
+    }
 
   internal fun ambientCaptureBounds(picture: MpvVideoRect): Rect? {
     if (width <= 0 || height <= 0) return null

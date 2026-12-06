@@ -161,12 +161,13 @@ class PlaylistRepository(
         Result.failure(error)
       } finally {
         if (!saved && !hadPermission && uri.scheme == "content") {
-          runCatching {
-            resolver.releasePersistableUriPermission(
-              uri,
-              android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
-            )
-          }
+          val _ =
+            runCatching {
+              resolver.releasePersistableUriPermission(
+                uri,
+                android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION,
+              )
+            }
         }
       }
     }
@@ -429,6 +430,11 @@ class PlaylistRepository(
     playlistId: Int,
     limit: Int = 2,
   ): Flow<List<PlaylistItemEntity>> = playlistDao.observePlaylistPreviewItems(playlistId, limit)
+
+  suspend fun getPlaylistPreviewItems(
+    playlistId: Int,
+    limit: Int,
+  ): List<PlaylistItemEntity> = playlistDao.getPlaylistPreviewItems(playlistId, limit)
 
   suspend fun getPlaylistItems(playlistId: Int): List<PlaylistItemEntity> = playlistDao.getPlaylistItems(playlistId)
 

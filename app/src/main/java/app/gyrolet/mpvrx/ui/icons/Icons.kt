@@ -140,10 +140,10 @@ import com.composables.icons.materialsymbols.roundedfilled.Push_pin
 import com.composables.icons.materialsymbols.roundedfilled.Queue_music
 import com.composables.icons.materialsymbols.roundedfilled.Refresh
 import com.composables.icons.materialsymbols.roundedfilled.Remove
-import com.composables.icons.materialsymbols.roundedfilled.Replace_audio
 import com.composables.icons.materialsymbols.roundedfilled.Repeat
 import com.composables.icons.materialsymbols.roundedfilled.Repeat_on
 import com.composables.icons.materialsymbols.roundedfilled.Repeat_one
+import com.composables.icons.materialsymbols.roundedfilled.Replace_audio
 import com.composables.icons.materialsymbols.roundedfilled.Replay
 import com.composables.icons.materialsymbols.roundedfilled.Reset_iso
 import com.composables.icons.materialsymbols.roundedfilled.Rotate_left
@@ -472,11 +472,14 @@ object Icons {
 
     @DrawableRes val Favorite = MaterialSymbolsR.drawable.materialsymbols_ic_favorite_rounded_filled
 
+    // The dependency's repeat drawable starts outside its viewport.
     @DrawableRes val Repeat = app.gyrolet.mpvrx.R.drawable.materialsymbols_ic_repeat_rounded
 
     @DrawableRes val RepeatOn = MaterialSymbolsR.drawable.materialsymbols_ic_repeat_on_rounded_filled
 
     @DrawableRes val RepeatOne = MaterialSymbolsR.drawable.materialsymbols_ic_repeat_one_rounded_filled
+
+    @DrawableRes val ShuffleOn = MaterialSymbolsR.drawable.materialsymbols_ic_shuffle_on_rounded_filled
 
     @DrawableRes val Stop = MaterialSymbolsR.drawable.materialsymbols_ic_stop_rounded_filled
 

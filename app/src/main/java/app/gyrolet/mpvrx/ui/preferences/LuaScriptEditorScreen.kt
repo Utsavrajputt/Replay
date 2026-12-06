@@ -200,7 +200,8 @@ data class LuaScriptEditorScreen(
       }
     }
 
-    BackHandler {
+    // Without unsaved changes, leaving is the navigation host's Back, which the gesture previews.
+    BackHandler(enabled = isFullscreen || hasUnsavedChanges) {
       if (isFullscreen) {
         isFullscreen = false
       } else {
@@ -227,23 +228,24 @@ data class LuaScriptEditorScreen(
     LaunchedEffect(scriptName, mpvConfStorageLocation) {
       if (scriptName != null && mpvConfStorageLocation.isNotBlank()) {
         withContext(Dispatchers.IO) {
-          runCatching {
-            val scriptFile = resolveLuaScriptsDir(context, mpvConfStorageLocation)?.findFile(scriptName)
-            if (scriptFile != null && scriptFile.exists()) {
-              val content =
-                context.contentResolver.openInputStream(scriptFile.uri)?.bufferedReader()?.use { reader ->
-                  reader.readText()
-                }
-              if (content != null) {
-                withContext(Dispatchers.Main) {
-                  loadedContent = content
-                  if (!userEditedWhileLoading) {
-                    scriptContent = content
+          val _ =
+            runCatching {
+              val scriptFile = resolveLuaScriptsDir(context, mpvConfStorageLocation)?.findFile(scriptName)
+              if (scriptFile != null && scriptFile.exists()) {
+                val content =
+                  context.contentResolver.openInputStream(scriptFile.uri)?.bufferedReader()?.use { reader ->
+                    reader.readText()
+                  }
+                if (content != null) {
+                  withContext(Dispatchers.Main) {
+                    loadedContent = content
+                    if (!userEditedWhileLoading) {
+                      scriptContent = content
+                    }
                   }
                 }
               }
             }
-          }
         }
       }
     }
@@ -257,7 +259,7 @@ data class LuaScriptEditorScreen(
             context.getString(R.string.ui_please_enter_a_file_name),
             Toast.LENGTH_SHORT,
           ).show()
-        runCatching { fileNameFocusRequester.requestFocus() }
+        val _ = runCatching { fileNameFocusRequester.requestFocus() }
         return
       }
 

@@ -19,6 +19,7 @@ import app.gyrolet.mpvrx.domain.archive.ZipArchiveMedia
 import app.gyrolet.mpvrx.domain.media.model.Video
 import app.gyrolet.mpvrx.domain.playbackstate.repository.PlaybackStateRepository
 import app.gyrolet.mpvrx.domain.recentlyplayed.repository.RecentlyPlayedRepository
+import app.gyrolet.mpvrx.preferences.VideoSortType
 import app.gyrolet.mpvrx.repository.MediaFileRepository
 import app.gyrolet.mpvrx.ui.browser.base.BaseBrowserViewModel
 import app.gyrolet.mpvrx.ui.player.PlaybackIdentity
@@ -43,6 +44,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -122,8 +124,10 @@ internal fun buildVideoWithPlaybackInfo(
     }
   val isWatched =
     !video.isAudio &&
-      (playbackState?.hasBeenWatched == true ||
-        (watchedThreshold > 0 && progressValue != null && progressValue >= watchedThreshold / 100f))
+      (
+        playbackState?.hasBeenWatched == true ||
+          (watchedThreshold > 0 && progressValue != null && progressValue >= watchedThreshold / 100f)
+      )
   val newLabelWindowMillis = newLabelDays.toLong() * 24L * 60L * 60L * 1000L
   val videoAgeMillis = currentTimeMillis - video.dateModified * 1000L
   val isWithinNewLabelWindow = newLabelDays == 0 || videoAgeMillis <= newLabelWindowMillis
@@ -225,6 +229,11 @@ class VideoListViewModel(
         }
       }
     }
+    viewModelScope.launch {
+      browserPreferences.videoSortType.changes().drop(1).collectLatest { sortType ->
+        if (sortType == VideoSortType.Duration) probeDeferredMetadataInBackground(_videos.value)
+      }
+    }
   }
 
   override fun refresh() {
@@ -261,6 +270,10 @@ class VideoListViewModel(
     loadVideosJob =
       viewModelScope.launch(Dispatchers.IO) {
         try {
+          val scopedFolder = ScopedHiddenFolderScanner.isScopedFolder(bucketId)
+          val archiveFolder = ZipArchiveMedia.isBrowserPath(bucketId)
+          val knownHiddenFolder = !scopedFolder && MediaFileRepository.isIndexedHiddenFolder(bucketId)
+          val deferMetadata = !archiveFolder
           // First attempt to load videos (basic info from MediaStore)
           var videoList =
             MediaFileRepository.getVideosInFolder(
@@ -268,25 +281,20 @@ class VideoListViewModel(
               bucketId,
               forceFileSystemCheck = forceFileSystemCheck,
               includeAudioOverride = if (includeAudio) true else null,
+              deferFileMetadata = deferMetadata,
             )
           if (includeAudio) {
             videoList = videoList.filter { it.isAudio }
           }
-          val scopedFolder = ScopedHiddenFolderScanner.isScopedFolder(bucketId)
-          // Play Store and indexed hidden folders are shown as listed, then probed once the list is visible.
-          val deferredMetadata = scopedFolder || MediaFileRepository.isIndexedHiddenFolder(bucketId)
-          if (deferredMetadata) {
-            videoList = withKnownScopedMetadata(videoList, _videos.value)
-          }
-          if (scopedFolder) {
-            videoList = MetadataRetrieval.restoreCachedContentMetadata(videoList, metadataCache)
+          var probedPaths = emptySet<String>()
+          if (deferMetadata) {
+            val known = MetadataRetrieval.restoreKnownMetadata(videoList, metadataCache, shown = _videos.value)
+            videoList = withinDurationThresholds(known.videos)
+            probedPaths = known.probedPaths
           }
 
           // ZIP entries need basic metadata even when optional metadata chips are disabled.
-          val archiveFolder = ZipArchiveMedia.isBrowserPath(bucketId)
-          if (!deferredMetadata &&
-            (archiveFolder || MetadataRetrieval.isVideoMetadataNeeded(browserPreferences))
-          ) {
+          if (archiveFolder) {
             Log.d(tag, "Enriching ${videoList.size} videos with metadata")
             videoList =
               MetadataRetrieval.enrichVideosIfNeeded(
@@ -311,7 +319,7 @@ class VideoListViewModel(
           // Update previous count
           previousVideoCount = videoList.size
 
-          if (videoList.isEmpty() && !archiveFolder && !ScopedHiddenFolderScanner.isScopedFolder(bucketId)) {
+          if (videoList.isEmpty() && !archiveFolder && !scopedFolder && !knownHiddenFolder) {
             Log.d(tag, "No videos found for bucket $bucketId - attempting media rescan")
             MediaIndexing.scan(getApplication(), MediaIndexing.playableFilesIn(bucketId), timeoutMs = 3_000L)
             var retryVideoList =
@@ -320,21 +328,15 @@ class VideoListViewModel(
                 bucketId,
                 forceFileSystemCheck = true,
                 includeAudioOverride = if (includeAudio) true else null,
+                deferFileMetadata = true,
               )
             if (includeAudio) {
               retryVideoList = retryVideoList.filter { it.isAudio }
             }
 
-            // Enrich retry list if needed
-            if (!deferredMetadata && MetadataRetrieval.isVideoMetadataNeeded(browserPreferences)) {
-              retryVideoList =
-                MetadataRetrieval.enrichVideosIfNeeded(
-                  context = getApplication(),
-                  videos = retryVideoList,
-                  browserPreferences = browserPreferences,
-                  metadataCache = metadataCache,
-                )
-            }
+            val retryKnown =
+              MetadataRetrieval.restoreKnownMetadata(retryVideoList, metadataCache, shown = _videos.value)
+            retryVideoList = withinDurationThresholds(retryKnown.videos)
 
             // Update count after retry
             if (previousVideoCount > 0 && retryVideoList.isEmpty()) {
@@ -345,16 +347,18 @@ class VideoListViewModel(
             previousVideoCount = retryVideoList.size
 
             _videos.value = retryVideoList
+            _isLoading.value = false
             loadPlaybackInfo(retryVideoList)
             VideoListCache.save(getApplication(), cacheKey, retryVideoList)
-            if (deferredMetadata) probeDeferredMetadataInBackground(retryVideoList)
+            probeDeferredMetadataInBackground(retryVideoList, retryKnown.probedPaths)
           } else {
             if (_videos.value != videoList) {
               _videos.value = videoList
+              _isLoading.value = false
               loadPlaybackInfo(videoList)
             }
             VideoListCache.save(getApplication(), cacheKey, videoList)
-            if (deferredMetadata) probeDeferredMetadataInBackground(videoList)
+            if (deferMetadata) probeDeferredMetadataInBackground(videoList, probedPaths)
           }
         } catch (e: kotlinx.coroutines.CancellationException) {
           // Superseded by a newer load (or the screen closed): keep the visible list.
@@ -377,50 +381,37 @@ class VideoListViewModel(
     _videosWereDeletedOrMoved.value = true
   }
 
-  /** Keeps metadata already probed for unchanged SAF documents, so a rescan does not blank durations. */
-  private fun withKnownScopedMetadata(
-    fresh: List<Video>,
-    known: List<Video>,
-  ): List<Video> {
-    val knownByPath = known.filter { it.duration > 0L }.associateBy { it.path }
-    if (knownByPath.isEmpty()) return fresh
-    return fresh.map { video ->
-      val previous = knownByPath[video.path]
-      if (video.duration <= 0L && previous != null && isSameDocumentVersion(previous, video)) {
-        video.copy(
-          duration = previous.duration,
-          durationFormatted = VideoScanUtils.formatDuration(previous.duration),
-          width = previous.width,
-          height = previous.height,
-          fps = previous.fps,
-          resolution = previous.resolution,
-          hasEmbeddedSubtitles = previous.hasEmbeddedSubtitles,
-          subtitleCodec = previous.subtitleCodec,
-          videoCodec = previous.videoCodec,
-          videoCodecMimeType = previous.videoCodecMimeType,
-        )
-      } else {
-        video
-      }
-    }
-  }
-
   private fun isSameDocumentVersion(
     first: Video,
     second: Video,
   ): Boolean = first.size == second.size && first.dateModified == second.dateModified
 
   /**
+   * Files listed without a duration (filesystem, hidden and granted ones) pass the minimum-duration
+   * filter until a duration is known. Applies it again once cached or probed metadata supplies one.
+   */
+  private fun withinDurationThresholds(videos: List<Video>): List<Video> {
+    if (ZipArchiveMedia.isBrowserPath(bucketId)) return videos
+    val options = MediaFileRepository.currentScanOptions(includeAudioOverride = if (includeAudio) true else null)
+    if (!options.filtersDuration(isAudio = false) && !options.filtersDuration(isAudio = true)) return videos
+    return videos.filter { options.includesMedia(it.size, it.duration, it.isAudio) }
+  }
+
+  /**
    * Play Store documents and standard hidden files carry no metadata in the listing, so each file is
    * probed here. This runs only after the list is already visible, one file at a time, publishing in
-   * small batches.
+   * small batches. [probedPaths] already have a complete cached probe.
    */
-  private fun probeDeferredMetadataInBackground(videos: List<Video>) {
+  private fun probeDeferredMetadataInBackground(
+    videos: List<Video>,
+    probedPaths: Set<String> = emptySet(),
+  ) {
     scopedMetadataJob?.cancel()
-    if (!MetadataRetrieval.isVideoMetadataNeeded(browserPreferences)) {
+    val needsDuration = browserPreferences.videoSortType.get() == VideoSortType.Duration
+    if (!needsDuration && !MetadataRetrieval.isVideoMetadataNeeded(browserPreferences)) {
       return
     }
-    val pending = videos.filter { MetadataRetrieval.needsVideoMetadata(it, browserPreferences) }
+    val pending = MetadataRetrieval.pendingMetadata(videos, browserPreferences, probedPaths, needsDuration)
     if (pending.isEmpty()) return
     scopedMetadataJob =
       viewModelScope.launch(Dispatchers.IO) {
@@ -439,9 +430,11 @@ class VideoListViewModel(
           if (probed.isNotEmpty() && ((index + 1) % SCOPED_PROBE_BATCH == 0 || index == pending.lastIndex)) {
             val current = _videos.value
             val updated =
-              current.map { item ->
-                probed[item.path]?.takeIf { isSameDocumentVersion(it, item) } ?: item
-              }
+              withinDurationThresholds(
+                current.map { item ->
+                  probed[item.path]?.takeIf { isSameDocumentVersion(it, item) } ?: item
+                },
+              )
             probed.clear()
             if (updated != current) {
               _videos.value = updated

@@ -17,6 +17,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -58,6 +59,7 @@ import app.gyrolet.mpvrx.ui.icons.Icons
 import app.gyrolet.mpvrx.ui.player.controls.components.rememberTvInitialFocusRequester
 import app.gyrolet.mpvrx.ui.player.controls.components.tvFocusHighlight
 import app.gyrolet.mpvrx.ui.player.controls.components.tvInitialFocus
+import app.gyrolet.mpvrx.ui.theme.spacing
 import app.gyrolet.mpvrx.ui.tv.canLaunch
 import app.gyrolet.mpvrx.utils.device.DeviceFormFactor
 import app.gyrolet.mpvrx.utils.media.CopyPasteOps
@@ -231,6 +233,7 @@ fun FolderPickerDialog(
       },
     scrollContent = false,
     fixedHeight = true,
+    contentTopPadding = if (showStorageRoot) 0.dp else MaterialTheme.spacing.smaller,
     headerActions = {
       if (selectedPath != null) {
         FilledTonalIconButton(
@@ -344,6 +347,7 @@ fun FolderPickerDialog(
           Modifier
             .fillMaxWidth()
             .weight(1f),
+        contentPadding = PaddingValues(top = if (showStorageRoot) MaterialTheme.spacing.smaller else 0.dp),
         verticalArrangement = Arrangement.spacedBy(4.dp),
       ) {
         if (showStorageRoot) {
@@ -351,6 +355,7 @@ fun FolderPickerDialog(
           items(
             storageVolumes,
             key = { "volume:${StorageVolumeUtils.getVolumePath(it) ?: it.toString()}" },
+            contentType = { "volume" },
           ) { volume ->
             val volumePath = StorageVolumeUtils.getVolumePath(volume)
             if (volumePath != null) {
@@ -378,7 +383,7 @@ fun FolderPickerDialog(
           }
         } else {
           // Show folders
-          items(folders, key = { "folder:${it.absolutePath}" }) { folder ->
+          items(folders, key = { "folder:${it.absolutePath}" }, contentType = { "folder" }) { folder ->
             FolderItem(
               folder = folder,
               onClick = { selectedPath = folder.absolutePath },

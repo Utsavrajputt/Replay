@@ -11,6 +11,7 @@ package app.gyrolet.mpvrx.ui.player.screenshot
 
 import android.content.ContentValues
 import android.content.Context
+import android.content.ContextWrapper
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.media.MediaScannerConnection
@@ -19,7 +20,9 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import app.gyrolet.mpvrx.preferences.PlayerPreferences
+import app.gyrolet.mpvrx.ui.player.MediaCodecEmbed
 import app.gyrolet.mpvrx.ui.player.PlaybackSession
+import app.gyrolet.mpvrx.ui.player.PlayerActivity
 import app.gyrolet.mpvrx.utils.storage.FileTypeUtils
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -101,9 +104,19 @@ object ScreenshotSaver {
             positionSeconds = PlaybackSession.getPropertyDouble("time-pos") ?: 0.0,
           )
         val tempFile =
-          captureNative(context, settings, includeSubtitles)
-            ?: captureWithAndroidFallback(context, settings, includeSubtitles)
-            ?: error("mpv does not support ${settings.format.title} format on this device")
+          if (isDirectOutputActive()) {
+            captureDirectOutput(
+              context = context,
+              extension = settings.format.extension,
+              compressFormat = settings.compressFormat(),
+              quality = settings.compressQuality(),
+              includeSubtitles = includeSubtitles,
+            ) ?: throw FrameCaptureUnavailableException()
+          } else {
+            captureNative(context, settings, includeSubtitles)
+              ?: captureWithAndroidFallback(context, settings, includeSubtitles)
+              ?: error("mpv does not support ${settings.format.title} format on this device")
+          }
 
         saveToPictures(context, tempFile, displayName, settings.format).also {
           tempFile.delete()
@@ -138,8 +151,17 @@ object ScreenshotSaver {
             positionSeconds = PlaybackSession.getPropertyDouble("time-pos") ?: 0.0,
           )
         val tempFile =
-          captureLosslessPng(context, includeSubtitles)
-            ?: throw FrameCaptureUnavailableException()
+          if (isDirectOutputActive()) {
+            captureDirectOutput(
+              context = context,
+              extension = ScreenshotFormat.PNG.extension,
+              compressFormat = Bitmap.CompressFormat.PNG,
+              quality = 100,
+              includeSubtitles = includeSubtitles,
+            )
+          } else {
+            captureLosslessPng(context, includeSubtitles)
+          } ?: throw FrameCaptureUnavailableException()
 
         saveToPictures(context, tempFile, displayName, ScreenshotFormat.PNG).also {
           tempFile.delete()
@@ -233,6 +255,77 @@ object ScreenshotSaver {
     return output.takeIf { it.exists() && it.length() > 0L }
   }
 
+  /**
+   * vo=mediacodec_embed (MediaCodec embed setting, Dolby Vision passthrough) has no mpv screenshot
+   * support, so the frame is copied from the video Surface at the video's native size instead.
+   */
+  private suspend fun captureDirectOutput(
+    context: Context,
+    extension: String,
+    compressFormat: Bitmap.CompressFormat,
+    quality: Int,
+    includeSubtitles: Boolean,
+  ): File? {
+    val host = context.findPlayerActivity()?.player ?: return null
+    val (width, height) = nativeVideoSize() ?: (host.width to host.height)
+    val bitmap =
+      host.captureDirectVideoFrame(width, height, includeSubtitles, isHdr = isHdrVideo())
+        ?: return null
+    val output = File(context.cacheDir, "mpvrx_snapshot_direct.$extension")
+    output.delete()
+    try {
+      output.outputStream().use { stream ->
+        if (!bitmap.compress(compressFormat, quality, stream)) return null
+      }
+    } finally {
+      bitmap.recycle()
+    }
+    return output.takeIf { it.exists() && it.length() > 0L }
+  }
+
+  private fun isDirectOutputActive(): Boolean {
+    val currentVo = PlaybackSession.getPropertyString("current-vo")
+    if (!currentVo.isNullOrBlank()) {
+      return currentVo == "mediacodec_embed"
+    }
+    return MediaCodecEmbed.isActive()
+  }
+
+  private fun isHdrVideo(): Boolean {
+    val gamma =
+      (
+        PlaybackSession.getPropertyString("video-params/gamma")
+          ?: PlaybackSession.getPropertyString("video-out-params/gamma")
+      )?.lowercase(Locale.US)
+    if (gamma == "pq" || gamma == "hlg" || gamma == "st2084" || gamma == "arib-std-b67") {
+      return true
+    }
+    val matrix = PlaybackSession.getPropertyString("video-params/colormatrix")?.lowercase(Locale.US)
+    if (matrix == "dolbyvision") return true
+    val sigPeak = PlaybackSession.getPropertyDouble("video-params/sig-peak")
+    return sigPeak != null && sigPeak > 1.0
+  }
+
+  private fun nativeVideoSize(): Pair<Int, Int>? {
+    val width =
+      PlaybackSession.getPropertyInt("video-params/dw")?.takeIf { it > 0 }
+        ?: PlaybackSession.getPropertyInt("width")?.takeIf { it > 0 }
+        ?: return null
+    val height =
+      PlaybackSession.getPropertyInt("video-params/dh")?.takeIf { it > 0 }
+        ?: PlaybackSession.getPropertyInt("height")?.takeIf { it > 0 }
+        ?: return null
+    val rotate = PlaybackSession.getPropertyInt("video-params/rotate") ?: 0
+    return if (rotate % 180 != 0) height to width else width to height
+  }
+
+  private tailrec fun Context.findPlayerActivity(): PlayerActivity? =
+    when (this) {
+      is PlayerActivity -> this
+      is ContextWrapper -> baseContext.findPlayerActivity()
+      else -> null
+    }
+
   @Suppress("DEPRECATION")
   private fun ScreenshotSettings.compressFormat(): Bitmap.CompressFormat =
     when (format) {
@@ -252,7 +345,7 @@ object ScreenshotSaver {
 
   private fun ScreenshotSettings.compressQuality(): Int =
     when (format) {
-      ScreenshotFormat.PNG -> (100 - pngCompression.coerceIn(0, 9) * 10).coerceIn(0, 100)
+      ScreenshotFormat.PNG -> 100 // Bitmap.compress ignores quality for PNG; mpv has its own compression option.
       ScreenshotFormat.WEBP ->
         if (webpLossless &&
           Build.VERSION.SDK_INT >= Build.VERSION_CODES.R

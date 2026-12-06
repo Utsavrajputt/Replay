@@ -11,12 +11,14 @@
 
 package app.gyrolet.mpvrx.presentation.components
 
-import androidx.activity.compose.BackHandler
+import androidx.activity.compose.PredictiveBackHandler
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.AnimationVector
 import androidx.compose.animation.core.FiniteAnimationSpec
 import androidx.compose.animation.core.TwoWayConverter
 import androidx.compose.animation.core.VectorizedFiniteAnimationSpec
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.rememberSplineBasedDecay
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
@@ -72,15 +74,18 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
@@ -118,6 +123,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlin.math.min
 import kotlin.math.roundToInt
 
 @Composable
@@ -174,6 +180,13 @@ fun PlayerSheet(
   var closing by remember { mutableStateOf(false) }
   var dismissalDelivered by remember { mutableStateOf(false) }
   var sheetHeightPx by remember { mutableStateOf(0) }
+  // How far a back gesture has pulled the sheet, shrinking it toward its bottom edge (Material 3).
+  val backPreview = remember { Animatable(0f) }
+  val sheetScope = rememberCoroutineScope()
+
+  fun settleBackPreview() {
+    sheetScope.launch { backPreview.animateTo(0f, spring(dampingRatio = 1f, stiffness = 900f)) }
+  }
   val deliverDismissal: () -> Unit = {
     if (!dismissalDelivered) {
       dismissalDelivered = true
@@ -232,7 +245,8 @@ fun PlayerSheet(
     Box(
       Modifier
         .matchParentSize()
-        .background(Color.Black.copy(alpha))
+        // Read the fading scrim while drawing so opening a sheet does not recompose this host.
+        .drawBehind { drawRect(Color.Black.copy(alpha)) }
         .focusProperties { canFocus = false }
         .then(
           if (scrimBlocksTouches) {
@@ -301,7 +315,15 @@ fun PlayerSheet(
             .offset {
               val baseOffset = anchoredDraggableState.offset.takeIf { it.isFinite() } ?: 0f
               IntOffset(0, baseOffset.roundToInt())
-            }.graphicsLayer { this.alpha = if (anchoredDraggableState.anchors.size > 0) 1f else 0f }
+            }.graphicsLayer {
+              this.alpha = if (anchoredDraggableState.anchors.size > 0) 1f else 0f
+              val back = backPreview.value
+              if (back > 0f && size.width > 0f && size.height > 0f) {
+                scaleX = 1f - min(48.dp.toPx(), size.width) * back / size.width
+                scaleY = 1f - min(24.dp.toPx(), size.height) * back / size.height
+                transformOrigin = TransformOrigin(0.5f, 1f)
+              }
+            }
             // Stop taps inside the sheet from hitting the scrim without making the sheet a fake button.
             .pointerInput(Unit) {}
             .semantics {
@@ -336,7 +358,17 @@ fun PlayerSheet(
             },
           ),
       ) {
-        BackHandler(enabled = !closing && !dismissalDelivered, onBack = internalOnDismissRequest)
+        PredictiveBackHandler(enabled = !closing && !dismissalDelivered) { events ->
+          try {
+            events.collect { event -> if (!reducedMotion) backPreview.snapTo(event.progress) }
+          } catch (cancelled: CancellationException) {
+            settleBackPreview()
+            throw cancelled
+          }
+          // A sheet that asks before closing stays; either way it returns to its full size.
+          internalOnDismissRequest()
+          settleBackPreview()
+        }
         CompositionLocalProvider(
           LocalPlayerGlassSurfaceActive provides isFrosted,
           LocalMotionPolicy provides MotionPolicy(reduceMotion = reducedMotion),

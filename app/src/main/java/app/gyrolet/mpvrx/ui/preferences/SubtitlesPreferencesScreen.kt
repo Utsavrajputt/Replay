@@ -18,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -62,7 +63,6 @@ import app.gyrolet.mpvrx.domain.fonts.GoogleFontsRepository
 import app.gyrolet.mpvrx.preferences.AppearancePreferences
 import app.gyrolet.mpvrx.preferences.DEFAULT_SUBTITLE_FONT_FAMILY
 import app.gyrolet.mpvrx.preferences.LEGACY_DEFAULT_SUBTITLE_FONT_FAMILY
-import app.gyrolet.mpvrx.preferences.MpvConfigControlledFeatures
 import app.gyrolet.mpvrx.preferences.SubtitlesPreferences
 import app.gyrolet.mpvrx.preferences.preference.collectAsState
 import app.gyrolet.mpvrx.presentation.components.AppPickerSheet
@@ -401,7 +401,6 @@ object SubtitlesPreferencesScreen : ScrollableSettingsScreen {
                   )
                 },
               )
-
 
               val secondaryPinchZoom by preferences.secondarySubPinchZoom.collectAsState()
               SwitchPreference(
@@ -1296,6 +1295,8 @@ fun MultiChoicePreference(
           }
         }
       }
+    val showSearch = values.size >= 8
+    val listStartsAtSheetHeader = !showSearch && filteredValues.isNotEmpty()
     AppPickerSheet(
       onDismissRequest = {
         showDialog = false
@@ -1303,6 +1304,7 @@ fun MultiChoicePreference(
       },
       titleContent = title,
       scrollContent = false,
+      contentTopPadding = if (listStartsAtSheetHeader) 0.dp else 8.dp,
       actions = {
         TextButton(onClick = {
           showDialog = false
@@ -1313,7 +1315,7 @@ fun MultiChoicePreference(
       },
     ) {
       Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        if (values.size >= 8) {
+        if (showSearch) {
           PlayerSheetSearchField(
             query = query,
             onQueryChange = { query = it },
@@ -1327,7 +1329,10 @@ fun MultiChoicePreference(
             modifier = Modifier.fillMaxWidth().padding(vertical = 24.dp),
           )
         } else {
-          LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp)) {
+          LazyColumn(
+            modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp),
+            contentPadding = PaddingValues(top = if (listStartsAtSheetHeader) 8.dp else 0.dp),
+          ) {
             items(count = filteredValues.size, key = { index -> filteredValues[index].first }) { index ->
               val entry = filteredValues[index]
               val key = entry.first

@@ -184,6 +184,21 @@ private const val AVATAR_FILE_PREFIX = "profile_avatar_"
 private const val AVATAR_SIZE_PX = 512
 private val SHELF_VIDEO_CARD_WIDTH = 214.dp
 private val SHELF_AUDIO_CARD_WIDTH = 120.dp
+private val NewestVideoFirst = compareByDescending<Video> { it.dateAdded }.thenBy { it.path }
+
+/**
+ * The newest [SHELF_LIMIT] videos, newest first. Keeps only that many while it walks the library
+ * instead of sorting all of it, because it also runs on the main thread when the tab is rebuilt.
+ */
+private fun latestShelfVideos(videos: List<Video>): List<Video> {
+  val oldestOnTop = java.util.PriorityQueue<Video>(SHELF_LIMIT + 1) { a, b -> NewestVideoFirst.compare(b, a) }
+  for (video in videos) {
+    if (video.isAudio) continue
+    oldestOnTop.add(video)
+    if (oldestOnTop.size > SHELF_LIMIT) oldestOnTop.poll()
+  }
+  return oldestOnTop.sortedWith(NewestVideoFirst)
+}
 
 /** Personal hub that folds Recents, Playlists and Snapshots into one bottom-navigation tab. */
 @Serializable
@@ -249,16 +264,14 @@ object ProfileScreen : Screen {
         val latestVideos =
           remember(recentlyAddedViewModel) {
             recentlyAddedViewModel.videos
-              .map { videos ->
-                videos
-                  .asSequence()
-                  .filterNot { it.isAudio }
-                  .sortedWith(compareByDescending<Video> { it.dateAdded }.thenBy { it.path })
-                  .take(SHELF_LIMIT)
-                  .toList()
-              }.flowOn(Dispatchers.Default)
+              .map(::latestShelfVideos)
+              .flowOn(Dispatchers.Default)
           }
-        latestVideos.collectAsStateWithLifecycle(initialValue = emptyList()).value
+        // This tab is rebuilt whenever a pushed screen such as Settings covered it. Starting from an
+        // empty list drew "No videos found" for a frame before the shelf, so the first frame uses the
+        // library the view model already holds.
+        val initialLatest = remember(recentlyAddedViewModel) { latestShelfVideos(recentlyAddedViewModel.videos.value) }
+        latestVideos.collectAsStateWithLifecycle(initialValue = initialLatest).value
       } else {
         emptyList()
       }
@@ -433,7 +446,7 @@ object ProfileScreen : Screen {
           visibleSections.forEach { section ->
             when (section) {
               ProfileSection.RECENTS -> {
-                item(key = "recents_header") {
+                item(key = "recents_header", contentType = "section_header") {
                   SectionHeader(
                     title = stringResource(R.string.pref_advanced_enable_recently_played_title),
                     count = if (enableRecentlyPlayed) recentItems.size else null,
@@ -467,6 +480,12 @@ object ProfileScreen : Screen {
                             when (item) {
                               is RecentlyPlayedItem.VideoItem -> "video_${item.video.path}"
                               is RecentlyPlayedItem.PlaylistItem -> "playlist_${item.playlist.id}"
+                            }
+                          },
+                          contentType = { item ->
+                            when (item) {
+                              is RecentlyPlayedItem.VideoItem -> "video"
+                              is RecentlyPlayedItem.PlaylistItem -> "playlist"
                             }
                           },
                         ) { item ->
@@ -512,7 +531,7 @@ object ProfileScreen : Screen {
               }
 
               ProfileSection.RECENTLY_ADDED -> {
-                item(key = "recently_added_header") {
+                item(key = "recently_added_header", contentType = "section_header") {
                   SectionHeader(
                     title = stringResource(R.string.profile_recently_added),
                     count = recentlyAdded.size,
@@ -556,7 +575,7 @@ object ProfileScreen : Screen {
               }
 
               ProfileSection.PLAYLISTS -> {
-                item(key = "playlists_header") {
+                item(key = "playlists_header", contentType = "section_header") {
                   SectionHeader(
                     title = stringResource(R.string.ui_playlists),
                     count = playlists.size,
@@ -598,7 +617,7 @@ object ProfileScreen : Screen {
               }
 
               ProfileSection.SNAPSHOTS -> {
-                item(key = "snapshots_header") {
+                item(key = "snapshots_header", contentType = "section_header") {
                   SectionHeader(
                     title = stringResource(R.string.ui_snapshots),
                     count = snapshots.size,
@@ -1042,12 +1061,14 @@ private fun SectionHeader(
   val isTablet = configuration.smallestScreenWidthDp >= 600
   Row(
     modifier =
-      Modifier.fillMaxWidth().padding(
-        start = if (isTablet) 24.dp else 16.dp,
-        end = if (isTablet) 16.dp else 8.dp,
-        top = 16.dp,
-        bottom = 8.dp,
-      ).heightIn(min = 48.dp),
+      Modifier
+        .fillMaxWidth()
+        .padding(
+          start = if (isTablet) 24.dp else 16.dp,
+          end = if (isTablet) 16.dp else 8.dp,
+          top = 16.dp,
+          bottom = 8.dp,
+        ).heightIn(min = 48.dp),
     verticalAlignment = Alignment.CenterVertically,
     horizontalArrangement = Arrangement.SpaceBetween,
   ) {
@@ -1359,7 +1380,7 @@ private fun RecentVideoActionsSheet(
     title = video.displayName,
     leadingIcon = Icons.RoundedFilled.History,
   ) {
-    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(bottom = 8.dp)) {
+    Column(modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(vertical = 8.dp)) {
       SheetAction(
         Icons.RoundedFilled.PlayArrow,
         stringResource(R.string.ui_play),
