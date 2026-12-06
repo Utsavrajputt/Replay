@@ -1070,7 +1070,14 @@ object MainScreen : Screen, TvEdgeToEdgeScreen {
                             constraints.maxWidth
                           }
                         val availableWidth = (paneWidth - margin * 2).coerceAtLeast(0)
-                        val maxNuvioWidth = minOf(NavigationBarState.navigationPillMaxWidth.roundToPx(), availableWidth)
+                        // The pill follows its tab count (about 68.dp each) instead of the screen, so a wide phone
+                        // does not stretch five tabs across 380.dp+.
+                        val contentWidth = (navigationTabs.size.coerceAtLeast(1) * 68).dp
+                        val maxNuvioWidth =
+                          minOf(
+                            minOf(NavigationBarState.navigationPillMaxWidth, contentWidth).roundToPx(),
+                            availableWidth,
+                          )
                         val placeable =
                           measurable.measure(
                             constraints.copy(minWidth = 0, maxWidth = maxNuvioWidth),

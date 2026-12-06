@@ -83,11 +83,6 @@ enum class LyricsProvider(
     detail = "Public lyrics database with synced and plain-text results",
     wordSynced = false,
   ),
-  MUSIXMATCH(
-    label = "Musixmatch",
-    detail = "Word timing with a line-synced fallback; web service availability varies",
-    wordSynced = true,
-  ),
   GENIUS(
     label = "Genius",
     detail = "Plain-text lyrics from Genius pages when timed sources are unavailable",

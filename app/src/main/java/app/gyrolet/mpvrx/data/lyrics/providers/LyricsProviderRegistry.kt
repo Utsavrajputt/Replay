@@ -52,7 +52,6 @@ internal class LyricsProviderRegistry(
       LyricsProvider.MEGALOBIZ to MegalobizProvider,
       LyricsProvider.KUGOU to KuGouProvider,
       LyricsProvider.LRCLIB to LrcLibProvider(lrcLibApiService),
-      LyricsProvider.MUSIXMATCH to MusixmatchProvider,
       LyricsProvider.GENIUS to GeniusProvider,
     )
 
@@ -94,7 +93,6 @@ internal class LyricsProviderRegistry(
     when (provider) {
       LyricsProvider.BETTER_LYRICS,
       LyricsProvider.BETTER_LYRICS_PORTATO,
-      LyricsProvider.MUSIXMATCH,
       -> PATIENT_BUDGET_MS
       else -> BUDGET_MS
     }
