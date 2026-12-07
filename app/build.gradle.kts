@@ -108,7 +108,7 @@ android {
     targetSdk = 36
     // Stable occupies the top of its version band.
     versionCode = stableVersionCode
-    versionName = "3.1.0"
+    versionName = "3.2.0"
 
     vectorDrawables {
       useSupportLibrary = true
