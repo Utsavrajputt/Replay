@@ -2439,7 +2439,6 @@ object SearchablePreferences {
         category = "AI",
         screen = AiIntegrationScreen,
         anchorItemIndex = 0,
-        SearchEntrySpec(R.string.pref_ai_enabled_title, listOf("ai", "enable", "disable", "features")),
         SearchEntrySpec(R.string.pref_stt_title, listOf("speech", "text", "realtime", "subtitle", "transcription")),
         SearchEntrySpec(R.string.pref_audio_language_title, listOf("speech", "audio", "language", "detect")),
         SearchEntrySpec(

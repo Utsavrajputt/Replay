@@ -73,7 +73,8 @@ class AiPreferences(
     if (BuildConfig.IS_PLAY_STORE_BUILD) {
       DisabledPreference("ai_enabled")
     } else {
-      preferenceStore.getBoolean("ai_enabled", false)
+      // No switch in the UI: a new key so an old "off" value cannot lock users out.
+      preferenceStore.getBoolean("ai_online", true)
     }
 
   val enabled: Preference<Boolean> = object : Preference<Boolean> by online {

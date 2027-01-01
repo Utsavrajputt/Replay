@@ -9,7 +9,10 @@
 
 package app.gyrolet.mpvrx.ui.preferences
 
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.foundation.clickable
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.SegmentedButtonDefaults
@@ -182,15 +185,12 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
     var isLoadingModels by remember { mutableStateOf(false) }
     var isVerifying by remember { mutableStateOf(false) }
     var verifyResult by remember { mutableStateOf<String?>(null) }
-    var isVerifyingModel by remember { mutableStateOf(false) }
-    var verifyModelResult by remember { mutableStateOf<String?>(null) }
     var showApiKey by remember { mutableStateOf(false) }
     var modelLoadError by remember { mutableStateOf<String?>(null) }
     var showSubtitleTranslationWarning by remember { mutableStateOf(false) }
     var modelLoadRequestId by remember { mutableStateOf(0) }
     var configurationRevision by remember { mutableStateOf(0) }
     var keyVerificationRequestId by remember { mutableStateOf(0) }
-    var modelVerificationRequestId by remember { mutableStateOf(0) }
 
     val json = koinInject<Json>()
     val activeApiKey =
@@ -276,14 +276,11 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
       configurationRevision++
       modelLoadRequestId++
       keyVerificationRequestId++
-      modelVerificationRequestId++
       isLoadingModels = false
       modelLoadError = null
       models = emptyList()
       isVerifying = false
-      isVerifyingModel = false
       verifyResult = null
-      verifyModelResult = null
       val stored = preferences.availableModelsFor(provider).get()
       if (stored.isNotBlank() && stored != "[]") {
         try {
@@ -304,12 +301,6 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
     }
 
     LaunchedEffect(provider) { showApiKey = false }
-
-    LaunchedEffect(selectedModel) {
-      modelVerificationRequestId++
-      verifyModelResult = null
-      isVerifyingModel = false
-    }
 
     Scaffold(
       topBar = {
@@ -346,7 +337,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
           if (!master) return@LazyColumn
           item(key = "offline-tinyasr") { OfflineTinyASRCard(offline) }
           if (app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD) {
-            item(key = "full-subtitles") { FullSubtitleSettings(preferences) {} }
+            item(key = "full-subtitles") { PreferenceCard { FullSubtitleSettings(preferences) } }
             return@LazyColumn
           }
 
@@ -354,30 +345,8 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
             PreferenceSectionHeader(
               position = PreferenceSectionPosition.Middle,
               title = stringResource(R.string.pref_online_ai_section),
-              modifier = if (enabled) Modifier.settingsSearchTarget(R.string.pref_section_ai_title) else Modifier,
+              modifier = Modifier.settingsSearchTarget(R.string.pref_section_ai_title),
             )
-          }
-
-          item {
-            PreferenceCard {
-              SwitchPreference(
-                modifier = Modifier.settingsSearchTarget(R.string.pref_ai_enabled_title, fallback = !enabled),
-                value = enabled,
-                onValueChange = { preferences.enabled.set(it) },
-                title = {
-                  Text(
-                    androidx.compose.ui.res
-                      .stringResource(app.gyrolet.mpvrx.R.string.pref_ai_enabled_title),
-                  )
-                },
-                summary = {
-                  Text(
-                    stringResource(R.string.tiny_optional_ai),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                  )
-                },
-              )
-            }
           }
 
           if (enabled) {
@@ -461,385 +430,238 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
             if (apiKeyInfo != null) {
               item(key = "online-setup") {
                 PreferenceCard {
-                  Text(
-                    stringResource(R.string.pref_ai_provider_title),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier =
-                      Modifier
-                        .settingsSearchTarget(R.string.pref_ai_provider_title)
-                        .padding(start = 16.dp, end = 16.dp, top = 12.dp),
-                  )
-                  Row(
-                    modifier =
-                      Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp, vertical = 4.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp),
-                  ) {
-                    // Gemini first: it is the only one that also does subtitles and lyrics.
-                    (listOf(AiProvider.GEMINI) + AiProvider.entries.filter { it != AiProvider.GEMINI }).forEach {
-                      FilterChip(
-                        selected = it == provider,
-                        onClick = { preferences.provider.set(it) },
-                        label = { Text(it.displayName) },
-                      )
+                  // One Column per card segment keeps related controls visually together.
+                  Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Text(
+                      stringResource(R.string.pref_ai_provider_title),
+                      style = MaterialTheme.typography.titleSmall,
+                      modifier = Modifier.settingsSearchTarget(R.string.pref_ai_provider_title),
+                    )
+                    Row(
+                      modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                      horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                      // Gemini first: it is the only one that also does subtitles and lyrics.
+                      (listOf(AiProvider.GEMINI) + AiProvider.entries.filter { it != AiProvider.GEMINI }).forEach {
+                        FilterChip(
+                          selected = it == provider,
+                          onClick = { preferences.provider.set(it) },
+                          label = { Text(it.displayName) },
+                        )
+                      }
                     }
-                  }
-                  PreferenceDivider()
 
-                  if (isCustomProvider) {
-                    ExpressivePreferenceItem {
-                      TextFieldPreference(
-                        modifier = Modifier.settingsSearchTarget(R.string.pref_custom_openai_base_url_title),
+                    if (isCustomProvider) {
+                      OutlinedTextField(
                         value = customOpenAiBaseUrl,
-                        onValueChange = { value ->
-                          if (preferences.customOpenAiBaseUrl.get() != value) {
+                        onValueChange = { raw ->
+                          val value = raw.trim()
+                          if (customOpenAiBaseUrl != value) {
                             preferences.customOpenAiBaseUrl.set(value)
                             preferences.availableModelsFor(AiProvider.CUSTOM_OPENAI).set("[]")
                             preferences.selectedModelFor(AiProvider.CUSTOM_OPENAI).set("")
                             preferences.lastVerified.set(0L)
                           }
                         },
-                        textToValue = { it.trim().trimEnd('/') },
-                        title = { Text(stringResource(R.string.pref_custom_openai_base_url_title)) },
-                        summary = { Text(stringResource(R.string.pref_custom_openai_base_url_summary)) },
-                        textField = { value, onValueChange, _ ->
-                          TextField(
-                            value = value,
-                            onValueChange = onValueChange,
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text("https://example.com/v1") },
-                            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
-                            singleLine = true,
-                          )
-                        },
+                        modifier =
+                          Modifier
+                            .settingsSearchTarget(R.string.pref_custom_openai_base_url_title)
+                            .fillMaxWidth(),
+                        label = { Text(stringResource(R.string.pref_custom_openai_base_url_title)) },
+                        placeholder = { Text("https://example.com/v1") },
+                        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri),
+                        singleLine = true,
                       )
                     }
-                    PreferenceDivider()
-                  }
-                  var keyText by remember(provider) { mutableStateOf(apiKeyInfo.apiKey) }
-                  AppSecureTextField(
-                    value = keyText,
-                    onValueChange = {
-                      keyText = it
-                      apiKeyInfo.onChange(it.trim())
-                    },
-                    modifier =
-                      Modifier
-                        .settingsSearchTarget(R.string.search_api_key_config_title)
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    label = { Text(apiKeyInfo.title) },
-                    placeholder = { Text(apiKeyInfo.placeholder) },
-                    supportingText = {
-                      Text(
-                        if (keyText.isBlank()) apiKeyInfo.hint else stringResource(R.string.pref_api_key_saved),
-                      )
-                    },
-                    textObfuscationMode =
-                      if (showApiKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
-                  )
 
-                  Row(
-                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                  ) {
-                    TextButton(
-                      onClick = {
-                        val pasted =
-                          context
-                            .getSystemService(android.content.ClipboardManager::class.java)
-                            ?.primaryClip
-                            ?.takeIf { it.itemCount > 0 }
-                            ?.getItemAt(0)
-                            ?.coerceToText(context)
-                            ?.toString()
-                            ?.trim()
-                        if (!pasted.isNullOrEmpty()) {
-                          keyText = pasted
-                          apiKeyInfo.onChange(pasted)
-                        }
+                    var keyText by remember(provider) { mutableStateOf(apiKeyInfo.apiKey) }
+                    AppSecureTextField(
+                      value = keyText,
+                      onValueChange = {
+                        keyText = it
+                        apiKeyInfo.onChange(it.trim())
                       },
-                    ) { Text(stringResource(R.string.ai_paste_key)) }
-                    TextButton(onClick = { showApiKey = !showApiKey }) {
-                      Text(stringResource(if (showApiKey) R.string.pref_hide_key else R.string.pref_show_key))
-                    }
-                    Spacer(Modifier.weight(1f))
-                    apiKeyInfo.url?.let { url ->
-                      TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
-                        Text(stringResource(R.string.ai_get_key))
-                      }
-                    }
-                  }
-
-                  Row(
-                    modifier =
-                      Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                  ) {
-                    Button(
-                      onClick = {
-                        val revision = configurationRevision
-                        val requestId = ++keyVerificationRequestId
-                        val requestedProvider = provider
-                        val requestedBaseUrl = customOpenAiBaseUrl
-                        val requestedApiKey = activeApiKey
-                        scope.launch {
-                          isVerifying = true
-                          verifyResult = null
-                          aiService
-                            .verifyKey(requestedProvider)
-                            .onSuccess {
-                              if (requestId == keyVerificationRequestId &&
-                                isCurrentRequest(revision, requestedProvider, requestedBaseUrl, requestedApiKey)
-                              ) {
-                                verifyResult = it
-                                preferences.lastVerified.set(System.currentTimeMillis())
+                      modifier = Modifier.settingsSearchTarget(R.string.search_api_key_config_title).fillMaxWidth(),
+                      label = { Text(apiKeyInfo.title) },
+                      placeholder = { Text(apiKeyInfo.placeholder) },
+                      supportingText = {
+                        Text(if (keyText.isBlank()) apiKeyInfo.hint else stringResource(R.string.pref_api_key_saved))
+                      },
+                      textObfuscationMode =
+                        if (showApiKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                      trailingIcon = {
+                        Row {
+                          IconButton(
+                            onClick = {
+                              val pasted =
+                                context
+                                  .getSystemService(android.content.ClipboardManager::class.java)
+                                  ?.primaryClip
+                                  ?.takeIf { it.itemCount > 0 }
+                                  ?.getItemAt(0)
+                                  ?.coerceToText(context)
+                                  ?.toString()
+                                  ?.trim()
+                              if (!pasted.isNullOrEmpty()) {
+                                keyText = pasted
+                                apiKeyInfo.onChange(pasted)
                               }
-                            }.onFailure { e ->
-                              if (requestId == keyVerificationRequestId &&
-                                isCurrentRequest(revision, requestedProvider, requestedBaseUrl, requestedApiKey)
-                              ) {
-                                verifyResult = "Verification failed: ${e.message}"
-                              }
-                            }
-                          if (requestId == keyVerificationRequestId &&
-                            isCurrentRequest(revision, requestedProvider, requestedBaseUrl, requestedApiKey)
+                            },
                           ) {
-                            isVerifying = false
+                            Icon(Icons.RoundedFilled.ContentPaste, stringResource(R.string.ai_paste_key))
+                          }
+                          IconButton(onClick = { showApiKey = !showApiKey }) {
+                            Icon(
+                              if (showApiKey) Icons.RoundedFilled.VisibilityOff else Icons.RoundedFilled.Visibility,
+                              stringResource(if (showApiKey) R.string.pref_hide_key else R.string.pref_show_key),
+                            )
                           }
                         }
                       },
-                      modifier = Modifier.fillMaxWidth(),
-                      enabled = !isVerifying && providerConfigured,
-                      colors =
-                        ButtonDefaults.buttonColors(
-                          containerColor = MaterialTheme.colorScheme.primary,
-                        ),
-                      shape = MaterialTheme.shapes.extraLarge,
-                    ) {
-                      if (isVerifying) {
-                        CircularProgressIndicator(
-                          modifier = Modifier.size(18.dp),
-                          strokeWidth = 2.dp,
-                          color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                      } else {
-                        Text(
-                          stringResource(
-                            if (isCustomProvider) {
-                              R.string.pref_custom_openai_check_endpoint
-                            } else {
-                              R.string.pref_verify_key
-                            },
-                          ),
-                        )
-                      }
-                    }
-                  }
-
-                  if (verifyResult != null) {
-                    Row(
-                      modifier =
-                        Modifier
-                          .fillMaxWidth()
-                          .padding(horizontal = 16.dp, vertical = 4.dp),
-                      verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                      val isSuccess = verifyResult!!.contains("successfully") || verifyResult!!.contains("ready")
-                      Icon(
-                        imageVector = if (isSuccess) Icons.RoundedFilled.Check else Icons.RoundedFilled.Warning,
-                        contentDescription = null,
-                        tint = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                        modifier = Modifier.size(18.dp),
-                      )
-                      Spacer(modifier = Modifier.size(8.dp))
-                      Text(
-                        text = verifyResult!!,
-                        style = MaterialTheme.typography.bodySmall,
-                        color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error,
-                      )
-                    }
-                  }
-                  PreferenceDivider()
-                  Text(
-                    stringResource(R.string.pref_model_section),
-                    style = MaterialTheme.typography.titleSmall,
-                    modifier =
-                      Modifier
-                        .settingsSearchTarget(R.string.search_ai_model_selection_title)
-                        .padding(start = 16.dp, end = 16.dp, top = 12.dp),
-                  )
-                  if (isCustomProvider) {
-                    ExpressivePreferenceItem {
-                      TextFieldPreference(
-                        modifier = Modifier.settingsSearchTarget(R.string.pref_custom_openai_model_title),
-                        value = selectedModel,
-                        onValueChange = preferences.selectedModelFor(AiProvider.CUSTOM_OPENAI)::set,
-                        textToValue = { it.trim() },
-                        title = { Text(stringResource(R.string.pref_custom_openai_model_title)) },
-                        summary = {
-                          Text(
-                            if (selectedModel.isNotBlank()) {
-                              selectedModel
-                            } else {
-                              stringResource(R.string.pref_custom_openai_model_summary)
-                            },
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                          )
-                        },
-                        textField = { value, onValueChange, _ ->
-                          TextField(
-                            value = value,
-                            onValueChange = onValueChange,
-                            modifier = Modifier.fillMaxWidth(),
-                            singleLine = true,
-                          )
-                        },
-                      )
-                    }
-                    PreferenceDivider()
-                  }
-                  Row(
-                    modifier =
-                      Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.SpaceBetween,
-                  ) {
-                    Text(
-                      text =
-                        androidx.compose.ui.res.stringResource(
-                          app.gyrolet.mpvrx.R.string.pref_available_models_header,
-                        ),
-                      style = MaterialTheme.typography.labelLarge,
-                      fontWeight = FontWeight.Bold,
                     )
-                    Button(
-                      onClick = { loadModels() },
-                      enabled = !isLoadingModels && providerConfigured,
-                      colors =
-                        ButtonDefaults.buttonColors(
-                          containerColor = MaterialTheme.colorScheme.primary,
-                        ),
-                      shape = MaterialTheme.shapes.extraLarge,
-                    ) {
-                      if (isLoadingModels) {
-                        CircularProgressIndicator(
-                          modifier = Modifier.size(18.dp),
-                          strokeWidth = 2.dp,
-                          color = MaterialTheme.colorScheme.onPrimary,
-                        )
-                      } else {
-                        Icon(
-                          imageVector = Icons.RoundedFilled.Refresh,
-                          contentDescription =
-                            androidx.compose.ui.res.stringResource(
-                              app.gyrolet.mpvrx.R.string.ui_refresh,
-                            ),
-                          modifier = Modifier.size(18.dp),
-                        )
+
+                    Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                      apiKeyInfo.url?.let { url ->
+                        OutlinedButton(
+                          onClick = { runCatching { uriHandler.openUri(url) } },
+                          modifier = Modifier.weight(1f),
+                          shape = MaterialTheme.shapes.extraLarge,
+                        ) { Text(stringResource(R.string.ai_get_key)) }
                       }
-                      Spacer(modifier = Modifier.size(4.dp))
-                      Text(
-                        androidx.compose.ui.res
-                          .stringResource(app.gyrolet.mpvrx.R.string.pref_fetch_models),
-                      )
-                    }
-                  }
-
-                  if (modelLoadError != null) {
-                    Text(
-                      text = modelLoadError!!,
-                      color = MaterialTheme.colorScheme.error,
-                      style = MaterialTheme.typography.bodySmall,
-                      modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
-                    )
-                  }
-
-                  if (models.isNotEmpty()) {
-                    var showModelDialog by remember { mutableStateOf(false) }
-
-                    val modelDisplayNames = models.associate { it.id to it.displayName }
-
-                    Surface(
-                      onClick = { showModelDialog = true },
-                      shape =
-                        if (LocalInsidePreferenceCard.current) {
-                          MaterialTheme.shapes.small
-                        } else {
-                          MaterialTheme.shapes.medium
+                      Button(
+                        onClick = {
+                          val revision = configurationRevision
+                          val requestId = ++keyVerificationRequestId
+                          val requestedProvider = provider
+                          val requestedBaseUrl = customOpenAiBaseUrl
+                          val requestedApiKey = activeApiKey
+                          scope.launch {
+                            isVerifying = true
+                            verifyResult = null
+                            fun stillCurrent() =
+                              requestId == keyVerificationRequestId &&
+                                isCurrentRequest(revision, requestedProvider, requestedBaseUrl, requestedApiKey)
+                            aiService
+                              .verifyKey(requestedProvider)
+                              .onSuccess {
+                                if (stillCurrent()) {
+                                  verifyResult = it
+                                  preferences.lastVerified.set(System.currentTimeMillis())
+                                }
+                              }.onFailure { e ->
+                                if (stillCurrent()) verifyResult = "Verification failed: ${e.message}"
+                              }
+                            if (stillCurrent()) isVerifying = false
+                          }
                         },
-                      color =
-                        if (LocalInsidePreferenceCard.current) {
-                          androidx.compose.ui.graphics.Color.Transparent
-                        } else {
-                          MaterialTheme.colorScheme.surfaceVariant
-                            .copy(
-                              alpha = 0.3f,
-                            )
-                        },
-                      modifier =
-                        Modifier
-                          .fillMaxWidth()
-                          .then(
-                            if (LocalInsidePreferenceCard.current) {
-                              Modifier
-                            } else {
-                              Modifier.padding(
-                                horizontal = 16.dp,
-                                vertical = 4.dp,
-                              )
-                            },
-                          ),
-                    ) {
-                      Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                        modifier = Modifier.weight(1f),
+                        enabled = !isVerifying && providerConfigured,
+                        shape = MaterialTheme.shapes.extraLarge,
                       ) {
-                        Column(modifier = Modifier.weight(1f)) {
+                        if (isVerifying) {
+                          CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp)
+                        } else {
                           Text(
-                            text =
-                              androidx.compose.ui.res.stringResource(
-                                app.gyrolet.mpvrx.R.string.pref_model_section,
-                              ),
-                            style = MaterialTheme.typography.labelLarge,
-                            fontWeight = FontWeight.Bold,
-                          )
-                          Text(
-                            text =
-                              if (provider == AiProvider.GEMINI && selectedModel == GeminiModels.AUTO) {
-                                val status = GeminiClient.autoStatus(geminiAutoState, geminiKey)
-                                val plan =
-                                  when (status?.isBilled) {
-                                    true -> ", billed key"
-                                    false -> ", free key"
-                                    null -> ""
-                                  }
-                                if (status == null) "Auto" else "Auto: ${status.model}$plan"
-                              } else if (selectedModel.isNotBlank()) {
-                                modelDisplayNames[selectedModel] ?: selectedModel
+                            stringResource(
+                              if (isCustomProvider) {
+                                R.string.pref_custom_openai_check_endpoint
                               } else {
-                                "Tap to select a model"
+                                R.string.pref_verify_key
+                              },
+                            ),
+                          )
+                        }
+                      }
+                    }
+
+                    verifyResult?.let { result ->
+                      val isSuccess = result.contains("successfully") || result.contains("ready")
+                      val color = if (isSuccess) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.error
+                      Row(verticalAlignment = Alignment.CenterVertically) {
+                        Icon(
+                          imageVector = if (isSuccess) Icons.RoundedFilled.Check else Icons.RoundedFilled.Warning,
+                          contentDescription = null,
+                          tint = color,
+                          modifier = Modifier.size(18.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(result, style = MaterialTheme.typography.bodySmall, color = color)
+                      }
+                    }
+                  }
+
+                  // Models load on their own once a key is in, so there is nothing to show before that.
+                  if (providerConfigured) {
+                    PreferenceDivider()
+                    var showModelDialog by remember(provider) { mutableStateOf(false) }
+                    Column(Modifier.fillMaxWidth().settingsSearchTarget(R.string.search_ai_model_selection_title)) {
+                      Row(verticalAlignment = Alignment.CenterVertically) {
+                        Column(
+                          Modifier
+                            .weight(1f)
+                            .clickable(enabled = models.isNotEmpty()) { showModelDialog = true }
+                            .padding(horizontal = 16.dp, vertical = 12.dp),
+                        ) {
+                          Text(stringResource(R.string.pref_model_section), style = MaterialTheme.typography.titleSmall)
+                          val autoStatus =
+                            if (provider == AiProvider.GEMINI && selectedModel == GeminiModels.AUTO) {
+                              GeminiClient.autoStatus(geminiAutoState, geminiKey)
+                            } else {
+                              null
+                            }
+                          Text(
+                            text =
+                              when {
+                                autoStatus != null ->
+                                  "Auto: ${autoStatus.model}" +
+                                    when (autoStatus.isBilled) {
+                                      true -> ", billed key"
+                                      false -> ", free key"
+                                      null -> ""
+                                    }
+                                provider == AiProvider.GEMINI && selectedModel == GeminiModels.AUTO -> "Auto"
+                                selectedModel.isNotBlank() ->
+                                  models.firstOrNull { it.id == selectedModel }?.displayName ?: selectedModel
+                                else -> "Tap to select a model"
                               },
                             style = MaterialTheme.typography.bodySmall,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                           )
                         }
-                        if (selectedModel.isNotBlank()) {
-                          val isFree = models.firstOrNull { it.id == selectedModel }?.isFree == true
-                          if (isFree) {
-                            FreeTag()
-                            Spacer(modifier = Modifier.width(8.dp))
+                        if (models.firstOrNull { it.id == selectedModel }?.isFree == true) FreeTag()
+                        if (isLoadingModels) {
+                          CircularProgressIndicator(
+                            Modifier.padding(horizontal = 15.dp).size(18.dp),
+                            strokeWidth = 2.dp,
+                          )
+                        } else {
+                          IconButton(onClick = { loadModels() }) {
+                            Icon(Icons.RoundedFilled.Refresh, stringResource(R.string.pref_fetch_models))
                           }
                         }
-                        Icon(
-                          Icons.RoundedFilled.ArrowDropDown,
-                          contentDescription = null,
-                          tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                      }
+
+                      modelLoadError?.let {
+                        Text(
+                          it,
+                          color = MaterialTheme.colorScheme.error,
+                          style = MaterialTheme.typography.bodySmall,
+                          modifier = Modifier.padding(horizontal = 16.dp, vertical = 4.dp),
+                        )
+                      }
+
+                      // Custom endpoints may not list models, so the id can also be typed.
+                      if (isCustomProvider) {
+                        OutlinedTextField(
+                          value = selectedModel,
+                          onValueChange = { preferences.selectedModelFor(AiProvider.CUSTOM_OPENAI).set(it.trim()) },
+                          modifier =
+                            Modifier
+                              .settingsSearchTarget(R.string.pref_custom_openai_model_title)
+                              .fillMaxWidth()
+                              .padding(start = 16.dp, end = 16.dp, bottom = 12.dp),
+                          label = { Text(stringResource(R.string.pref_custom_openai_model_title)) },
+                          singleLine = true,
                         )
                       }
                     }
@@ -852,168 +674,11 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                         onDismiss = { showModelDialog = false },
                       )
                     }
-                  } else {
-                    Text(
-                      text =
-                        if (isCustomProvider) {
-                          stringResource(R.string.pref_custom_openai_model_summary)
-                        } else {
-                          "Tap 'Fetch Models' to load available models from ${provider.displayName}"
-                        },
-                      style = MaterialTheme.typography.bodySmall,
-                      color = MaterialTheme.colorScheme.onSurfaceVariant,
-                      modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                    )
-                  }
-
-                  PreferenceDivider()
-
-                  Column(
-                    modifier =
-                      Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 8.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp),
-                  ) {
-                    Text(
-                      text =
-                        androidx.compose.ui.res.stringResource(
-                          app.gyrolet.mpvrx.R.string.pref_verify_model_header,
-                        ),
-                      style = MaterialTheme.typography.labelLarge,
-                      fontWeight = FontWeight.Bold,
-                    )
-
-                    Button(
-                      onClick = {
-                        val revision = configurationRevision
-                        val requestId = ++modelVerificationRequestId
-                        val requestedProvider = provider
-                        val requestedBaseUrl = customOpenAiBaseUrl
-                        val requestedApiKey = activeApiKey
-                        val requestedModel = selectedModel
-                        scope.launch {
-                          isVerifyingModel = true
-                          verifyModelResult = null
-                          aiService
-                            .verifyModel(requestedProvider)
-                            .onSuccess {
-                              if (requestId == modelVerificationRequestId &&
-                                isCurrentRequest(revision, requestedProvider, requestedBaseUrl, requestedApiKey) &&
-                                preferences.selectedModelFor(requestedProvider).get() == requestedModel
-                              ) {
-                                verifyModelResult = it
-                              }
-                            }.onFailure { e ->
-                              if (requestId == modelVerificationRequestId &&
-                                isCurrentRequest(revision, requestedProvider, requestedBaseUrl, requestedApiKey) &&
-                                preferences.selectedModelFor(requestedProvider).get() == requestedModel
-                              ) {
-                                verifyModelResult = "Error: ${e.message}"
-                              }
-                            }
-                          if (requestId == modelVerificationRequestId &&
-                            isCurrentRequest(revision, requestedProvider, requestedBaseUrl, requestedApiKey) &&
-                            preferences.selectedModelFor(requestedProvider).get() == requestedModel
-                          ) {
-                            isVerifyingModel = false
-                          }
-                        }
-                      },
-                      modifier = Modifier.fillMaxWidth(),
-                      enabled = !isVerifyingModel && providerConfigured && selectedModel.isNotBlank(),
-                      colors =
-                        ButtonDefaults.buttonColors(
-                          containerColor = MaterialTheme.colorScheme.tertiary,
-                        ),
-                      shape = MaterialTheme.shapes.extraLarge,
-                    ) {
-                      if (isVerifyingModel) {
-                        CircularProgressIndicator(
-                          modifier = Modifier.size(18.dp),
-                          strokeWidth = 2.dp,
-                          color = MaterialTheme.colorScheme.onTertiary,
-                        )
-                        Spacer(Modifier.width(8.dp))
-                      }
-                      Text(
-                        androidx.compose.ui.res
-                          .stringResource(app.gyrolet.mpvrx.R.string.pref_check_model_access),
-                      )
-                    }
-
-                    if (verifyModelResult != null) {
-                      val lines = verifyModelResult!!.split("\n")
-                      Surface(
-                        color = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.4f),
-                        shape = MaterialTheme.shapes.medium,
-                        modifier = Modifier.fillMaxWidth(),
-                      ) {
-                        Column(
-                          modifier = Modifier.padding(12.dp),
-                          verticalArrangement = Arrangement.spacedBy(4.dp),
-                        ) {
-                          lines.forEach { line ->
-                            val isPositive =
-                              line.startsWith("Available") ||
-                                line.startsWith("Free") ||
-                                line.startsWith("API access working")
-                            val isWarning =
-                              line.startsWith("Quota") ||
-                                line.startsWith("Paid") ||
-                                line.startsWith("âš ")
-                            Row(
-                              verticalAlignment = Alignment.CenterVertically,
-                              horizontalArrangement = Arrangement.spacedBy(6.dp),
-                            ) {
-                              Icon(
-                                imageVector =
-                                  when {
-                                    isPositive -> Icons.RoundedFilled.Check
-                                    isWarning -> Icons.RoundedFilled.Warning
-                                    else -> Icons.RoundedFilled.Close
-                                  },
-                                contentDescription = null,
-                                modifier = Modifier.size(16.dp),
-                                tint =
-                                  when {
-                                    isPositive -> MaterialTheme.colorScheme.primary
-                                    isWarning -> MaterialTheme.colorScheme.error
-                                    else -> MaterialTheme.colorScheme.error
-                                  },
-                              )
-                              Text(
-                                text = line,
-                                style = MaterialTheme.typography.bodySmall,
-                              )
-                            }
-                          }
-                        }
-                      }
-                    }
                   }
                 }
               }
             }
 
-          }
-
-          item(key = "full-subtitles") {
-            PreferenceSectionHeader(
-              position = PreferenceSectionPosition.Middle,
-              title = stringResource(R.string.pref_subtitles_lyrics_section),
-            )
-            FullSubtitleSettings(preferences) {
-              preferences.enabled.set(true)
-              preferences.provider.set(AiProvider.GEMINI)
-              scope.launch {
-                delay(150L)
-                settingsListState.animateScrollToItem(SETUP_CARD_INDEX)
-              }
-            }
-          }
-
-          if (enabled) {
             item {
               PreferenceSectionHeader(
                 position = PreferenceSectionPosition.Middle,
@@ -1023,6 +688,8 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
 
             item {
               PreferenceCard {
+                FullSubtitleSettings(preferences)
+                PreferenceDivider()
                 SwitchPreference(
                   modifier = Modifier.settingsSearchTarget(R.string.pref_ai_rename_title),
                   value = renameWithAi,
@@ -1295,8 +962,6 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
     }
   }
 
-  private val SETUP_CARD_INDEX = 4
-
   private data class ApiKeyInfo(
     val title: String,
     val hint: String,
@@ -1307,56 +972,36 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
   )
 
   @Composable
-  private fun FullSubtitleSettings(
-    preferences: AiPreferences,
-    onAddGeminiKey: () -> Unit,
-  ) {
+  private fun FullSubtitleSettings(preferences: AiPreferences) {
     val engine by preferences.fullSubtitleEngine.collectAsState()
     val lyricsEngine by preferences.lyricsEngine.collectAsState()
     val model by preferences.geminiSttModel.collectAsState()
-    val onlineAi by preferences.enabled.collectAsState()
     val geminiKey by preferences.geminiApiKey.collectAsState()
     val background by preferences.backgroundSubtitleGeneration.collectAsState()
     val cloudAllowed = !app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD
 
-    PreferenceCard {
-      if (cloudAllowed) {
-        EngineChoice(stringResource(R.string.engine_subtitles), engine, preferences.fullSubtitleEngine::set)
-        EngineChoice(stringResource(R.string.engine_lyrics), lyricsEngine, preferences.lyricsEngine::set)
-        if (engine == FullSubtitleEngine.GEMINI || lyricsEngine == FullSubtitleEngine.GEMINI) {
-          if (!onlineAi || geminiKey.isBlank()) {
-            Row(
-              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
-              verticalAlignment = Alignment.CenterVertically,
-            ) {
-              Text(
-                stringResource(R.string.gemini_key_needed),
-                modifier = Modifier.weight(1f),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.error,
-              )
-              Button(onClick = onAddGeminiKey) { Text(stringResource(R.string.gemini_add_key)) }
-            }
-          }
-          PreferenceDivider()
-          ListPreference(
-            value = model,
-            onValueChange = preferences.geminiSttModel::set,
-            values = listOf("") + GeminiModels.SPEECH_MODELS,
-            title = { Text(stringResource(R.string.pref_gemini_speech_model)) },
-            summary = { Text(model.ifBlank { "Auto" }) },
-            valueToText = { AnnotatedString(it.ifBlank { "Auto" }) },
-          )
-        }
+    if (cloudAllowed) {
+      EngineChoice(stringResource(R.string.engine_subtitles), engine, preferences.fullSubtitleEngine::set)
+      EngineChoice(stringResource(R.string.engine_lyrics), lyricsEngine, preferences.lyricsEngine::set)
+      if (geminiKey.isNotBlank()) {
         PreferenceDivider()
+        ListPreference(
+          value = model,
+          onValueChange = preferences.geminiSttModel::set,
+          values = listOf("") + GeminiModels.SPEECH_MODELS,
+          title = { Text(stringResource(R.string.pref_gemini_speech_model)) },
+          summary = { Text(model.ifBlank { "Auto" }) },
+          valueToText = { AnnotatedString(it.ifBlank { "Auto" }) },
+        )
       }
-      SwitchPreference(
-        value = background,
-        onValueChange = preferences.backgroundSubtitleGeneration::set,
-        title = { Text(stringResource(R.string.pref_background_subtitle_generation)) },
-        summary = { Text(stringResource(R.string.pref_background_subtitle_generation_summary)) },
-      )
+      PreferenceDivider()
     }
+    SwitchPreference(
+      value = background,
+      onValueChange = preferences.backgroundSubtitleGeneration::set,
+      title = { Text(stringResource(R.string.pref_background_subtitle_generation)) },
+      summary = { Text(stringResource(R.string.pref_background_subtitle_generation_summary)) },
+    )
   }
 
   @OptIn(ExperimentalMaterial3Api::class)

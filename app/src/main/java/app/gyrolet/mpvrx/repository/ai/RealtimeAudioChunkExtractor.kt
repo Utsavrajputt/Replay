@@ -52,8 +52,7 @@ internal class RealtimeAudioChunkExtractor(
       var codec: MediaCodec? = null
       try {
         if (input.audioTrackIndex == null) {
-          Tiny.window(context, Uri.parse(input.source), input.audioTrackOrdinal, input.expectedTracks,
-            startMs, (endMs - startMs).toInt())?.let { samples ->
+          decodeWithFfmpeg(input, startMs, endMs)?.let { samples ->
             writeWav(outputFile, samples)
             return@withContext outputFile
           }
@@ -159,6 +158,35 @@ internal class RealtimeAudioChunkExtractor(
         val _ = runCatching { extractor.release() }
       }
     }
+
+  /**
+   * 16 kHz mono PCM from the bundled FFmpeg, which downmixes and resamples properly.
+   * The native call takes at most 30 s, so longer chunks are stitched; null means use MediaCodec.
+   */
+  private suspend fun decodeWithFfmpeg(
+    input: RealtimeMediaInput,
+    startMs: Long,
+    endMs: Long,
+  ): ByteArray? {
+    val uri = Uri.parse(input.source)
+    val pcm = ByteArrayOutputStream()
+    var pieceStartMs = startMs
+    while (pieceStartMs < endMs) {
+      currentCoroutineContext().ensureActive()
+      val pieceMs = (endMs - pieceStartMs).coerceAtMost(FFMPEG_WINDOW_MS)
+      val piece =
+        Tiny.window(context, uri, input.audioTrackOrdinal, input.expectedTracks, pieceStartMs, pieceMs.toInt())
+          ?: return null
+      pcm.write(piece)
+      pieceStartMs += pieceMs
+      // Pad a short piece so that later speech keeps its timestamp.
+      if (pieceStartMs < endMs) {
+        val missing = (pieceMs * BYTES_PER_MS - piece.size).toInt()
+        if (missing > 0) pcm.write(ByteArray(missing))
+      }
+    }
+    return pcm.toByteArray().takeIf { it.isNotEmpty() }
+  }
 
   private fun setDataSource(
     extractor: MediaExtractor,
@@ -316,6 +344,8 @@ internal class RealtimeAudioChunkExtractor(
 
   private companion object {
     const val DEQUEUE_TIMEOUT_US = 10_000L
+    const val FFMPEG_WINDOW_MS = 30_000L
+    const val BYTES_PER_MS = 32L
     const val TARGET_SAMPLE_RATE = 16_000
     const val TARGET_CHANNEL_COUNT = 1
     const val BITS_PER_TARGET_SAMPLE = 16
