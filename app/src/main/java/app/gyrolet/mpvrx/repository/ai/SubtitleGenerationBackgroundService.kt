@@ -100,7 +100,10 @@ class SubtitleGenerationBackgroundService : Service() {
     NotificationCompat
       .Builder(this, CHANNEL_ID)
       .setSmallIcon(android.R.drawable.stat_sys_download)
-      .setContentTitle(getString(R.string.subtitle_generation_notification_title, state.title))
+      .setContentTitle(getString(
+          if (state.lyrics) R.string.lyrics_generation_notification_title else R.string.subtitle_generation_notification_title,
+          state.title,
+        ))
       .setContentText(state.stage)
       .setProgress(100, (state.progress * 100).toInt(), false)
       .setOngoing(true)

@@ -44,6 +44,8 @@ internal data class SubtitleGenerationRequest(
   val language: String,
   val model: File,
   val english: Boolean,
+  /** LRC lyrics instead of SRT subtitles. */
+  val lyrics: Boolean,
   val output: File,
   val automatic: Boolean = false,
 )
@@ -53,6 +55,7 @@ data class SubtitleGenerationState(
   val progress: Float = 0f,
   val stage: String = "",
   val title: String = "",
+  val lyrics: Boolean = false,
 )
 
 internal data class FinishedSubtitle(
@@ -111,7 +114,7 @@ class SubtitleGenerationManager(
           R.string.tiny_transcribing_on_device
         },
       )
-    _state.value = SubtitleGenerationState(running = true, stage = stage, title = request.title)
+    _state.value = SubtitleGenerationState(running = true, stage = stage, title = request.title, lyrics = request.lyrics)
     val newJob = scope.launch(start = CoroutineStart.LAZY) { run(request) }
     newJob.invokeOnCompletion { _state.value = SubtitleGenerationState() }
     automaticTrack = if (request.automatic) request.media to request.audioTrackId else null
@@ -163,7 +166,7 @@ class SubtitleGenerationManager(
 
   private suspend fun transcribe(request: SubtitleGenerationRequest, journal: TranscriptJournal?): String {
     if (request.engine == FullSubtitleEngine.GEMINI) {
-      return gemini.generateSubtitles(request.mediaInput, request.videoDurationMs) { fraction ->
+      return gemini.generateSubtitles(request.mediaInput, request.videoDurationMs, request.lyrics) { fraction ->
         _state.update { it.copy(progress = fraction * 0.9f) }
       }
     }
@@ -174,7 +177,7 @@ class SubtitleGenerationManager(
       this.context,
       Uri.parse(request.mediaInput.source),
       request.model,
-      false,
+      request.lyrics,
       request.language,
       request.mediaInput.audioTrackOrdinal,
       request.mediaInput.expectedTracks,

@@ -20,8 +20,9 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
+import java.util.Locale
 
-/** Full-file SRT subtitles through Gemini speech-to-text. On-device generation lives in [Tiny]. */
+/** Full-file SRT subtitles or LRC lyrics through Gemini speech-to-text. On-device generation lives in [Tiny]. */
 class SubtitleGenerationService(
   context: Context,
   private val preferences: AiPreferences,
@@ -41,6 +42,7 @@ class SubtitleGenerationService(
   internal suspend fun generateSubtitles(
     mediaInput: RealtimeMediaInput,
     videoDurationMs: Long,
+    lyrics: Boolean,
     onProgress: (Float) -> Unit,
   ): String =
     withContext(Dispatchers.IO) {
@@ -99,7 +101,7 @@ class SubtitleGenerationService(
       }
 
       check(segments.isNotEmpty()) { "No speech detected" }
-      toSrt(segments)
+      if (lyrics) toLrc(segments) else toSrt(segments)
     }
 
   /** Parallel requests hit per-minute limits sooner, so a rate-limited chunk waits and tries again. */
@@ -140,6 +142,13 @@ class SubtitleGenerationService(
       .mapIndexed { index, segment ->
         "${index + 1}\n${formatSrtTime(segment.startMs)} --> ${formatSrtTime(segment.endMs)}\n${segment.text.trim()}"
       }.joinToString("\n\n")
+
+  private fun toLrc(segments: List<SpeechSegment>): String =
+    segments.joinToString("\n") { segment ->
+      val centis = segment.startMs / 10
+      "[%02d:%02d.%02d]".format(Locale.ROOT, centis / 6000, centis / 100 % 60, centis % 100) +
+        segment.text.trim().replace('\n', ' ')
+    }
 
   private fun formatSrtTime(ms: Long): String {
     val hours = ms / 3_600_000

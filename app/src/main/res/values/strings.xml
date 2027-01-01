@@ -3688,7 +3688,7 @@
   <string name="tiny_detecting">Detecting spoken language…</string>
   <string name="tiny_back">Back to tracks</string>
   <string name="tiny_status">Recognition progress</string>
-  <string name="subtitle_generation_busy">Subtitles for another video are still being generated</string>
+  <string name="subtitle_generation_busy">Another generation is still running</string>
   <string name="subtitle_generation_done">Generated subtitles: %1$s</string>
   <string name="subtitle_generation_failed">Subtitle generation failed: %1$s</string>
   <string name="subtitle_generation_channel">Subtitle generation</string>
@@ -3700,4 +3700,17 @@
   <string name="pref_gemini_speech_model">Gemini speech model</string>
   <string name="pref_background_subtitle_generation">Generate in background</string>
   <string name="pref_background_subtitle_generation_summary">Keep generating after leaving the player, with a progress notification</string>
+  <string name="pref_lyrics_engine">Lyrics engine</string>
+  <string name="lyrics_generation_notification_title">Lyrics: %1$s</string>
+  <string name="subtitle_generation_background_hint">You can leave the player. Progress and Cancel are in the notification.</string>
+  <string name="gemini_key_needed">Gemini needs an API key</string>
+  <string name="pref_online_ai_section">Online AI</string>
+  <string name="pref_subtitles_lyrics_section">Subtitles &amp; lyrics</string>
+  <string name="engine_subtitles">Subtitles</string>
+  <string name="engine_lyrics">Lyrics</string>
+  <string name="engine_on_device">On device</string>
+  <string name="engine_gemini">Gemini</string>
+  <string name="gemini_add_key">Add key</string>
+  <string name="ai_paste_key">Paste</string>
+  <string name="ai_get_key">Get API key ↗</string>
 </resources>

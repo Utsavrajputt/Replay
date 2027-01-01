@@ -50,6 +50,7 @@ import kotlinx.coroutines.withContext
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
+import app.gyrolet.mpvrx.preferences.preference.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.remember
@@ -85,25 +86,26 @@ internal fun OfflinePanel(player: PlayerViewModel, lyrics: Boolean, close: () ->
       }
     }
   }
+  val aiPreferences = org.koin.compose.koinInject<app.gyrolet.mpvrx.preferences.AiPreferences>()
   val prefs = remember { context.getSharedPreferences("tinyasr", 0) }
   var live by remember(lyrics) { mutableStateOf(!lyrics && prefs.getBoolean("liveFirst", false)) }
   var english by remember(lyrics) { mutableStateOf(false) }
   if (progress != null || (!lyrics && active)) {
     val liveStatus by player.realtimeSubsStatus.collectAsState()
     val liveFraction by player.realtimeSubsProgress.collectAsState()
-    val seconds by player.offlineSeconds.collectAsState()
-    val duration by player.preciseDuration.collectAsState()
     val full by player.subtitleGenerationState.collectAsState()
     val fraction =
       when {
         progress == null -> liveFraction
         full.running -> full.progress
-        duration > 0 -> seconds / duration
         else -> 0f
       }
     SpeechProgress(
       progress ?: liveStatus.ifBlank { stringResource(R.string.realtime_subtitles_label) },
       fraction, close, stringResource(if (progress != null) R.string.tiny_cancel else R.string.tiny_stop),
+      hint = if (full.running && aiPreferences.backgroundSubtitleGeneration.get()) {
+        stringResource(R.string.subtitle_generation_background_hint)
+      } else null,
     ) {
       if (progress != null) player.toggleOfflineGeneration(lyrics) else player.stopRealtimeSubtitles()
     }
@@ -116,11 +118,12 @@ internal fun OfflinePanel(player: PlayerViewModel, lyrics: Boolean, close: () ->
     packs.keys.filter { packs[it] in files && "silero_vad.onnx" in files }.sortedBy(::speechLanguageLabel)
   }
   var language by remember { mutableStateOf(asrLanguage(context)) }
-  val aiPreferences = org.koin.compose.koinInject<app.gyrolet.mpvrx.preferences.AiPreferences>()
+  val engine by (if (lyrics) aiPreferences.lyricsEngine else aiPreferences.fullSubtitleEngine).collectAsState()
   val geminiEngine =
-    !lyrics && !app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD &&
-      aiPreferences.fullSubtitleEngine.get() == app.gyrolet.mpvrx.preferences.FullSubtitleEngine.GEMINI
-  // Live captions are always on device; only full generation can use Gemini.
+    !app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD &&
+      engine ==
+      app.gyrolet.mpvrx.preferences.FullSubtitleEngine.GEMINI
+  // Live captions are always on device.
   val geminiFull = geminiEngine && !live
   val tracks by player.audioTracks.collectAsState()
   val selected = tracks.firstOrNull { it.isSelected }
@@ -168,7 +171,7 @@ internal fun OfflinePanel(player: PlayerViewModel, lyrics: Boolean, close: () ->
     return
   }
   if (downloads.busy) {
-    SpeechProgress(downloads.status, downloads.fraction ?: 0f, close, stringResource(R.string.tiny_cancel), downloads::cancel)
+    SpeechProgress(downloads.status, downloads.fraction ?: 0f, close, stringResource(R.string.tiny_cancel), stop = downloads::cancel)
     return
   }
   val gap = AppConnectedShapeTokens.spacing
@@ -300,7 +303,9 @@ private fun SpeechSetting(icon: AppIcon, label: String, index: Int, count: Int, 
 }
 
 @Composable
-private fun SpeechProgress(status: String, fraction: Float, close: () -> Unit, stopLabel: String, stop: () -> Unit) {
+private fun SpeechProgress(
+  status: String, fraction: Float, close: () -> Unit, stopLabel: String, hint: String? = null, stop: () -> Unit,
+) {
   Column(Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).padding(8.dp),
     verticalArrangement = Arrangement.spacedBy(AppConnectedShapeTokens.spacing)) {
     Surface(shape = connectedShape(0, 2, ConnectedLayout.Vertical), color = playbackRowColor(),
@@ -315,6 +320,7 @@ private fun SpeechProgress(status: String, fraction: Float, close: () -> Unit, s
         if (fraction > 0f) androidx.compose.material3.LinearProgressIndicator(
           progress = { fraction.coerceIn(0f, 1f) }, modifier = Modifier.fillMaxWidth())
         else androidx.compose.material3.LinearProgressIndicator(modifier = Modifier.fillMaxWidth())
+        if (hint != null) Text(hint, style = MaterialTheme.typography.bodySmall)
       }
     }
     PlaybackActionRow(Icons.RoundedFilled.Close, stopLabel, stop, shape = connectedShape(1, 2, ConnectedLayout.Vertical))

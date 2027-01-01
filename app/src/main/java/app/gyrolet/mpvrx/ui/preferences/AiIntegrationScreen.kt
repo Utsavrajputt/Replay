@@ -9,6 +9,12 @@
 
 package app.gyrolet.mpvrx.ui.preferences
 
+import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.material3.TextButton
+import androidx.compose.material3.SingleChoiceSegmentedButtonRow
+import androidx.compose.material3.SegmentedButtonDefaults
+import androidx.compose.material3.SegmentedButton
+import androidx.compose.material3.FilterChip
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -137,6 +143,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
   @Composable
   override fun Content() {
     val context = LocalContext.current
+    val uriHandler = LocalUriHandler.current
     val backstack = LocalBackStack.current
     val preferences = koinInject<AiPreferences>()
     val aiService = koinInject<AiService>()
@@ -277,7 +284,6 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
       isVerifyingModel = false
       verifyResult = null
       verifyModelResult = null
-      showApiKey = false
       val stored = preferences.availableModelsFor(provider).get()
       if (stored.isNotBlank() && stored != "[]") {
         try {
@@ -296,6 +302,8 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
         if (scheduledRequestId == modelLoadRequestId) loadModels()
       }
     }
+
+    LaunchedEffect(provider) { showApiKey = false }
 
     LaunchedEffect(selectedModel) {
       modelVerificationRequestId++
@@ -337,13 +345,15 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
           }
           if (!master) return@LazyColumn
           item(key = "offline-tinyasr") { OfflineTinyASRCard(offline) }
-          item(key = "full-subtitles") { FullSubtitleSettings(preferences) }
-          if (app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD) return@LazyColumn
+          if (app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD) {
+            item(key = "full-subtitles") { FullSubtitleSettings(preferences) {} }
+            return@LazyColumn
+          }
 
           item {
             PreferenceSectionHeader(
               position = PreferenceSectionPosition.Middle,
-              title = stringResource(R.string.pref_ai_features_section),
+              title = stringResource(R.string.pref_online_ai_section),
               modifier = if (enabled) Modifier.settingsSearchTarget(R.string.pref_section_ai_title) else Modifier,
             )
           }
@@ -371,42 +381,6 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
           }
 
           if (enabled) {
-            item {
-              PreferenceSectionHeader(
-                position = PreferenceSectionPosition.Middle,
-                title = stringResource(R.string.pref_ai_provider_section),
-              )
-            }
-
-            item {
-              PreferenceCard {
-                val providers = AiProvider.values().toList()
-                ExpressivePreferenceItem {
-                  ListPreference(
-                    modifier = Modifier.settingsSearchTarget(R.string.pref_ai_provider_title),
-                    value = provider,
-                    onValueChange = {
-                      preferences.provider.set(it)
-                    },
-                    values = providers,
-                    valueToText = {
-                      androidx.compose.ui.text
-                        .AnnotatedString(it.displayName)
-                    },
-                    title = {
-                      Text(
-                        androidx.compose.ui.res
-                          .stringResource(app.gyrolet.mpvrx.R.string.pref_ai_provider_title),
-                      )
-                    },
-                    summary = {
-                      Text(provider.displayName, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    },
-                  )
-                }
-              }
-            }
-
             val apiKeyInfo =
               @Suppress("REDUNDANT_ELSE_IN_WHEN")
               when (provider) {
@@ -417,6 +391,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     "sk-...",
                     openCodeKey,
                     preferences.openCodeApiKey::set,
+                    "https://opencode.ai/auth",
                   )
                 AiProvider.GROQ ->
                   ApiKeyInfo(
@@ -425,6 +400,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     "gsk_...",
                     groqKey,
                     preferences.groqApiKey::set,
+                    "https://console.groq.com/keys",
                   )
                 AiProvider.OPENAI ->
                   ApiKeyInfo(
@@ -433,6 +409,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     "sk-...",
                     openaiKey,
                     preferences.openaiApiKey::set,
+                    "https://platform.openai.com/api-keys",
                   )
                 AiProvider.GEMINI ->
                   ApiKeyInfo(
@@ -441,6 +418,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     "AIza...",
                     geminiKey,
                     preferences.geminiApiKey::set,
+                    "https://aistudio.google.com/apikey",
                   )
                 AiProvider.ANTHROPIC ->
                   ApiKeyInfo(
@@ -449,6 +427,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     "sk-ant-...",
                     anthropicKey,
                     preferences.anthropicApiKey::set,
+                    "https://console.anthropic.com/settings/keys",
                   )
                 AiProvider.OPENROUTER ->
                   ApiKeyInfo(
@@ -457,6 +436,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     "sk-or-...",
                     openrouterKey,
                     preferences.openrouterApiKey::set,
+                    "https://openrouter.ai/keys",
                   )
                 AiProvider.TOGETHER ->
                   ApiKeyInfo(
@@ -465,6 +445,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     "...",
                     togetherKey,
                     preferences.togetherApiKey::set,
+                    "https://api.together.xyz/settings/api-keys",
                   )
                 AiProvider.CUSTOM_OPENAI ->
                   ApiKeyInfo(
@@ -478,16 +459,35 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
               }
 
             if (apiKeyInfo != null) {
-              item {
-                PreferenceSectionHeader(
-                  position = PreferenceSectionPosition.Middle,
-                  title = stringResource(R.string.pref_api_config_section),
-                  modifier = Modifier.settingsSearchTarget(R.string.search_api_key_config_title),
-                )
-              }
-
-              item {
+              item(key = "online-setup") {
                 PreferenceCard {
+                  Text(
+                    stringResource(R.string.pref_ai_provider_title),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier =
+                      Modifier
+                        .settingsSearchTarget(R.string.pref_ai_provider_title)
+                        .padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                  )
+                  Row(
+                    modifier =
+                      Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .padding(horizontal = 16.dp, vertical = 4.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                  ) {
+                    // Gemini first: it is the only one that also does subtitles and lyrics.
+                    (listOf(AiProvider.GEMINI) + AiProvider.entries.filter { it != AiProvider.GEMINI }).forEach {
+                      FilterChip(
+                        selected = it == provider,
+                        onClick = { preferences.provider.set(it) },
+                        label = { Text(it.displayName) },
+                      )
+                    }
+                  }
+                  PreferenceDivider()
+
                   if (isCustomProvider) {
                     ExpressivePreferenceItem {
                       TextFieldPreference(
@@ -518,83 +518,67 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                     }
                     PreferenceDivider()
                   }
-                  ExpressivePreferenceItem {
-                    TextFieldPreference(
-                      modifier =
-                        if (isCustomProvider) {
-                          Modifier.settingsSearchTarget(R.string.pref_custom_openai_key_title)
-                        } else {
-                          Modifier
-                        },
-                      value = apiKeyInfo.apiKey,
-                      onValueChange = apiKeyInfo.onChange,
-                      textToValue = { it.trim() },
-                      title = { Text(apiKeyInfo.title) },
-                      summary = {
-                        if (apiKeyInfo.apiKey.isBlank()) {
-                          Text(
-                            apiKeyInfo.hint,
-                            color =
-                              if (isCustomProvider) {
-                                MaterialTheme.colorScheme.onSurfaceVariant
-                              } else {
-                                MaterialTheme.colorScheme.error
-                              },
-                          )
-                        } else {
-                          Text(
-                            androidx.compose.ui.res
-                              .stringResource(app.gyrolet.mpvrx.R.string.pref_api_key_saved),
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                          )
-                        }
-                      },
-                      textField = { value, onValueChange, _ ->
-                        Column {
-                          Text(stringResource(R.string.pref_paste_api_key, apiKeyInfo.title))
-                          AppSecureTextField(
-                            value = value,
-                            onValueChange = onValueChange,
-                            modifier = Modifier.fillMaxWidth(),
-                            placeholder = { Text(apiKeyInfo.placeholder) },
-                            textObfuscationMode =
-                              if (showApiKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
-                          )
-                        }
-                      },
-                    )
-                  }
+                  var keyText by remember(provider) { mutableStateOf(apiKeyInfo.apiKey) }
+                  AppSecureTextField(
+                    value = keyText,
+                    onValueChange = {
+                      keyText = it
+                      apiKeyInfo.onChange(it.trim())
+                    },
+                    modifier =
+                      Modifier
+                        .settingsSearchTarget(R.string.search_api_key_config_title)
+                        .fillMaxWidth()
+                        .padding(horizontal = 16.dp, vertical = 8.dp),
+                    label = { Text(apiKeyInfo.title) },
+                    placeholder = { Text(apiKeyInfo.placeholder) },
+                    supportingText = {
+                      Text(
+                        if (keyText.isBlank()) apiKeyInfo.hint else stringResource(R.string.pref_api_key_saved),
+                      )
+                    },
+                    textObfuscationMode =
+                      if (showApiKey) TextObfuscationMode.Visible else TextObfuscationMode.Hidden,
+                  )
 
-                  PreferenceDivider()
+                  Row(
+                    modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                  ) {
+                    TextButton(
+                      onClick = {
+                        val pasted =
+                          context
+                            .getSystemService(android.content.ClipboardManager::class.java)
+                            ?.primaryClip
+                            ?.takeIf { it.itemCount > 0 }
+                            ?.getItemAt(0)
+                            ?.coerceToText(context)
+                            ?.toString()
+                            ?.trim()
+                        if (!pasted.isNullOrEmpty()) {
+                          keyText = pasted
+                          apiKeyInfo.onChange(pasted)
+                        }
+                      },
+                    ) { Text(stringResource(R.string.ai_paste_key)) }
+                    TextButton(onClick = { showApiKey = !showApiKey }) {
+                      Text(stringResource(if (showApiKey) R.string.pref_hide_key else R.string.pref_show_key))
+                    }
+                    Spacer(Modifier.weight(1f))
+                    apiKeyInfo.url?.let { url ->
+                      TextButton(onClick = { runCatching { uriHandler.openUri(url) } }) {
+                        Text(stringResource(R.string.ai_get_key))
+                      }
+                    }
+                  }
 
                   Row(
                     modifier =
                       Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp, vertical = 8.dp),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp),
                   ) {
-                    Button(
-                      onClick = { showApiKey = !showApiKey },
-                      modifier = Modifier.weight(1f),
-                      colors =
-                        ButtonDefaults.buttonColors(
-                          containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                          contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                        ),
-                      shape = MaterialTheme.shapes.extraLarge,
-                    ) {
-                      Text(
-                        if (showApiKey) {
-                          stringResource(
-                            R.string.pref_hide_key,
-                          )
-                        } else {
-                          stringResource(R.string.pref_show_key)
-                        },
-                      )
-                    }
-
                     Button(
                       onClick = {
                         val revision = configurationRevision
@@ -628,7 +612,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                           }
                         }
                       },
-                      modifier = Modifier.weight(1f),
+                      modifier = Modifier.fillMaxWidth(),
                       enabled = !isVerifying && providerConfigured,
                       colors =
                         ButtonDefaults.buttonColors(
@@ -679,19 +663,15 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
                       )
                     }
                   }
-                }
-              }
-
-              item {
-                PreferenceSectionHeader(
-                  position = PreferenceSectionPosition.Middle,
-                  title = stringResource(R.string.pref_model_section),
-                  modifier = Modifier.settingsSearchTarget(R.string.search_ai_model_selection_title),
-                )
-              }
-
-              item {
-                PreferenceCard {
+                  PreferenceDivider()
+                  Text(
+                    stringResource(R.string.pref_model_section),
+                    style = MaterialTheme.typography.titleSmall,
+                    modifier =
+                      Modifier
+                        .settingsSearchTarget(R.string.search_ai_model_selection_title)
+                        .padding(start = 16.dp, end = 16.dp, top = 12.dp),
+                  )
                   if (isCustomProvider) {
                     ExpressivePreferenceItem {
                       TextFieldPreference(
@@ -1016,6 +996,24 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
               }
             }
 
+          }
+
+          item(key = "full-subtitles") {
+            PreferenceSectionHeader(
+              position = PreferenceSectionPosition.Middle,
+              title = stringResource(R.string.pref_subtitles_lyrics_section),
+            )
+            FullSubtitleSettings(preferences) {
+              preferences.enabled.set(true)
+              preferences.provider.set(AiProvider.GEMINI)
+              scope.launch {
+                delay(150L)
+                settingsListState.animateScrollToItem(SETUP_CARD_INDEX)
+              }
+            }
+          }
+
+          if (enabled) {
             item {
               PreferenceSectionHeader(
                 position = PreferenceSectionPosition.Middle,
@@ -1297,33 +1295,51 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
     }
   }
 
+  private val SETUP_CARD_INDEX = 4
+
   private data class ApiKeyInfo(
     val title: String,
     val hint: String,
     val placeholder: String,
     val apiKey: String,
     val onChange: (String) -> Unit,
+    val url: String? = null,
   )
 
   @Composable
-  private fun FullSubtitleSettings(preferences: AiPreferences) {
+  private fun FullSubtitleSettings(
+    preferences: AiPreferences,
+    onAddGeminiKey: () -> Unit,
+  ) {
     val engine by preferences.fullSubtitleEngine.collectAsState()
+    val lyricsEngine by preferences.lyricsEngine.collectAsState()
     val model by preferences.geminiSttModel.collectAsState()
+    val onlineAi by preferences.enabled.collectAsState()
+    val geminiKey by preferences.geminiApiKey.collectAsState()
     val background by preferences.backgroundSubtitleGeneration.collectAsState()
     val cloudAllowed = !app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD
 
     PreferenceCard {
       if (cloudAllowed) {
-        SpeechChoicePreference(
-          value = engine,
-          onValueChange = preferences.fullSubtitleEngine::set,
-          values = FullSubtitleEngine.entries,
-          title = { Text(stringResource(R.string.pref_full_subtitle_engine)) },
-          summary = { Text(engine.displayName) },
-          valueToText = { AnnotatedString(it.displayName) },
-        )
-        if (engine == FullSubtitleEngine.GEMINI) {
-          SpeechChoicePreference(
+        EngineChoice(stringResource(R.string.engine_subtitles), engine, preferences.fullSubtitleEngine::set)
+        EngineChoice(stringResource(R.string.engine_lyrics), lyricsEngine, preferences.lyricsEngine::set)
+        if (engine == FullSubtitleEngine.GEMINI || lyricsEngine == FullSubtitleEngine.GEMINI) {
+          if (!onlineAi || geminiKey.isBlank()) {
+            Row(
+              modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 4.dp),
+              verticalAlignment = Alignment.CenterVertically,
+            ) {
+              Text(
+                stringResource(R.string.gemini_key_needed),
+                modifier = Modifier.weight(1f),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error,
+              )
+              Button(onClick = onAddGeminiKey) { Text(stringResource(R.string.gemini_add_key)) }
+            }
+          }
+          PreferenceDivider()
+          ListPreference(
             value = model,
             onValueChange = preferences.geminiSttModel::set,
             values = listOf("") + GeminiModels.SPEECH_MODELS,
@@ -1332,6 +1348,7 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
             valueToText = { AnnotatedString(it.ifBlank { "Auto" }) },
           )
         }
+        PreferenceDivider()
       }
       SwitchPreference(
         value = background,
@@ -1339,6 +1356,33 @@ object AiIntegrationScreen : ScrollableSettingsScreen {
         title = { Text(stringResource(R.string.pref_background_subtitle_generation)) },
         summary = { Text(stringResource(R.string.pref_background_subtitle_generation_summary)) },
       )
+    }
+  }
+
+  @OptIn(ExperimentalMaterial3Api::class)
+  @Composable
+  private fun EngineChoice(
+    label: String,
+    selected: FullSubtitleEngine,
+    onSelect: (FullSubtitleEngine) -> Unit,
+  ) {
+    Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)) {
+      Text(label, style = MaterialTheme.typography.titleSmall)
+      SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth().padding(top = 6.dp)) {
+        FullSubtitleEngine.entries.forEachIndexed { index, engine ->
+          SegmentedButton(
+            selected = engine == selected,
+            onClick = { onSelect(engine) },
+            shape = SegmentedButtonDefaults.itemShape(index, FullSubtitleEngine.entries.size),
+          ) {
+            Text(
+              stringResource(
+                if (engine == FullSubtitleEngine.GEMINI) R.string.engine_gemini else R.string.engine_on_device,
+              ),
+            )
+          }
+        }
+      }
     }
   }
 

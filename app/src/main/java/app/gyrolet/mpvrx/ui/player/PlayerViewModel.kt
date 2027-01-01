@@ -4919,11 +4919,10 @@ class PlayerViewModel(
     showToast("Translation cancelled")
   }
 
-  val offlineSeconds = MutableStateFlow(0L)
   private val localProgress = MutableStateFlow<String?>(null)
   val subtitleGenerationState get() = subtitleGeneration.state
 
-  // Lyrics and language detection run here; full subtitles run in the manager so they can outlive the player.
+  // Language detection and reopening run here; generation runs in the manager so it can outlive the player.
   val offlineProgress: StateFlow<String?> by lazy {
     kotlinx.coroutines.flow.combine(localProgress, subtitleGeneration.state) { local, full ->
       local ?: full.takeIf { it.running }?.let { "${it.title}: ${it.stage}" }
@@ -4955,7 +4954,7 @@ class PlayerViewModel(
         val mode = appContext.getSharedPreferences("tinyasr", 0).getString("automatic", "Off")
         if (mode == "Off" || isAudioOnly.value || subtitleTracks.value.isNotEmpty() ||
           isRealtimeSubsActive.value || localProgress.value != null || subtitleGeneration.state.value.running ||
-          (mode == "Full subtitles" && usesGeminiForSubtitles())) return@collectLatest
+          (mode == "Full subtitles" && usesGemini(false))) return@collectLatest
         toggleOfflineGeneration(false, live = mode == "Live captions", detect = true,
           startAfterDetection = true, automatic = true)
       }
@@ -5008,20 +5007,51 @@ class PlayerViewModel(
     val key = app.gyrolet.mpvrx.repository.ai.Tiny.TrackKey(
       selected.externalFilename.orEmpty(), tracks.offlineGroup(selected).indexOf(selected),
     )
-    val engine = if (!song && usesGeminiForSubtitles()) "gemini" else null
+    val engine = if (usesGemini(song)) "gemini" else null
     return app.gyrolet.mpvrx.repository.ai.Tiny.output(appContext, media, key, song, english, engine)
   }
 
-  private fun usesGeminiForSubtitles() =
+  private fun usesGemini(song: Boolean) =
     !app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD &&
-      aiPreferences.fullSubtitleEngine.get() == app.gyrolet.mpvrx.preferences.FullSubtitleEngine.GEMINI
+      (if (song) aiPreferences.lyricsEngine else aiPreferences.fullSubtitleEngine).get() ==
+      app.gyrolet.mpvrx.preferences.FullSubtitleEngine.GEMINI
+
+  private fun applyGeneratedLyrics(text: String, media: String, generation: Long) {
+    val parsed = app.gyrolet.mpvrx.utils.media.LyricsUtils.parseLyrics(text, LyricsSourceType.LOCAL).copy(generatedOffline = true)
+    check(parsed.isValid()) { "Could not read generated lyrics" }
+    lyricsLoadJob?.cancel()
+    lyricsTranslateJob?.cancel()
+    lyricsStatePath = media
+    lyricsStateGeneration = generation
+    lyricsUiState.value = lyricsUiState.value.copy(
+      lyrics = parsed, originalLyrics = parsed, selectedSource = LyricsSourceType.LOCAL,
+      isLoading = false, isTranslating = false, isTranslationActive = false, errorMessage = null,
+      syncOffsetMs = 0,
+      activeLineIndex = app.gyrolet.mpvrx.utils.media.LyricsUtils.getActiveLineIndex(
+        syncedLines = parsed.synced, positionMs = (precisePosition.value * 1000).toLong(), offsetMs = 0,
+      ),
+    )
+    showToast("Generated lyrics loaded")
+  }
 
   private fun attachGeneratedSubtitle(finished: app.gyrolet.mpvrx.repository.ai.FinishedSubtitle) {
     val request = finished.request
     // Another video or audio track: the transcript stays saved and can be loaded from the sheet.
     if (currentLyricsPath() != request.media || getTrackSelectionId("aid") != request.audioTrackId) return
     val generation = PlaybackSession.state.value.generation
-    if (request.automatic && subtitleTracks.value.isNotEmpty()) return
+    if (!request.lyrics && request.automatic && subtitleTracks.value.isNotEmpty()) return
+    if (request.lyrics) {
+      viewModelScope.launch {
+        try {
+          applyGeneratedLyrics(withContext(Dispatchers.IO) { request.output.readText() }, request.media, generation)
+        } catch (e: kotlinx.coroutines.CancellationException) {
+          throw e
+        } catch (e: Exception) {
+          showToast(e.message ?: "Could not read generated lyrics")
+        }
+      }
+      return
+    }
     if (!PlaybackSession.addSubtitleTrack(request.output.absolutePath, "select", finished.label, generation)) {
       return showToast("Could not attach generated subtitles")
     }
@@ -5042,7 +5072,7 @@ class PlayerViewModel(
       return
     }
     if (!aiPreferences.globalEnabled.get()) return
-    val gemini = !song && !live && !detect && usesGeminiForSubtitles()
+    val gemini = !live && !detect && usesGemini(song)
     if (!gemini && !app.gyrolet.mpvrx.repository.ai.Tiny.available) return showToast("TinyASR is unavailable in this build")
     if (gemini && !reuse && (!aiPreferences.enabled.get() || aiPreferences.geminiApiKey.get().isBlank())) {
       return showToast("Turn on online AI and add a Gemini API key in Speech & AI")
@@ -5078,7 +5108,7 @@ class PlayerViewModel(
       )
       return
     }
-    if (!song && !detect && !reuse) {
+    if (!detect && !reuse) {
       val durationMs = (_preciseDuration.value * 1000f).toLong()
       if (durationMs <= 0) return showToast(appContext.getString(R.string.subtitle_generation_duration_unknown))
       val started =
@@ -5098,6 +5128,7 @@ class PlayerViewModel(
             language = language,
             model = model,
             english = english,
+            lyrics = song,
             output = output,
             automatic = automatic,
           ),
@@ -5110,8 +5141,8 @@ class PlayerViewModel(
 
     offlineJob = viewModelScope.launch {
       var continueWith: String? = null
-      offlineSeconds.value = 0L
-      localProgress.value = appContext.getString(if (detect) R.string.tiny_detecting else R.string.tiny_transcribing_on_device)
+      localProgress.value =
+        appContext.getString(if (detect) R.string.tiny_detecting else R.string.tiny_transcribing_on_device)
       try {
         if (detect) {
           val start = (precisePosition.value * 1000).toLong().coerceAtLeast(0)
@@ -5137,7 +5168,7 @@ class PlayerViewModel(
               prefs.edit().putString("language", code).putString(trackKey, code).apply()
               showToast(appContext.getString(R.string.tiny_detected_language, app.gyrolet.mpvrx.ui.preferences.speechLanguageLabel(code)))
               if (startAfterDetection) {
-                val cached = (!live || (automatic && !usesGeminiForSubtitles())) && transcriptFile(song, english)?.isFile == true
+                val cached = (!live || (automatic && !usesGemini(false))) && transcriptFile(song, english)?.isFile == true
                 if (!cached && !app.gyrolet.mpvrx.repository.ai.asrModel(appContext, code).isFile) {
                   if (!withContext(Dispatchers.IO) { installAllowed(code) }) {
                     showToast("Download the $code pack in the subtitle panel")
@@ -5149,50 +5180,22 @@ class PlayerViewModel(
           }
           return@launch
         }
-        val transcript = withContext(Dispatchers.IO) {
-          if (reuse) return@withContext output.readText()
-          app.gyrolet.mpvrx.repository.ai.Tiny.generate(appContext, source, model, song, language, ordinal, group.size) {
-            if (!stillPlaying()) error("Media or audio track changed")
-            offlineSeconds.value = it
-            localProgress.value = appContext.getString(R.string.tiny_processed, it)
-          }
-        }
-        if (!stillPlaying()) return@launch
-        val text = if (english && !reuse) {
-          localProgress.value = "Translating to English"
-          aiService.translateSubtitle(transcript, "English", "srt").getOrThrow()
-        } else transcript
-        if (!stillPlaying()) return@launch
-        if (!reuse) withContext(Dispatchers.IO) { app.gyrolet.mpvrx.repository.ai.Tiny.store(output, text) }
+        // Only reopening a saved transcript is left here.
+        val text = withContext(Dispatchers.IO) { output.readText() }
         if (!stillPlaying()) return@launch
         if (song) {
-          val parsed = app.gyrolet.mpvrx.utils.media.LyricsUtils.parseLyrics(text, LyricsSourceType.LOCAL).copy(generatedOffline = true)
-          check(parsed.isValid()) { "Could not read generated lyrics" }
-          lyricsLoadJob?.cancel()
-          lyricsTranslateJob?.cancel()
-          lyricsStatePath = media
-          lyricsStateGeneration = generation
-          lyricsUiState.value = lyricsUiState.value.copy(
-            lyrics = parsed, originalLyrics = parsed, selectedSource = LyricsSourceType.LOCAL,
-            isLoading = false, isTranslating = false, isTranslationActive = false, errorMessage = null,
-            syncOffsetMs = 0,
-            activeLineIndex = app.gyrolet.mpvrx.utils.media.LyricsUtils.getActiveLineIndex(
-              syncedLines = parsed.synced, positionMs = (precisePosition.value * 1000).toLong(), offsetMs = 0,
-            ),
-          )
-          showToast("Generated lyrics loaded")
+          applyGeneratedLyrics(text, media, generation)
         } else {
-          val file = output
           val title =
             when {
-              usesGeminiForSubtitles() -> if (english) "Gemini (English)" else "Gemini"
+              usesGemini(false) -> if (english) "Gemini (English)" else "Gemini"
               english -> "TinyASR ($language → English)"
               else -> "TinyASR ($language)"
             }
-          if (!stillPlaying() || !PlaybackSession.addSubtitleTrack(file.absolutePath, "select", title, generation)) {
+          if (!PlaybackSession.addSubtitleTrack(output.absolutePath, "select", title, generation)) {
             error("Could not attach generated subtitles")
           }
-          if (automatic) automaticSubtitle = aid to file.absolutePath else markManualSubtitleSelection()
+          if (automatic) automaticSubtitle = aid to output.absolutePath else markManualSubtitleSelection()
           PlaybackSession.setPropertyDouble("sub-delay", 0.0)
           showToast("Generated subtitles loaded")
         }
@@ -5206,13 +5209,13 @@ class PlayerViewModel(
         localProgress.value = null
         val detected = continueWith
         if (detected != null && isActive && stillPlaying() && !subtitleGeneration.state.value.running &&
-          !isRealtimeSubsActive.value && (song || live || !usesGeminiForSubtitles()) &&
+          !isRealtimeSubsActive.value && (song || live || !usesGemini(false)) &&
           (!automatic || subtitleTracks.value.isEmpty()) &&
           app.gyrolet.mpvrx.repository.ai.asrLanguage(appContext) == detected &&
           (app.gyrolet.mpvrx.repository.ai.asrModel(appContext, detected).isFile ||
-            ((!live || (automatic && !usesGeminiForSubtitles())) && transcriptFile(song, english)?.isFile == true))
+            ((!live || (automatic && !usesGemini(false))) && transcriptFile(song, english)?.isFile == true))
         ) {
-          val reopen = (!live || (automatic && !usesGeminiForSubtitles())) && transcriptFile(song, english)?.isFile == true
+          val reopen = (!live || (automatic && !usesGemini(false))) && transcriptFile(song, english)?.isFile == true
           toggleOfflineGeneration(song, live && !reopen, english, reuse = reopen, automatic = automatic)
         }
       }
@@ -5275,7 +5278,7 @@ class PlayerViewModel(
           startPositionMs = startPositionMs,
           sourceLanguage = sourceLanguage,
           targetLanguage = resolvedTargetLanguage,
-          output = if (resolvedTargetLanguage == null && !usesGeminiForSubtitles() &&
+          output = if (resolvedTargetLanguage == null && !usesGemini(false) &&
             appContext.getSharedPreferences("tinyasr", 0).getBoolean("saveLive", true)) transcriptFile(false) else null,
           audioStillSelected = { getTrackSelectionId("aid") == aid },
         ),

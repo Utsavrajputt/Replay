@@ -77,11 +77,15 @@ fun LyricsSourceLine(
   generatedOffline: Boolean = false,
 ) {
   val provider = preferredProvider ?: onlineProvider
+  val geminiLyrics =
+    !app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD &&
+      org.koin.compose.koinInject<app.gyrolet.mpvrx.preferences.AiPreferences>().lyricsEngine.get() ==
+      app.gyrolet.mpvrx.preferences.FullSubtitleEngine.GEMINI
   val loadingLine = rememberPlaceholderLine(LyricsPlaceholders.LOADING, PLACEHOLDER_ROTATE_MS)
   val label =
     when {
       isLoading -> loadingLine
-      generatedOffline -> stringResource(R.string.lyrics_by, "TinyASR")
+      generatedOffline -> stringResource(R.string.lyrics_by, if (geminiLyrics) "Gemini" else "TinyASR")
       hasSavedEdits -> stringResource(R.string.lyrics_source_edited)
       provider != null -> stringResource(R.string.lyrics_by, provider.label)
       else -> stringResource(R.string.lyrics_provider_auto)

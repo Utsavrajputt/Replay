@@ -34,7 +34,7 @@ enum class AiProvider(
   CUSTOM_OPENAI("Custom OpenAI-compatible"),
 }
 
-/** Speech engine used for full-file subtitles; live captions and lyrics are always on device. */
+/** Speech engine for full-file subtitles and for lyrics; live captions are always on device. */
 enum class FullSubtitleEngine(
   val displayName: String,
 ) {
@@ -121,6 +121,7 @@ class AiPreferences(
   private val customOpenAiAvailableModels = preferenceStore.getString("ai_available_models_custom_openai", "[]")
 
   val fullSubtitleEngine = preferenceStore.getEnum("ai_full_subtitle_engine", FullSubtitleEngine.TINY_ASR)
+  val lyricsEngine = preferenceStore.getEnum("ai_lyrics_engine", FullSubtitleEngine.TINY_ASR)
   val geminiSttModel = preferenceStore.getString("ai_stt_model_gemini", "")
   val backgroundSubtitleGeneration = preferenceStore.getBoolean("ai_background_subtitle_generation", true)
 

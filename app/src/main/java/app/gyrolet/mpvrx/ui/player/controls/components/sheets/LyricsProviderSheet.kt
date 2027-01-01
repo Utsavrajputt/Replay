@@ -100,6 +100,10 @@ fun LyricsProviderSheet(
   val generated = speech && state.originalLyrics?.generatedOffline == true
   val offset = if (speech) 1 else 0
   var manage by remember { mutableStateOf(false) }
+  val geminiLyrics =
+    !app.gyrolet.mpvrx.BuildConfig.IS_PLAY_STORE_BUILD &&
+      org.koin.compose.koinInject<app.gyrolet.mpvrx.preferences.AiPreferences>().lyricsEngine.get() ==
+      app.gyrolet.mpvrx.preferences.FullSubtitleEngine.GEMINI
   if (manage && speech) {
     app.gyrolet.mpvrx.ui.player.LyricsGenerationSheet(viewModel) { manage = false }
     return
@@ -225,19 +229,20 @@ fun LyricsProviderSheet(
             else -> ProviderStatus.UNFETCHED
           }
           val generate: () -> Unit = {
-            if (running || installed) viewModel.toggleOfflineGeneration(true)
+            if (running || geminiLyrics || installed) viewModel.toggleOfflineGeneration(true)
             else manage = true
           }
           ProviderRow(
-            title = "TinyASR",
-            subtitle = progress ?: speechLanguageLabel(language),
+            title = if (geminiLyrics) "Gemini" else "TinyASR",
+            subtitle = progress
+              ?: if (geminiLyrics) stringResource(R.string.tiny_generate_song) else speechLanguageLabel(language),
             status = status,
             autoRow = true,
             groupIndex = 1,
             groupSize = LyricsProvider.available.size + 2,
             onClick = { manage = true },
             controls = {
-              if (!running) {
+              if (!running && !geminiLyrics) {
                 androidx.compose.material3.FilledTonalButton(
                   onClick = { viewModel.toggleOfflineGeneration(true, detect = true) },
                   contentPadding = PaddingValues(horizontal = 12.dp),
