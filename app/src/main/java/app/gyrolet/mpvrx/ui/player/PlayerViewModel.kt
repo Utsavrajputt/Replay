@@ -59,6 +59,7 @@ import app.gyrolet.mpvrx.repository.IntroDbLookupRequest
 import app.gyrolet.mpvrx.repository.IntroDbRepository
 import app.gyrolet.mpvrx.repository.ai.RealtimeMediaInput
 import app.gyrolet.mpvrx.repository.ai.RealtimeSubtitleRequest
+import app.gyrolet.mpvrx.repository.ai.companionFile
 import app.gyrolet.mpvrx.repository.lyrics.PlaybackLyricsSnapshot
 import app.gyrolet.mpvrx.repository.subtitle.OnlineSubtitle
 import app.gyrolet.mpvrx.repository.subtitle.OnlineSubtitleOrchestrator
@@ -4653,6 +4654,9 @@ class PlayerViewModel(
 
         val mpvPath = uri.resolveUri(appContext) ?: uri.toString()
         val mode = if (select) "select" else "auto"
+        // Saved transcripts have hashed file names, which mean nothing in the track list.
+        val transcripts = java.io.File(appContext.noBackupFilesDir, "transcripts")
+        val title = if (uri.path?.let { java.io.File(it).parentFile } == transcripts) "AI subtitles" else fileName
 
         // Keep the original URI even when mpv already auto-loaded this file.
         mpvPathToUriMap[mpvPath] = uri.toString()
@@ -4678,7 +4682,7 @@ class PlayerViewModel(
 
         var added =
           withContext(Dispatchers.Main) {
-            PlaybackSession.addSubtitleTrack(mpvPath, mode, fileName)
+            PlaybackSession.addSubtitleTrack(mpvPath, mode, title)
           }
         if (!added) {
           // FFmpeg's prober rejects some SRT files (for example a first cue without an index),
@@ -4692,7 +4696,7 @@ class PlayerViewModel(
             mpvPathToUriMap[normalized.absolutePath] = uri.toString()
             added =
               withContext(Dispatchers.Main) {
-                PlaybackSession.addSubtitleTrack(normalized.absolutePath, mode, fileName)
+                PlaybackSession.addSubtitleTrack(normalized.absolutePath, mode, title)
               }
           }
         }
@@ -4947,10 +4951,12 @@ class PlayerViewModel(
             subtitleTracks.value.firstOrNull { it.externalFilename == path }?.let {
               PlaybackSession.command("sub-remove", it.id.toString())
             }
+            _externalSubtitles.remove(android.net.Uri.fromFile(java.io.File(path)).toString())
             automaticSubtitle = null
           }
         }
         kotlinx.coroutines.delay(1500)
+        attachPendingTranscript()
         val mode = appContext.getSharedPreferences("tinyasr", 0).getString("automatic", "Off")
         if (mode == "Off" || isAudioOnly.value || subtitleTracks.value.isNotEmpty() ||
           isRealtimeSubsActive.value || localProgress.value != null || subtitleGeneration.state.value.running ||
@@ -5052,13 +5058,55 @@ class PlayerViewModel(
       }
       return
     }
-    if (!PlaybackSession.addSubtitleTrack(request.output.absolutePath, "select", finished.label, generation)) {
-      return showToast("Could not attach generated subtitles")
+    viewModelScope.launch {
+      if (!attachTranscript(request.output, generation, manual = !request.automatic)) {
+        return@launch showToast("Could not attach generated subtitles")
+      }
+      if (request.automatic) automaticSubtitle = request.audioTrackId to request.output.absolutePath
     }
-    if (request.automatic) automaticSubtitle = request.audioTrackId to request.output.absolutePath
-    else markManualSubtitleSelection()
+  }
+
+  /**
+   * Adds a saved transcript as a selected subtitle track. Going through [addSubtitleSuspend]
+   * stores it with the video's playback state, so it is still there after a restart.
+   */
+  private suspend fun attachTranscript(file: java.io.File, generation: Long, manual: Boolean = true): Boolean {
+    if (!PlaybackSession.isCurrentGeneration(generation)) return false
+    val uri = android.net.Uri.fromFile(file)
+    // A regenerated file keeps its path: drop the old track so the new text is read.
+    subtitleTracks.value.firstOrNull { it.externalFilename == file.absolutePath }?.let {
+      PlaybackSession.command("sub-remove", it.id.toString())
+    }
+    _externalSubtitles.remove(uri.toString())
+    addSubtitleSuspend(uri, select = true, silent = true)
+    if (uri.toString() !in _externalSubtitles) return false
+    file.companionFile("pending").delete()
+    if (manual) markManualSubtitleSelection()
     PlaybackSession.setPropertyDouble("sub-delay", 0.0)
     showToast("Generated subtitles loaded")
+    return true
+  }
+
+  /** Attaches subtitles that finished while this video was not open. Happens only once. */
+  private suspend fun attachPendingTranscript() {
+    val media = currentLyricsPath() ?: return
+    val tracks = audioTracks.value
+    val selected = tracks.firstOrNull { it.id == getTrackSelectionId("aid") } ?: return
+    val key = app.gyrolet.mpvrx.repository.ai.Tiny.TrackKey(
+      selected.externalFilename.orEmpty(), tracks.offlineGroup(selected).indexOf(selected),
+    )
+    val generation = PlaybackSession.state.value.generation
+    val pending =
+      withContext(Dispatchers.IO) {
+        listOf("gemini", null)
+          .flatMap { engine ->
+            listOf(false, true).map { english ->
+              app.gyrolet.mpvrx.repository.ai.Tiny.output(appContext, media, key, false, english, engine)
+            }
+          }.filter { it.isFile && it.companionFile("pending").isFile }
+          .maxByOrNull { it.lastModified() }
+      } ?: return
+    attachTranscript(pending, generation)
   }
 
   fun toggleOfflineGeneration(song: Boolean, live: Boolean = false, english: Boolean = false, reuse: Boolean = false, detect: Boolean = false, startAfterDetection: Boolean = false, automatic: Boolean = false) {
@@ -5186,18 +5234,8 @@ class PlayerViewModel(
         if (song) {
           applyGeneratedLyrics(text, media, generation)
         } else {
-          val title =
-            when {
-              usesGemini(false) -> if (english) "Gemini (English)" else "Gemini"
-              english -> "TinyASR ($language → English)"
-              else -> "TinyASR ($language)"
-            }
-          if (!PlaybackSession.addSubtitleTrack(output.absolutePath, "select", title, generation)) {
-            error("Could not attach generated subtitles")
-          }
-          if (automatic) automaticSubtitle = aid to output.absolutePath else markManualSubtitleSelection()
-          PlaybackSession.setPropertyDouble("sub-delay", 0.0)
-          showToast("Generated subtitles loaded")
+          if (!attachTranscript(output, generation, manual = !automatic)) error("Could not attach generated subtitles")
+          if (automatic) automaticSubtitle = aid to output.absolutePath
         }
       } catch (e: kotlinx.coroutines.CancellationException) {
         throw e

@@ -104,7 +104,8 @@ class SubtitleGenerationBackgroundService : Service() {
           if (state.lyrics) R.string.lyrics_generation_notification_title else R.string.subtitle_generation_notification_title,
           state.title,
         ))
-      .setContentText(state.stage)
+      // Some launchers hide the bar, so the percentage is written out too.
+      .setContentText("${(state.progress * 100).toInt()}% · ${state.stage}")
       .setProgress(100, (state.progress * 100).toInt(), false)
       .setOngoing(true)
       .setOnlyAlertOnce(true)

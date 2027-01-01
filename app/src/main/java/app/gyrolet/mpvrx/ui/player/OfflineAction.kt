@@ -157,6 +157,7 @@ internal fun OfflinePanel(player: PlayerViewModel, lyrics: Boolean, close: () ->
                   cached.companionFile("partial").delete()
                   cached.companionFile("live").delete()
                   cached.companionFile("title").delete()
+                  cached.companionFile("pending").delete()
                   prefs.edit().remove("quotes." + cached.name).apply()
                 }
               }

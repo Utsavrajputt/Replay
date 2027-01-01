@@ -21,6 +21,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.util.Locale
+import java.util.concurrent.atomic.AtomicInteger
 
 /** Full-file SRT subtitles or LRC lyrics through Gemini speech-to-text. On-device generation lives in [Tiny]. */
 class SubtitleGenerationService(
@@ -38,12 +39,12 @@ class SubtitleGenerationService(
 
   private val audioExtractor = RealtimeAudioChunkExtractor(context)
 
-  /** [onProgress] receives the finished fraction, 0..1. */
+  /** [onProgress] receives the finished and total chunk counts, starting at zero. */
   internal suspend fun generateSubtitles(
     mediaInput: RealtimeMediaInput,
     videoDurationMs: Long,
     lyrics: Boolean,
-    onProgress: (Float) -> Unit,
+    onProgress: (done: Int, total: Int) -> Unit,
   ): String =
     withContext(Dispatchers.IO) {
       require(videoDurationMs > 0L) { "Video duration is unavailable" }
@@ -51,7 +52,8 @@ class SubtitleGenerationService(
       val segments = mutableListOf<SpeechSegment>()
       // One decoder at a time: some devices have very few.
       val extraction = Mutex()
-      var completed = 0
+      val completed = AtomicInteger()
+      onProgress(0, totalChunks)
 
       (0 until totalChunks).chunked(PARALLEL_CHUNKS).forEach { batch ->
         val transcripts =
@@ -63,12 +65,15 @@ class SubtitleGenerationService(
                   val endMs = (startMs + CHUNK_DURATION_MS).coerceAtMost(videoDurationMs)
                   val audio = extraction.withLock { audioExtractor.extract(mediaInput, startMs, endMs) }
                   try {
-                    transcribeWithRetry(audio).getOrElse { error ->
-                      throw IllegalStateException(
-                        "Transcription failed for chunk ${index + 1}/$totalChunks: ${error.message}",
-                        error,
-                      )
-                    }
+                    val transcript =
+                      transcribeWithRetry(audio).getOrElse { error ->
+                        throw IllegalStateException(
+                          "Transcription failed for chunk ${index + 1}/$totalChunks: ${error.message}",
+                          error,
+                        )
+                      }
+                    onProgress(completed.incrementAndGet(), totalChunks)
+                    transcript
                   } finally {
                     audio.delete()
                   }
@@ -96,8 +101,6 @@ class SubtitleGenerationService(
           segments.sortBy { it.startMs }
           deduplicateSegments(segments)
         }
-        completed += batch.size
-        onProgress(completed.toFloat() / totalChunks)
       }
 
       check(segments.isNotEmpty()) { "No speech detected" }

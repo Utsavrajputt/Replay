@@ -151,6 +151,8 @@ class SubtitleGenerationManager(
         }
       Tiny.store(request.output, text)
       journal?.finish()
+      // Cleared by the player once attached, now or the next time this video is opened.
+      if (!request.lyrics && !request.automatic) request.output.companionFile("pending").createNewFile()
       Tiny.store(request.output.companionFile("title"), request.title + " · " + request.language)
       _finished.emit(FinishedSubtitle(request))
       toast(context.getString(R.string.subtitle_generation_done, request.title))
@@ -166,8 +168,14 @@ class SubtitleGenerationManager(
 
   private suspend fun transcribe(request: SubtitleGenerationRequest, journal: TranscriptJournal?): String {
     if (request.engine == FullSubtitleEngine.GEMINI) {
-      return gemini.generateSubtitles(request.mediaInput, request.videoDurationMs, request.lyrics) { fraction ->
-        _state.update { it.copy(progress = fraction * 0.9f) }
+      val startedAt = android.os.SystemClock.elapsedRealtime()
+      return gemini.generateSubtitles(request.mediaInput, request.videoDurationMs, request.lyrics) { done, total ->
+        val elapsedMs = android.os.SystemClock.elapsedRealtime() - startedAt
+        val estimate = if (done in 1 until total) remainingTime(elapsedMs * (total - done) / done / 1000) else ""
+        val stage = this.context.getString(R.string.subtitle_generation_chunks, done, total) + estimate
+        // Parallel chunks report from different threads: never step backwards.
+        val progress = done.toFloat() / total * (if (request.english) 0.9f else 1f)
+        _state.update { if (progress < it.progress) it else it.copy(progress = progress, stage = stage) }
       }
     }
     val context = currentCoroutineContext()
@@ -190,13 +198,16 @@ class SubtitleGenerationManager(
         val rate = (seconds - initialSeconds) * 1000.0 / elapsedMs.coerceAtLeast(1)
         val estimate = if (rate > 0 && elapsedMs >= 2000) {
           val remaining = ((request.videoDurationMs / 1000 - seconds).coerceAtLeast(0) / rate).toLong()
-          java.lang.String.format(java.util.Locale.getDefault(), " · %.1f× · ~%d:%02d", rate, remaining / 60, remaining % 60)
+          java.lang.String.format(java.util.Locale.getDefault(), " · %.1f×", rate) + remainingTime(remaining)
         } else ""
         it.copy(progress = fraction * (if (request.english) 0.9f else 1f),
           stage = this.context.getString(R.string.tiny_processed, seconds) + estimate)
       }
     }
   }
+
+  private fun remainingTime(seconds: Long): String =
+    String.format(java.util.Locale.getDefault(), " · ~%d:%02d", seconds / 60, seconds % 60)
 
   private suspend fun toast(message: String) =
     withContext(Dispatchers.Main) { Toast.makeText(context, message, Toast.LENGTH_LONG).show() }

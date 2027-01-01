@@ -3694,6 +3694,7 @@
   <string name="subtitle_generation_channel">Subtitle generation</string>
   <string name="subtitle_generation_notification_title">Subtitles: %1$s</string>
   <string name="subtitle_generation_transcribing_gemini">Transcribing with Gemini…</string>
+  <string name="subtitle_generation_chunks">Part %1$d/%2$d</string>
   <string name="subtitle_generation_translating">Translating to English</string>
   <string name="subtitle_generation_gemini_note">Audio is sent to Google Gemini for transcription.</string>
   <string name="pref_full_subtitle_engine">Full subtitle engine</string>
