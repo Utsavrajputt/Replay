@@ -13,6 +13,8 @@ import android.util.Base64
 import app.gyrolet.mpvrx.network.awaitResponse
 import app.gyrolet.mpvrx.preferences.AiPreferences
 import app.gyrolet.mpvrx.preferences.AiProvider
+import kotlinx.serialization.builtins.serializer
+import kotlinx.serialization.builtins.ListSerializer
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -223,6 +225,69 @@ class GeminiClient(
               post(uploadClient, apiKey, candidate, payload(null))
             }
           GeminiTranscriptParser.parse(json.parseToJsonElement(body).jsonObject)
+        }
+      }
+    }
+
+  /**
+   * Second pass for lyrics. The transcription model writes English words in Devanagari and does
+   * not mark backing vocals, so a text model listens again and rewrites the lines one for one.
+   */
+  suspend fun refineLyrics(
+    apiKey: String,
+    audioFile: File,
+    song: String,
+    lines: List<String>,
+  ): Result<List<String>> =
+    withContext(Dispatchers.IO) {
+      runCatchingCancellable {
+        val prompt =
+          """
+          You are proofreading timed lyrics for the attached audio clip.
+          Rules:
+          1. Script, decided from the FULL SONG below: if the song mixes Hindi with English, write every line in Roman letters (Hinglish), with English words in their normal English spelling. If the song is purely Hindi, keep Devanagari. Leave other languages as they are.
+          2. Never translate, add, drop, merge or reorder words. Each line keeps the same number of space-separated words.
+          3. If the words at the END of a line are sung by a backing voice (ad-lib, echo or answer), put only those words in parentheses. Otherwise use no parentheses.
+          Reply with only a JSON array of exactly ${lines.size} strings, one per line, in order.
+
+          FULL SONG:
+          $song
+
+          LINES FOR THIS CLIP:
+          ${json.encodeToString(ListSerializer(String.serializer()), lines)}
+          """.trimIndent()
+        val audio = Base64.encodeToString(audioFile.readBytes(), Base64.NO_WRAP)
+        val payload =
+          buildJsonObject {
+            putJsonArray("contents") {
+              addJsonObject {
+                put("role", "user")
+                putJsonArray("parts") {
+                  addJsonObject { put("text", prompt) }
+                  addJsonObject {
+                    putJsonObject("inlineData") {
+                      put("mimeType", "audio/wav")
+                      put("data", audio)
+                    }
+                  }
+                }
+              }
+            }
+            putJsonObject("generationConfig") {
+              put("maxOutputTokens", 8_192 + THINKING_HEADROOM_TOKENS)
+              put("responseMimeType", "application/json")
+            }
+          }.toString()
+        val state = autoState(apiKey)
+        // Only Gemini models are sure to accept audio.
+        val candidates = GeminiModels.autoCandidates(availableModels(apiKey), state.tier).filter { it.startsWith("gemini") }
+        val reply =
+          firstSuccessful(candidates) { model ->
+            AiResponseParser.google(json, post(uploadClient, apiKey, model, payload), "Gemini")
+          }.text
+        val array = reply.substring(reply.indexOf('['), reply.lastIndexOf(']') + 1)
+        json.decodeFromString(ListSerializer(String.serializer()), array).also {
+          check(it.size == lines.size) { "Gemini changed the number of lines" }
         }
       }
     }

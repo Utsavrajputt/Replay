@@ -105,7 +105,11 @@ class SubtitleGenerationBackgroundService : Service() {
           state.title,
         ))
       // Some launchers hide the bar, so the percentage is written out too.
-      .setContentText("${(state.progress * 100).toInt()}% · ${state.stage}")
+      .setContentText(state.stage)
+      // Progress notifications can drop the content text: the percentage goes in the header,
+      // and BigTextStyle keeps the part and ETA visible when expanded.
+      .setSubText("${(state.progress * 100).toInt()}%")
+      .setStyle(NotificationCompat.BigTextStyle().bigText(state.stage))
       .setProgress(100, (state.progress * 100).toInt(), false)
       .setOngoing(true)
       .setOnlyAlertOnce(true)

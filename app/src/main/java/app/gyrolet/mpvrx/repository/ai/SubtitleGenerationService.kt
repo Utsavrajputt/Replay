@@ -10,6 +10,7 @@
 package app.gyrolet.mpvrx.repository.ai
 
 import android.content.Context
+import app.gyrolet.mpvrx.utils.logging.Log
 import app.gyrolet.mpvrx.preferences.AiPreferences
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -53,7 +54,9 @@ class SubtitleGenerationService(
       // One decoder at a time: some devices have very few.
       val extraction = Mutex()
       val completed = AtomicInteger()
-      onProgress(0, totalChunks)
+      // Lyrics get a second pass over the same chunks.
+      val totalSteps = if (lyrics) totalChunks * 2 else totalChunks
+      onProgress(0, totalSteps)
 
       (0 until totalChunks).chunked(PARALLEL_CHUNKS).forEach { batch ->
         val transcripts =
@@ -72,7 +75,7 @@ class SubtitleGenerationService(
                           error,
                         )
                       }
-                    onProgress(completed.incrementAndGet(), totalChunks)
+                    onProgress(completed.incrementAndGet(), totalSteps)
                     transcript
                   } finally {
                     audio.delete()
@@ -96,7 +99,14 @@ class SubtitleGenerationService(
           // With word timestamps, a cue mostly covered by the last chunk is a repeat.
           segments +=
             relative
-              .map { SpeechSegment(startMs + it.startMs, startMs + it.endMs, it.text) }
+              .map { segment ->
+                SpeechSegment(
+                  startMs + segment.startMs,
+                  startMs + segment.endMs,
+                  segment.text,
+                  segment.words.map { it.copy(startMs = startMs + it.startMs, endMs = startMs + it.endMs) },
+                )
+              }
               .filter { (it.startMs + it.endMs) / 2 > previousEndMs }
           segments.sortBy { it.startMs }
           deduplicateSegments(segments)
@@ -104,17 +114,58 @@ class SubtitleGenerationService(
       }
 
       check(segments.isNotEmpty()) { "No speech detected" }
-      if (lyrics) toLrc(segments) else toSrt(segments)
+      if (!lyrics) return@withContext toSrt(segments)
+      val song = segments.joinToString("\n") { it.text }
+      for (index in 0 until totalChunks) {
+        val startMs = index * CHUNK_STEP_MS
+        val endMs = (startMs + CHUNK_DURATION_MS).coerceAtMost(videoDurationMs)
+        val owned = segments.indices.filter { segments[it].startMs / CHUNK_STEP_MS == index.toLong() }
+        if (owned.isNotEmpty()) {
+          val audio = audioExtractor.extract(mediaInput, startMs, endMs)
+          try {
+            // A failed second pass keeps the plain transcript rather than losing the job.
+            withRateLimitRetry {
+              geminiClient.refineLyrics(preferences.geminiApiKey.get(), audio, song, owned.map { segments[it].text })
+            }.onSuccess { lines ->
+              owned.zip(lines).forEach { (position, line) -> segments[position] = rewrite(segments[position], line) }
+            }.onFailure { Log.w("SubtitleGeneration", "Lyrics refinement failed: ${it.message}") }
+          } finally {
+            audio.delete()
+          }
+        }
+        onProgress(completed.incrementAndGet(), totalSteps)
+      }
+      toLrc(segments)
     }
 
-  /** Parallel requests hit per-minute limits sooner, so a rate-limited chunk waits and tries again. */
-  private suspend fun transcribeWithRetry(audioFile: File): Result<SpeechTranscript> {
-    var result = transcribe(audioFile)
+  /** Moves the word timings onto the rewritten text; without a one-to-one match the line keeps none. */
+  private fun rewrite(
+    segment: SpeechSegment,
+    line: String,
+  ): SpeechSegment {
+    val text = line.trim().replace('\n', ' ')
+    if (text.isEmpty()) return segment
+    val tokens = text.split(Regex("\\s+"))
+    val words =
+      if (tokens.size == segment.words.size) {
+        segment.words.zip(tokens).map { (word, token) -> word.copy(text = token) }
+      } else {
+        emptyList()
+      }
+    return SpeechSegment(segment.startMs, segment.endMs, text, words)
+  }
+
+  private suspend fun transcribeWithRetry(audioFile: File): Result<SpeechTranscript> =
+    withRateLimitRetry { transcribe(audioFile) }
+
+  /** Parallel requests hit per-minute limits sooner, so a rate-limited request waits and tries again. */
+  private suspend fun <T> withRateLimitRetry(request: suspend () -> Result<T>): Result<T> {
+    var result = request()
     for (waitMs in RATE_LIMIT_WAITS_MS) {
       val message = result.exceptionOrNull()?.message ?: break
       if ("429" !in message) break
       delay(waitMs)
-      result = transcribe(audioFile)
+      result = request()
     }
     return result
   }
@@ -148,10 +199,29 @@ class SubtitleGenerationService(
 
   private fun toLrc(segments: List<SpeechSegment>): String =
     segments.joinToString("\n") { segment ->
-      val centis = segment.startMs / 10
-      "[%02d:%02d.%02d]".format(Locale.ROOT, centis / 6000, centis / 100 % 60, centis % 100) +
-        segment.text.trim().replace('\n', ' ')
+      "[${lrcTime(segment.startMs)}]" +
+        if (segment.words.isEmpty()) {
+          segment.text.trim().replace('\n', ' ')
+        } else {
+          buildString {
+            segment.words.forEachIndexed { index, word ->
+              val unspaced =
+                index > 0 &&
+                  GeminiTranscriptParser.isUnspaced(segment.words[index - 1].text.last()) &&
+                  GeminiTranscriptParser.isUnspaced(word.text.first())
+              if (index > 0 && !unspaced) append(' ')
+              append('<').append(lrcTime(word.startMs)).append('>').append(word.text)
+            }
+            // A trailing empty tag marks when the line stops being sung.
+            append('<').append(lrcTime(segment.endMs)).append('>')
+          }
+        }
     }
+
+  private fun lrcTime(ms: Long): String {
+    val centis = ms / 10
+    return "%02d:%02d.%02d".format(Locale.ROOT, centis / 6000, centis / 100 % 60, centis % 100)
+  }
 
   private fun formatSrtTime(ms: Long): String {
     val hours = ms / 3_600_000

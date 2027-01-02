@@ -139,13 +139,15 @@ internal object GeminiTranscriptParser {
   private fun group(words: List<Word>): List<SpeechSegment> {
     val segments = mutableListOf<SpeechSegment>()
     val line = StringBuilder()
+    val lineWords = mutableListOf<TimedWord>()
     var startMs = 0L
     var endMs = 0L
 
     fun flush() {
       if (line.isEmpty()) return
-      segments += SpeechSegment(startMs, maxOf(endMs, startMs + 1), line.toString())
+      segments += SpeechSegment(startMs, maxOf(endMs, startMs + 1), line.toString(), lineWords.toList())
       line.clear()
+      lineWords.clear()
     }
 
     words.forEach { word ->
@@ -164,6 +166,7 @@ internal object GeminiTranscriptParser {
         line.append(' ')
       }
       line.append(word.text)
+      lineWords += TimedWord(word.startMs, maxOf(word.endMs, word.startMs), word.text, false)
       endMs = word.endMs
       if (word.text.last() in ".?!。？！") flush()
     }
@@ -172,7 +175,7 @@ internal object GeminiTranscriptParser {
   }
 
   /** Japanese and Chinese are written without spaces between words. */
-  private fun isUnspaced(char: Char): Boolean =
+  fun isUnspaced(char: Char): Boolean =
     char in '\u3000'..'\u30ff' || char in '\u3400'..'\u9fff' || char in '\uff00'..'\uff65'
 
   private fun JsonObject.string(key: String): String? = (get(key) as? JsonPrimitive)?.contentOrNull

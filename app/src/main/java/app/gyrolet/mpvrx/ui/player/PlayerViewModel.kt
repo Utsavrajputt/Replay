@@ -60,6 +60,7 @@ import app.gyrolet.mpvrx.repository.IntroDbRepository
 import app.gyrolet.mpvrx.repository.ai.RealtimeMediaInput
 import app.gyrolet.mpvrx.repository.ai.RealtimeSubtitleRequest
 import app.gyrolet.mpvrx.repository.ai.companionFile
+import app.gyrolet.mpvrx.data.lyrics.providers.withBackgroundVocals
 import app.gyrolet.mpvrx.repository.lyrics.PlaybackLyricsSnapshot
 import app.gyrolet.mpvrx.repository.subtitle.OnlineSubtitle
 import app.gyrolet.mpvrx.repository.subtitle.OnlineSubtitleOrchestrator
@@ -1751,7 +1752,7 @@ class PlayerViewModel(
         val generated = if (cached != null && !sources.hasSavedEdits) {
           try {
             app.gyrolet.mpvrx.utils.media.LyricsUtils.parseLyrics(cached.readText(), LyricsSourceType.LOCAL)
-              .takeIf { it.isValid() }?.copy(generatedOffline = true)
+              .takeIf { it.isValid() }?.withBackgroundVocals()?.copy(generatedOffline = true)
           } catch (_: java.io.IOException) {
             null
           }
@@ -5023,7 +5024,7 @@ class PlayerViewModel(
       app.gyrolet.mpvrx.preferences.FullSubtitleEngine.GEMINI
 
   private fun applyGeneratedLyrics(text: String, media: String, generation: Long) {
-    val parsed = app.gyrolet.mpvrx.utils.media.LyricsUtils.parseLyrics(text, LyricsSourceType.LOCAL).copy(generatedOffline = true)
+    val parsed = app.gyrolet.mpvrx.utils.media.LyricsUtils.parseLyrics(text, LyricsSourceType.LOCAL).withBackgroundVocals().copy(generatedOffline = true)
     check(parsed.isValid()) { "Could not read generated lyrics" }
     lyricsLoadJob?.cancel()
     lyricsTranslateJob?.cancel()
